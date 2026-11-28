@@ -74,6 +74,7 @@ export class DashboardService {
       applicationTrend,
       recentUsers,
       pendingJobs,
+      recentCourses,
     ] = await Promise.all([
       this._groupCount(this._userModel, 'status', userFilter),
       this._userModel.countDocuments({ ...userFilter, createdAt: { $gte: thirtyDaysAgo } }),
@@ -100,6 +101,12 @@ export class DashboardService {
         .sort({ createdAt: -1 })
         .limit(RECENT_LIMIT)
         .select('title companyName location employmentType createdAt')
+        .lean(),
+      this._courseModel
+        .find({ status: CourseStatus.ACTIVE })
+        .sort({ createdAt: -1 })
+        .limit(RECENT_LIMIT)
+        .select('title category level technology provider imageUrl createdAt')
         .lean(),
     ]);
 
@@ -148,7 +155,7 @@ export class DashboardService {
           jobs: jobTrend,
           applications: applicationTrend,
         }),
-        recent: { users: recentUsers, pendingJobs },
+        recent: { users: recentUsers, pendingJobs, courses: recentCourses },
       },
     };
   }
