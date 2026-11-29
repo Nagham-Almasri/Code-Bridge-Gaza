@@ -1,4 +1,4 @@
-import JobsHero from "./_JobsCom/JobsHero/JobsHero";
+
 import JobOpportunities from "./_JobsCom/JobOpportunities/JobOpportunities";
 
 export default function JobsPage() {
@@ -7,7 +7,6 @@ export default function JobsPage() {
 
       <div className="space-y-10">
 
-        <JobsHero />
 
         <JobOpportunities />
 

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { FiBookOpen, FiBriefcase, FiDownload,FiLinkedin ,FiGithub ,FiFacebook ,FiMessageCircle , FiEdit3, FiMail, FiMapPin, FiPhone, FiUser } from "react-icons/fi";
 import Link from "next/link";
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadPhotoFn } from '@/app/apis/user/actions/uploadphoto.action';
 import { toast } from 'react-toastify';
 
@@ -59,16 +59,19 @@ export default function ProfileComp() {
     setPhoto(file);
   }
   // api call 
+  const queryClient = useQueryClient();
   const { mutate: uploadPhoto, isPending:imgPending, isSuccess, isError } = useMutation({
   mutationFn: (formData) => uploadPhotoFn(formData),
 
   onSuccess: (response) => {
-    console.log(response);
+    queryClient.invalidateQueries(['userProfile'])
+     setPhoto(null);
+    setPreview(null);
+
     toast.success("Photo uploaded successfully!", {position:'top-right'});
   },
 
   onError: (error) => {
-    console.error(error);
     toast.error("Failed to upload photo");
   },
 });
@@ -89,7 +92,7 @@ function handleUpload() {
     const data = await fetch(`/api/userProfile`)
     const payload = await data.json();
 
-    console.log('Status:', data.status);
+  
     console.log('Payload:', payload);
 
     if (!data.ok) {
@@ -123,9 +126,9 @@ function handleUpload() {
     htmlFor="uploadPhoto"
     className="relative flex size-40 cursor-pointer items-center justify-center overflow-hidden rounded-full border-[6px] border-violet-200 bg-gradient-to-br from-blue-500 to-violet-600 shadow-xl"
   >
-    {preview ? (
+    {preview || data?.results?.profileImage ? (
       <img
-        src={preview}
+        src={preview || data?.results?.profileImage}
         alt="Profile"
         className="size-full object-cover"
       />
@@ -144,9 +147,9 @@ function handleUpload() {
     type="button"
     onClick={handleUpload}
     disabled={isPending}
-    className="rounded-2xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 py-2 text-white disabled:opacity-50"
+    className="rounded-2xl bg-gradient-to-r from-blue-500 to-violet-600 p-2 text-white disabled:opacity-50"
   >
-    {isPending ? "Uploading..." : "Upload Photo"}
+    {imgPending ? "Uploading..." : "Upload Photo"}
   </button>
 )}
 
@@ -219,7 +222,7 @@ function handleUpload() {
                <div className="mt-8 grid grid-cols-2 gap-4">
                  <div className="rounded-[20px] border border-violet-100 bg-[#F7F7FF] p-3 text-center">
                    <p className="text-3xl font-bold text-violet-600">
-                     12
+                     {data?.results?.appliedJobsCount}
                    </p>
          
                    <p className="mt-1 text-sm font-medium text-slate-500">
@@ -229,7 +232,7 @@ function handleUpload() {
          
                  <div className="rounded-[20px] border border-violet-100 bg-[#F7F7FF] p-3 text-center">
                    <p className="text-3xl font-bold text-violet-600">
-                     8
+                     {data?.results?.enrolledCoursesCount}
                    </p>
          
                    <p className="mt-1 text-sm font-medium text-slate-500">

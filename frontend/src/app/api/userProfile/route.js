@@ -14,7 +14,7 @@ export async function GET(request){
     );
   }
   
-  
+// بستقبل رد ال api على السيرفر 
 
    const data = await fetch(`${process.env.API}profile/me` , {
     headers:{
