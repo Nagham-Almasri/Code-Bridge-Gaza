@@ -6,10 +6,20 @@ const SignupContext = createContext(null);
 
 export function SignupProvider({ children }) {
   const [signupData, setSignupData] = useState({
+    role: '',
     personal: {},
     career: {},
     skills: {},
   });
+const updateRole = (data) => {
+    setSignupData((prev) => ({
+      ...prev,
+      role: {
+        ...prev.personal,
+        ...data,
+      },
+    }));
+  };
 
   const updatePersonal = (data) => {
     setSignupData((prev) => ({
