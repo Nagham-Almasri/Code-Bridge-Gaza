@@ -2,7 +2,7 @@
 import * as zod from 'zod'
 
 export const companySchema = zod.object({
-    name: zod.string()
+    companyName: zod.string()
         .nonempty('This field is required')
         .min(3, 'Invalid name'),
 
@@ -12,10 +12,9 @@ export const companySchema = zod.object({
 
    description: zod.string()
         .nonempty('This field is required')
-        .min(20 ,'Write details about your company'),
- phone: zod.string()
-        .nonempty('This field is required'),
- location: zod.string()
+        .max(300 ,'Description must be shorter than or equal to 300 characters'),
+
+ address: zod.string()
         .nonempty('This field is required')
     ,
     password: zod.string()

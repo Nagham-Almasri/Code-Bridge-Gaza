@@ -17,9 +17,11 @@ import { companySchema } from "../schema/company.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
+import { handleCompanySignup } from "../../action/companySignUp.action";
+import { toast } from "react-toastify";
 export default function CompanySignUpForm() {
   const router = useRouter();
-
+  const [isLoading, setIsLoading] = useState(false);
   const {
     register,
     handleSubmit,
@@ -27,17 +29,35 @@ export default function CompanySignUpForm() {
   } = useForm ({
     resolver: zodResolver(companySchema),
     defaultValues: {
-   name : '',
+   companyName : '',
    email:'',
    description:'',
-   phone:'',
-   location:'',
+   address:'',
    password:'',
    confirmPassword:'',
     },
   });
-  function handleSignUp(data){
-console.log(data);
+  async function handleSignUp(data){
+      setIsLoading(true)
+const result = await handleCompanySignup(data)
+if (result.success) {
+  //  sessionStorage.setItem("verificationEmail", result.email);
+    setTimeout(()=>{
+     toast.success(result?.message , 
+      {position:'top-right' , style : {padding:'0.5rem'}})
+  },500)
+  router.push('/')
+  setIsLoading(false)
+ 
+} 
+  else{
+      setTimeout(()=>{
+     toast.error( 'Company name or email already exists', {position:'top-right' , style : {padding:'0.5rem'}})
+  },500)
+   setIsLoading(false)
+
+  }
+
 
   }
 
@@ -82,18 +102,18 @@ console.log(data);
                     <FiBriefcase className="text-xl text-violet-600" />
                     Company Name
                   </label>
-                  {errors?.name?.message ? <>
+                  {errors?.companyName?.message ? <>
                     <input
-                    {...register('name')}
+                    {...register('companyName')}
                     type="text"
                     placeholder="Enter company name"
                     
                     className="h-[62px] w-full rounded-[20px] border-2 border-red-500 bg-white px-5 text-base font-medium outline-none transition focus:border-red-500"
                   />
-                   <ErrorMessage msg={errors?.name?.message}></ErrorMessage>
+                   <ErrorMessage msg={errors?.companyName?.message}></ErrorMessage>
                   </>:<>
                       <input
-                    {...register('name')}
+                    {...register('companyName')}
                     type="text"
                     placeholder="Enter company name"
                     
@@ -149,43 +169,24 @@ console.log(data);
               
                 </div>
 
-                <div>
-                  <label className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
-                    <FiPhone className="text-xl text-violet-600" />
-                    Phone Number
-                  </label>
-                  {errors?.phone?.message ? <>    <input
-                     {...register('phone')}
-                    type="tel"
-                    placeholder="Enter company phone number"
-                    
-                    className="h-[62px] w-full rounded-[20px] border-2 border-red-500 bg-white px-5 text-base font-medium outline-none transition focus:border-violet-500"
-                  />
-                   <ErrorMessage msg={errors?.phone?.message}></ErrorMessage></>: <>    <input
-                     {...register('phone')}
-                    type="tel"
-                    placeholder="Enter company phone number"
-                    
-                    className="h-[62px] w-full rounded-[20px] border-2 border-slate-200 bg-white px-5 text-base font-medium outline-none transition focus:border-violet-500"
-                  /></>}
-              
-                </div>
+            
 
                 <div>
                   <label className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
                     <FiMapPin className="text-xl text-violet-600" />
                     Company Location
                   </label>
-                  {errors?.location?.message ? <>        <input
-                    {...register('location')}
+                  {errors?.address?.message ? <>     
+                     <input
+                    {...register('address')}
                     type="text"
                     placeholder="City, Country"
                     
                     className="h-[62px] w-full rounded-[20px] border-2 border-red-500 bg-white px-5 text-base font-medium outline-none transition focus:border-violet-500"
                   />
-                   <ErrorMessage msg={errors?.location?.message}></ErrorMessage>
+                   <ErrorMessage msg={errors?.address?.message}></ErrorMessage>
                   </>: <>        <input
-                    {...register('location')}
+                    {...register('address')}
                     type="text"
                     placeholder="City, Country"
                     
@@ -288,13 +289,19 @@ console.log(data);
                 >
                   Back
                 </button>
-
-                <button
+               {isLoading ? (        <button
+                disabled
+                  type="submit"
+                  className="h-[72px] flex-1 rounded-[20px] bg-gradient-to-r from-blue-500 to-violet-600 text-lg font-extrabold text-white shadow-lg shadow-violet-200 transition hover:scale-[1.01] cursor-not-allowed opacity-50"
+                >
+                  Create Company Account
+                </button>):(        <button
                   type="submit"
                   className="h-[72px] flex-1 rounded-[20px] bg-gradient-to-r from-blue-500 to-violet-600 text-lg font-extrabold text-white shadow-lg shadow-violet-200 transition hover:scale-[1.01]"
                 >
                   Create Company Account
-                </button>
+                </button>)}
+        
               </div>
 
               <p className="pt-1 text-center text-base text-slate-500">
