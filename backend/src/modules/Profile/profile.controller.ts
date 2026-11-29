@@ -8,11 +8,13 @@ import {
   Controller,
   UseGuards,
   Post,
+  Param,
+  Delete,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProfileService } from './profile.service.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
-import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { SkillDto, UpdateProfileDto } from './dto/update-profile.dto.js';
 import { imageValidationPipe } from '../../common/pipes/image-validation.pipe.js';
 
 @UseGuards(AuthGuard)
@@ -33,6 +35,35 @@ export class ProfileController {
       req.account._id.toString(),
       dto,
     );
+  }
+
+  // Skills (UC-04)
+  @Get('me/skills')
+  getSkills(@Req() req: any) {
+    return this._profileService.getSkills(req.account._id.toString());
+  }
+
+  @Post('me/skills')
+  addSkill(@Req() req: any, @Body() dto: SkillDto) {
+    return this._profileService.addSkill(req.account._id.toString(), dto.skill);
+  }
+
+  @Patch('me/skills/:skill')
+  renameSkill(
+    @Req() req: any,
+    @Param('skill') skill: string,
+    @Body() dto: SkillDto,
+  ) {
+    return this._profileService.renameSkill(
+      req.account._id.toString(),
+      skill,
+      dto.skill,
+    );
+  }
+
+  @Delete('me/skills/:skill')
+  removeSkill(@Req() req: any, @Param('skill') skill: string) {
+    return this._profileService.removeSkill(req.account._id.toString(), skill);
   }
 
   // Upload Profile Photo
