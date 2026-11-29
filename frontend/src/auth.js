@@ -22,7 +22,7 @@ const nextAuthConfig = {
             headers: { "Content-type": "application/json" },
           });
           const payload = await data.json();
-          console.log('payload', payload);
+          console.log('login payload', payload);
           
 
           if (!data?.ok) {
@@ -34,10 +34,14 @@ const nextAuthConfig = {
               id: sub,
               token: payload?.accessToken,
               message: payload?.message,
+              role : payload?.role
             };
           }
         } catch (error) {
+          console.log('login error', error);
           throw new Error(error.message);
+          
+          
         }
       },
     }),
