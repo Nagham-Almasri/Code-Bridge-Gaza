@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "../../../_Components/Logo/Logo";
+import { FiBarChart2 } from "react-icons/fi";
+import { LuGraduationCap } from "react-icons/lu";
 
 import {
   FiGrid,
@@ -76,10 +78,14 @@ const adminLinks = [
   {
     name: "Courses Management",
     href: "/dashboard/admin/courses",
-    icon: FiBookOpen,
+    icon: LuGraduationCap,
+  },
+  {
+    name: "Reports",
+    href: "/dashboard/admin/reports",
+    icon: FiBarChart2,
   },
 ];
-
 export default function Sidebar() {
     function handleLogout() {
     signOut({ redirect: false });
@@ -158,64 +164,59 @@ export default function Sidebar() {
         {/* Divider */}
         <div className="my-5 h-px bg-white/15" />
 
-        {/* User Navigation */}
-        <nav >
-          {userLinks.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
+{/* User Navigation */}
+<nav >
+{userLinks.map((item) => {
+  const Icon = item.icon;
+  const active = isActive(item.href);
 
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={`flex h-9 my-1 items-center gap-4 rounded-2xl px-4 text-[13px] font-medium transition-all duration-200 ${
-                  active
-                    ? "bg-[#F8F8FC] font-semibold text-[#493CB2]"
-                    : "text-[#e4e3ed] hover:bg-white/10"
-                }`}
-              >
-                <Icon className="shrink-0 text-[16px]" />
+  return (
+    <Link
+      key={item.name}
+      href={item.href}
+      onClick={() => setOpen(false)}
+      className={`flex h-9 my-1 items-center gap-4 rounded-2xl px-4 text-[13px] font-medium transition-all duration-200 ${
+        active
+          ? "bg-[#F8F8FC] font-semibold text-[#493CB2]"
+          : "text-[#e4e3ed] hover:bg-white/10"
+      }`}
+    >
+      <Icon className="shrink-0 text-[16px]" />
 
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
-        </nav>
+      <span>{item.name}</span>
+    </Link>
+  );
+})}
+</nav>
 
-        {/* Admin Section */}
-        <div className="mt-6">
+  
+{/* Admin Section */}
+<div className="mt-2">
+  <nav className="space-y-1">
+    {adminLinks.map((item) => {
+      const Icon = item.icon;
+      const active = isActive(item.href);
 
-          <div className="mb-2 flex items-center gap-2 px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B8ACE9]">
-            <FiShield className="text-[14px]" />
+      return (
+        <Link
+          key={item.name}
+          href={item.href}
+          onClick={() => setOpen(false)}
+          className={`flex h-9 my-1 items-center gap-4 rounded-2xl px-4 text-[13px] font-medium transition-all duration-200 ${
+            active
+              ? "bg-[#F8F8FC] text-[#493CB2]"
+              : "text-[#e4e3ed] hover:bg-white/10"
+          }`}
+        >
+          <Icon className="shrink-0 text-[16px]" />
 
-            <span>Admin Panel</span>
-          </div>
+          <span>{item.name}</span>
+        </Link>
+      );
+    })}
+  </nav>
+</div>
 
-          <nav>
-            {adminLinks.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.href);
-
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={`flex h-9 my-1 items-center gap-4 rounded-2xl px-4 text-[13px] font-medium transition-all duration-200 ${
-                    active
-                      ? "bg-[#F8F8FC] font-semibold text-[#493CB2]"
-                      : "text-[#e4e3ed] hover:bg-white/10"
-                  }`}
-                >
-                  <Icon className="shrink-0 text-[16px]" />
-
-                  <span>{item.name}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
 
         <div className="h-5" />
       </div>

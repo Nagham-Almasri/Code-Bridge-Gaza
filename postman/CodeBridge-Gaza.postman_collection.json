@@ -199,6 +199,41 @@
       ]
     },
     {
+      "name": "Admin / Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard?months=6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "months",
+                  "value": "6",
+                  "description": "Months in the trends chart, 1-24 (default 6)"
+                }
+              ]
+            },
+            "description": "Counts for users, companies, jobs, applications, courses, enrollments and CVs, monthly trends, the 5 newest users and the 5 newest jobs waiting for approval.\n\nRequires an ADMIN token."
+          }
+        }
+      ]
+    },
+    {
       "name": "Jobs (User)",
       "item": [
         {
@@ -337,6 +372,36 @@
               ]
             },
             "description": "experienceLevel: entry | mid | senior. employmentType: full-time | part-time | contract | internship | remote.\n\nRequires a USER token."
+          }
+        },
+        {
+          "name": "Recommended Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jobs/recommended?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jobs",
+                "recommended"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "1-20, default 10"
+                }
+              ]
+            },
+            "description": "Open, approved jobs ranked by how well they match the user skills, job title / career interests and experience level. Jobs the user already applied to are left out. Each result has score, skillMatch (% of required skills the user has) and reasons.\n\nRequires a USER token."
           }
         }
       ]

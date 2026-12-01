@@ -1,11 +1,11 @@
-import React from 'react'
-import CareerInputs from './CareerInputs/CareerInputs'
 
+import React from "react";
+import CareerInputs from "./CareerInputs/CareerInputs";
 
-export default function page() {
+export default function CareerPage() {
   return (
     <div>
-      <CareerInputs/>
+      <CareerInputs />
     </div>
-  )
+  );
 }
