@@ -1,6 +1,8 @@
 "use client";
 
+import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import {
   FiSearch,
@@ -25,8 +27,12 @@ const pageTitles = {
 
 export default function Topbar() {
   const pathname = usePathname();
-
+  const router = useRouter()
   const pageTitle = pageTitles[pathname] || "User Dashboard";
+    function handleLogout() {
+    signOut({ redirect: false });
+    router.push("/login");
+  }
 
   return (
     <header className="flex items-center justify-between py-4 border-b border-slate-200 bg-white px-9">
@@ -77,6 +83,7 @@ export default function Topbar() {
 
         {/* Logout - Hidden on mobile and tablet */}
         <button
+        onClick={handleLogout}
           type="button"
           className="hidden lg:flex ml-2 h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-violet-600"
         >

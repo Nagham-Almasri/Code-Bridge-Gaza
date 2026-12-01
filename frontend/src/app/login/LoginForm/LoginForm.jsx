@@ -5,10 +5,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
 import { loginSchema } from "../schema/login.schema";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 export default function LoginForm() {
+  const { data: session, status } = useSession();
   const {
     register,
     handleSubmit,
@@ -35,7 +36,9 @@ export default function LoginForm() {
       setTimeout(() => {
         toast.success("login successfuly", { position: "top-right" });
       }, 500);
-      router.push("/dashboard");
+   if (session.user.role === "USER") {
+     router.push("/dashboard");
+   } 
       setLoading(false)
     } else {
       setTimeout(() => {

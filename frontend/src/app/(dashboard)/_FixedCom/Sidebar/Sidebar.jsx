@@ -17,6 +17,7 @@ import {
   FiUsers,
   FiLogOut,
 } from "react-icons/fi";
+import { signOut } from "next-auth/react";
 
 const userLinks = [
   {
@@ -80,6 +81,10 @@ const adminLinks = [
 ];
 
 export default function Sidebar() {
+    function handleLogout() {
+    signOut({ redirect: false });
+    router.push("/login");
+  }
   const pathname = usePathname();
     const [open, setOpen] = useState(false);
   const isActive = (href) => {
@@ -228,6 +233,7 @@ export default function Sidebar() {
           </p>
 
           <button
+          onClick={handleLogout}
             type="button"
             className="flex h-7 w-7 shrink-0 items-center justify-center text-[#D7D1F5] transition hover:text-white"
           >

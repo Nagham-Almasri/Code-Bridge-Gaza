@@ -2,20 +2,25 @@ import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 
 export async function proxy(req) {
-  const token = await getToken({ req });
+  const token = await getToken({
+    req,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
 
-  if (!!token) {
-    return NextResponse.next();
+  console.log("Proxy pathname:", req.nextUrl.pathname);
+  console.log("Proxy token:", !!token?.accessToken);
+
+  if (!token?.accessToken) {
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  return NextResponse.redirect(new URL("/login", req.url));
+  return NextResponse.next();
 }
 
 export const config = {
   matcher: [
     "/profile/:path*",
     "/dashboard/:path*",
-    "/forgetpassword/:path*",
     "/jobs/:path*",
     "/courses/:path*",
     "/setting/:path*",

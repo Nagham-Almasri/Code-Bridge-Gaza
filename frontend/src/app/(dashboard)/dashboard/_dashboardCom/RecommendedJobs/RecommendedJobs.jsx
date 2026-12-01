@@ -1,35 +1,41 @@
+
+"use client";
+
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   FiBriefcase,
   FiMapPin,
   FiArrowRight,
 } from "react-icons/fi";
+import { getSession } from "next-auth/react";
 
-const recommendedJobs = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    company: "TechPalestine",
-    location: "Gaza, Palestine",
-    type: "Full-time",
-  },
-  {
-    id: 2,
-    title: "UI/UX Designer",
-    company: "DesignHub",
-    location: "Remote",
-    type: "Remote",
-  },
-  {
-    id: 3,
-    title: "React Developer",
-    company: "Innovation Labs",
-    location: "Gaza, Palestine",
-    type: "Part-time",
-  },
-];
+export default  function RecommendedJobs() {
 
-export default function RecommendedJobs() {
+  
+  const {
+    data: jobsData,
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["recommendedJobs"],
+    queryFn: async () => {
+      const response = await fetch("/api/recommendedJobs");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch recommended jobs");
+      }
+
+      return data;
+    },
+  });
+
+  const recommendedJobs =
+    jobsData?.results?.filter(
+      (item) => item?.job?._id && item?.job?.title
+    ) || [];
+
   return (
     <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-white">
 
@@ -40,8 +46,8 @@ export default function RecommendedJobs() {
         </h2>
 
         <Link
-          href="/dashboard/jobs"
-          className=" mt-3 sm:mt-0 flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-violet-600"
+          href="/jobs"
+          className="mt-3 sm:mt-0 flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-violet-600"
         >
           View All Jobs
           <FiArrowRight className="text-lg" />
@@ -50,54 +56,62 @@ export default function RecommendedJobs() {
 
       {/* Jobs List */}
       <div className="px-8 py-7">
-        <div className="space-y-7 ">
-          {recommendedJobs.map((job) => (
-            <div
-              key={job.id}
-              className="sm:flex items-center justify-between  rounded-[22px] border border-transparent px-5 py-4 transition-all duration-200 hover:border-[#D4E1FF] hover:bg-[#F7FAFF]"
-            >
-            <div className="flex items-center gap-5"> 
-               {/* Icon */}
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
-                <FiBriefcase className="text-[18px]" />
-              </div>
+        {isPending ? (
+          <p className="text-sm text-slate-500">Loading recommended jobs...</p>
+        ) : isError ? (
+          <p className="text-sm text-red-500">Failed to load recommended jobs.</p>
+        ) : recommendedJobs.length === 0 ? (
+          <p className="text-sm text-slate-500">No recommended jobs available.</p>
+        ) : (
+          <div className="space-y-7">
+            {recommendedJobs.map((item) => {
+              const job = item.job;
 
-              {/* Job Info */}
-              <div className="min-w-0 flex-1">
-                <h3 className="text-[14px] font-bold md:font-extrabold text-slate-950 transition-colors duration-200 group-hover:text-blue-600">
-                  {job.title}
-                </h3>
+              return (
+                <div
+                  key={job._id}
+                  className="sm:flex items-center justify-between rounded-[22px] border border-transparent px-5 py-4 transition-all duration-200 hover:border-[#D4E1FF] hover:bg-[#F7FAFF]"
+                >
+                  <div className="flex items-center gap-5">
+                    {/* Icon */}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
+                      <FiBriefcase className="text-[18px]" />
+                    </div>
 
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-medium text-slate-500">
+                    {/* Job Info */}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[14px] font-bold md:font-extrabold text-slate-950 capitalize">
+                        {job.title}
+                      </h3>
 
-                  <span>
-                    {job.company}
-                  </span>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-medium text-slate-500">
+                        <span>{job.companyName}</span>
 
-                  <span className="flex items-center gap-1.5">
-                    <FiMapPin className="text-[12px]" />
-                    {job.location}
-                  </span>
+                        <span className="flex items-center gap-1.5">
+                          <FiMapPin className="text-[12px]" />
+                          {job.location}
+                        </span>
 
-                  <span className="rounded-full hidden sm:block bg-blue-50 px-3 py-1 text-[12px] font-semibold text-blue-600">
-                    {job.type}
-                  </span>
+                        <span className="hidden sm:block rounded-full bg-blue-50 px-3 py-1 text-[12px] font-semibold text-blue-600 capitalize">
+                          {job.employmentType}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
+                  {/* View Job */}
+                  <Link
+                    href={`job/${job._id}`}
+                    className="mt-3 md:mt-0 flex shrink-0 items-center gap-2 text-[12px] font-semibold text-blue-600 transition hover:text-violet-600 duration-200"
+                  >
+                    View Job
+                    <FiArrowRight className="text-lg" />
+                  </Link>
                 </div>
-              </div>
-            </div>
-
-              {/* View Job */}
-              <Link
-                href={`/dashboard/jobs/${job.id}`}
-                className="mt-3 md:mt-0 flex shrink-0 items-center gap-2 text-[12px] font-semibold text-blue-600 transition hover:text-violet-600  duration-200 group-hover:translate-x-1"
-              >
-                View Job
-                <FiArrowRight className="text-lg" />
-              </Link>
-            </div>
-          ))}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -22,7 +22,7 @@ const nextAuthConfig = {
             headers: { "Content-type": "application/json" },
           });
           const payload = await data.json();
-          console.log('login payload', payload);
+          
           
 
           if (!data?.ok) {
@@ -55,19 +55,31 @@ const nextAuthConfig = {
     strategy: "jwt",
   },
 
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.accessToken = user.token;
-        token.userId = user.id;
-     
-        
-      }
-
-      return token;
-    },
-
-   
+callbacks: {
+  async jwt({ token, user }) {
+    if (user) {
+      token.accessToken = user.token;
+      token.userId = user.id;
+      token.role = user.role;
+    }
+ console.log(token , 'token jwt');
+ console.log(user , 'user callback');
+    return token;
   },
+
+  async session({ token, session }) {
+    if (token) {
+      session.user.name = token.name;
+      session.user.id = token.userId;
+      session.user.role = token.role;
+   
+    }
+    console.log(token , 'tokenn');
+    console.log(session , 'sessionnn');
+    
+
+    return session;
+  },
+},
 };
 export default nextAuthConfig;
