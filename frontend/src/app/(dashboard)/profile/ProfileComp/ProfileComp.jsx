@@ -92,9 +92,6 @@ function handleUpload() {
     const data = await fetch(`/api/userProfile`)
     const payload = await data.json();
 
-  
-    console.log('Payload:', payload);
-
     if (!data.ok) {
       throw new Error(payload.message || 'Failed to fetch profile');
     }

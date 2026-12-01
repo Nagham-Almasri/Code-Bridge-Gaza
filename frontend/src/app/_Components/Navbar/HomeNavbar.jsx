@@ -4,6 +4,7 @@ import { useState } from "react";
 import NextLink from "next/link";
 import { FiLogIn, FiMenu, FiX } from "react-icons/fi";
 
+
 export default function HomeNavbar() {
   const [isOpen, setIsOpen] = useState(false);
 

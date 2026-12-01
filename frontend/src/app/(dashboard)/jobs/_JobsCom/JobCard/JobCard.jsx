@@ -1,25 +1,35 @@
+
+import Link from "next/link";
 import {
   FiMapPin,
   FiBriefcase,
-  FiDollarSign,
+  FiUsers,
 } from "react-icons/fi";
 
-export default function JobCard({
-  logoLetter,
-  title,
-  company,
-  location,
-  type,
-  salary,
-  skills = [],
-  postedAt,
-  onViewDetails,
-}) {
+export default function JobCard({ job }) {
+  const {
+    title,
+    companyName,
+    location,
+    employmentType,
+    requiredSkills = [],
+    experienceLevel,
+    openings,
+  } = job;
+
+  const logoLetter = companyName?.charAt(0)?.toUpperCase() || "J";
+
+  const formatLabel = (value) =>
+    value
+      ?.split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+
   return (
-    <article className="rounded-[22px] border border-slate-200 bg-white p-3 md:p-6 shadow-sm transition-all duration-200 hover:border-violet-200 hover:shadow-md">
+    <article className="rounded-[22px] border border-slate-200 bg-white p-3 shadow-sm transition-all duration-200 hover:border-violet-200 hover:shadow-md md:p-6">
 
       {/* Top Content */}
-      <div className="flex items-start justify-between  md:gap-5">
+      <div className="flex items-start justify-between md:gap-5">
 
         <div className="flex min-w-0 gap-2 md:gap-5">
 
@@ -31,13 +41,13 @@ export default function JobCard({
           <div className="min-w-0">
 
             {/* Job Title */}
-            <h3 className="text-lg font-bold md:font-extrabold text-slate-950">
+            <h3 className="text-lg font-bold text-slate-950 md:font-extrabold">
               {title}
             </h3>
 
             {/* Company */}
-            <p className="mt-1 text-[14px]  text-slate-500">
-              {company}
+            <p className="mt-1 text-[14px] text-slate-500">
+              {companyName}
             </p>
 
             {/* Job Info */}
@@ -50,21 +60,25 @@ export default function JobCard({
 
               <div className="flex items-center gap-2">
                 <FiBriefcase className="text-[12px]" />
-                <span className="text-[12px]">{type}</span>
+                <span className="text-[12px]">
+                  {formatLabel(employmentType)}
+                </span>
               </div>
 
               <div className="flex items-center gap-2">
-                <FiDollarSign className="text-[12px]" />
-                <span className="text-[12px]">{salary}</span>
+                <FiUsers className="text-[12px]" />
+                <span className="text-[12px]">
+                  {openings} {openings === 1 ? "Opening" : "Openings"}
+                </span>
               </div>
 
             </div>
 
             {/* Skills */}
             <div className="mt-4 flex flex-wrap gap-2">
-              {skills.map((skill) => (
+              {requiredSkills.map((skill, index) => (
                 <span
-                  key={skill}
+                  key={`${skill}-${index}`}
                   className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[10px] font-semibold text-violet-600"
                 >
                   {skill}
@@ -72,36 +86,27 @@ export default function JobCard({
               ))}
             </div>
 
+            {/* Experience Level */}
+            <span className="mt-3 inline-block rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-600">
+              {formatLabel(experienceLevel)}
+            </span>
+
           </div>
         </div>
 
-        {/* Posted Time */}
-        <span className="shrink-0 text-[12px] font-medium text-slate-400">
-          {postedAt}
-        </span>
       </div>
 
       {/* Divider */}
       <div className="my-5 h-px bg-slate-100" />
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-3">
-
-        <button
-          type="button"
-          onClick={onViewDetails}
-          className="h-9 rounded-xl border border-violet-600 bg-white px-4 text-[12px] font-bold text-violet-600 transition hover:bg-violet-50"
+      <div className="flex justify-end">
+        <Link
+          href={`/job/${job?._id}`}
+          className="h-9 flex items-center justify-center rounded-xl border border-violet-600 bg-white px-4 text-[12px] font-bold text-violet-600 transition hover:bg-violet-50"
         >
           View Details
-        </button>
-
-        <button
-          type="button"
-          className="h-9 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-4 text-[12px] font-bold text-white shadow-sm transition hover:shadow-md"
-        >
-          Apply Now
-        </button>
-
+        </Link>
       </div>
 
     </article>

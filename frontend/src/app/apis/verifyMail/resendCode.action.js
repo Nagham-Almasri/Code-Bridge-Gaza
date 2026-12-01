@@ -1,33 +1,18 @@
 'use server'
-
-
-
-export async function resendCodeFn(formData){
- try {
- 
-    
- 
-  const data = await fetch(`${process?.env?.API}auth/resend-otp`, {
-    method:'POST', 
-    body: JSON.stringify(formData), 
+export async function resendCodeFn(email) {
+  const data = await fetch(`${process.env.API}auth/resend-otp`, {
+    method: "POST",
     headers: {
-          "Content-type": "application/json",
-        }
-  })
-  const payload = await data.json()
-  console.log('payload', payload);
-  
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  });
 
-// if(payload?.success === true){
-//         return true
-//     }
-//     else if (payload?.statusCode == 409){
-//         return false;
-//     }
+  const payload = await data.json();
 
-  } catch (error) {
-  console.log(error?.message)
+  if (!data.ok) {
+    throw new Error(payload.message || "Failed to resend OTP");
   }
+
+  return payload;
 }
-
-

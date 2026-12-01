@@ -35,7 +35,7 @@ const [status, setStatus] = useState("");
       }
     },
   });
-   console.log(userData,'userData'); 
+
   // get recommended courses
   const { data: recommendCourse, isPending: coursesPending } = useQuery({
     queryKey: ["recommend courses"],
@@ -100,8 +100,6 @@ queryFn: async () => {
   return payload;
 },
 });
-
-console.log('filteredCourses',filteredCourses);
 
 
 
@@ -215,7 +213,7 @@ console.log('filteredCourses',filteredCourses);
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {userData?.results?.length > 0 ? (
             userData.results.map((course) => (
-              <CourseCard key={course?.course?._id} course={course?.course} />
+              <CourseCard key={course?.course?._id} course={course?.course}  isEnrolled= {true} />
             ))
           ) : (
             <p className="col-span-full py-8 text-center text-slate-500">
@@ -320,7 +318,7 @@ console.log('filteredCourses',filteredCourses);
           key={item.course._id}
         href={`/course/${item?.course?._id}`}>
            <CourseCard
-        
+          isEnrolled= {false}
           course={item.course}
         />
 
