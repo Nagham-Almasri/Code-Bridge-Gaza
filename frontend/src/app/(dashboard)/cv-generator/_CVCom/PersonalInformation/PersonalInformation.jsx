@@ -81,18 +81,7 @@ export default function PersonalInformation() {
           />
         </div>
 
-        {/* Professional Summary */}
-        <div className="md:col-span-2">
-          <label className="mb-2 block text-[14px] font-semibold text-slate-900">
-            Professional Summary
-          </label>
 
-          <textarea
-            defaultValue="Passionate frontend developer with 3+ years of experience building modern web applications using React and TypeScript."
-            rows={5}
-            className="w-full resize-none rounded-2xl border border-slate-200 px-5 py-4 text-[14px] leading-7 text-slate-900 outline-none transition focus:border-violet-400"
-          />
-        </div>
 
       </div>
     </section>

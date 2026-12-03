@@ -1,9 +1,7 @@
 import CVHero from "./_CVCom/CVHero/CVHero";
-import PersonalInformation from "./_CVCom/PersonalInformation/PersonalInformation";
-import WorkExperience from "./_CVCom/WorkExperience/WorkExperience";
-import Education from "./_CVCom/Education/Education";
 import Skills from "./_CVCom/Skills/Skills";
 import GenerateCVButton from "./_CVCom/GenerateCVButton/GenerateCVButton";
+import CVDataInputs from "./_CVCom/CVDataInputs/CVDataInputs";
 
 export default function CVGeneratorPage() {
   return (
@@ -11,16 +9,17 @@ export default function CVGeneratorPage() {
       <div className="space-y-6">
 
         <CVHero />
-
-        <PersonalInformation />
-
+{/* 
+        <PersonalInformation /> */}
+{/* 
         <WorkExperience />
 
-        <Education />
+        <Education /> */}
+        <CVDataInputs/>
+{/* 
+        <Skills /> */}
 
-        <Skills />
-
-        <GenerateCVButton />
+        {/* <GenerateCVButton /> */}
 
       </div>
     </div>
