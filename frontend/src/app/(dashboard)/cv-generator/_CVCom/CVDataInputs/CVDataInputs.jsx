@@ -2,12 +2,36 @@
 "use client";
 
 import { handleCVData } from "@/app/apis/cv/cvData.action";
-import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useRef } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { FiBookOpen, FiPlus, FiBriefcase, FiTrash2 } from "react-icons/fi";
 import { toast } from "react-toastify";
 
 export default function CVDataInputs() {
+  const router = useRouter()
+  // previous data
+const {
+  data: cvResponse,
+  isLoading,
+  isError,
+  error,
+} = useQuery({
+  queryKey: ["cv"],
+  queryFn: async () => {
+    const response = await fetch("/api/cv");
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch CV data");
+    }
+
+    return response.json();
+  },
+});
+const cv = cvResponse?.results;
+
+
   const {
     register,
     control,
@@ -43,13 +67,58 @@ export default function CVDataInputs() {
       ],
     },
   });
-// reset({
-//   professionalSummary: cv.professionalSummary || "",
-//   education: cv.education || [],
-//   experience: cv.experience || [],
-//   languages: cv.languages || [],
-// });
-  // Experience fields
+  // get previous data
+const hasReset = useRef(false);
+
+useEffect(() => {
+  if (!cvResponse?.success || hasReset.current) return;
+
+  const cv = cvResponse.results;
+
+  const formatDate = (date) => {
+    if (!date) return "";
+    const parsedDate = new Date(date);
+
+    return Number.isNaN(parsedDate.getTime())
+      ? ""
+      : parsedDate.toISOString().slice(0, 10);
+  };
+
+  reset({
+    professionalSummary: cv.professionalSummary || "",
+
+    education: cv.education?.length
+      ? cv.education.map((item) => ({
+          university: item.university || "",
+          degree: item.degree || "",
+          startDate: formatDate(item.startDate),
+          endDate: formatDate(item.endDate),
+          gpa: item.gpa || "",
+        }))
+      : [{ university: "", degree: "", startDate: "", endDate: "", gpa: "" }],
+
+    experience: cv.experience?.length
+      ? cv.experience.map((item) => ({
+          jobTitle: item.jobTitle || "",
+          company: item.company || "",
+          duration: item.duration || "",
+          location: item.location || "",
+          description: item.description || "",
+        }))
+      : [{ jobTitle: "", company: "", duration: "", location: "", description: "" }],
+
+    languages: cv.languages?.length
+      ? cv.languages.map((item) => ({
+          language: item.language || "",
+          proficiency: item.proficiency || "",
+        }))
+      : [{ language: "", proficiency: "" }],
+  });
+
+  hasReset.current = true;
+}, [cvResponse, reset]);
+
+ 
   const {
     fields: experienceFields,
     append: appendExperience,
@@ -84,9 +153,12 @@ export default function CVDataInputs() {
 async function handleData(data) {
   try {
     const payload = await handleCVData(data);
-
+    setTimeout(()=>{
+  
   toast.success(payload?.message, {position:'top-right'})
+  router.push("/cv-generator/cv-preview");
 
+    },500)
   } catch (error) {
     toast.error(error.message);
   }

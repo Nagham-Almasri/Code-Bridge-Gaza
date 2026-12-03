@@ -59,7 +59,7 @@ const { mutate, data: editProfilePayload, isPending: isSaving } = useMutation({
 
 
  
-  console.log(editProfilePayload,'editProfilePayload');
+
 
   const {
     register,

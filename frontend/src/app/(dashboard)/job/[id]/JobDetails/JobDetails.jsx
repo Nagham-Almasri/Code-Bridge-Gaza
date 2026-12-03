@@ -54,9 +54,9 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
     }
     toast.success(applicationData?.message , {position:'top-right'})
   },
-  onError : ()=>{
+  onError : (error)=>{
     setTimeout(()=>{
-          toast.error(applicationData?.message || 'Generate your CV first' , {position:'top-right'})
+          toast.error(error?.message || 'Generate your CV first' , {position:'top-right'})
          router.push('/cv-generator')
     },500)
   }

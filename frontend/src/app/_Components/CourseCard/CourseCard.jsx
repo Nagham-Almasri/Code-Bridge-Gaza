@@ -13,7 +13,7 @@ export default function CourseCard({ course, isEnrolled}) {
     <article className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
 
       {/* Full Card Link */}
-      <Link
+      <Link 
         href={`/course/${course?._id}`}
         aria-label={`View ${course?.title}`}
         className="absolute inset-0 z-0"

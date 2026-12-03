@@ -22,7 +22,7 @@ export async function handleCVData(formData) {
 
     const payload = await response.json();
 
-    console.log("CV Data:", payload);
+   
 
     if (!response.ok) {
       throw new Error(
