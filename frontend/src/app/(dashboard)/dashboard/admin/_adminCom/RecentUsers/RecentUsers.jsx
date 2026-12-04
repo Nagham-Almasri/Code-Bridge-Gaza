@@ -1,35 +1,31 @@
+'use client'
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 
-const users = [
-  {
-    name: "Ahmed Hassan",
-    role: "Frontend Development",
-    date: "2024-02-10",
-    initial: "AH",
-  },
-  {
-    name: "Sara Ali",
-    role: "UI/UX Design",
-    date: "2024-02-09",
-    initial: "SA",
-  },
-  {
-    name: "Omar Nasser",
-    role: "Backend Development",
-    date: "2024-02-08",
-    initial: "ON",
-  },
-  {
-    name: "Lina Khalid",
-    role: "Data Science",
-    date: "2024-02-07",
-    initial: "LK",
-  },
-];
-
 export default function RecentUsers() {
+  const {
+    data: recentUsers,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["adminDashboard"],
+    queryFn: async () => {
+      const response = await fetch("/api/adminDashboard");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch dashboard");
+      }
+
+      const payload = await response.json();
+      return payload.results;
+    },
+  });
+
+
+  const users = recentUsers?.recent?.users?.slice(0, 5) ?? [];
+
   return (
     <section className="rounded-[26px] border border-slate-200/80 bg-white p-7 shadow-[0_10px_35px_rgba(30,50,100,0.05)]">
 
@@ -54,32 +50,56 @@ export default function RecentUsers() {
       </div>
 
       <div className="space-y-5">
-        {users.map((user) => (
+
+        {isLoading && (
+          <p className="py-8 text-sm text-center text-slate-400">Loading users...</p>
+        )}
+
+        {isError && (
+          <p className="py-8 text-sm text-center text-red-500">
+            Failed to load users.
+          </p>
+        )}
+
+        {!isLoading && !isError && users.length === 0 && (
+          <p className="py-8 text-center text-sm text-slate-400">
+            No users found.
+          </p>
+        )}
+
+        {!isLoading && !isError && users.map((user) => (
           <div
-            key={user.name}
+            key={user._id}
             className="flex items-center gap-3"
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">
-              {user.initial}
+              {user.fullName
+                ?.split(" ")
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase()}
             </div>
 
             <div className="min-w-0 flex-1">
               <h3 className="truncate text-sm font-bold text-slate-900">
-                {user.name}
+                {user.fullName}
               </h3>
 
               <p className="truncate text-xs font-medium text-slate-500">
-                {user.role}
+                {user.major}
               </p>
             </div>
 
             <span className="hidden shrink-0 text-xs font-medium text-slate-400 sm:block">
-              {user.date}
+              {user.createdAt
+                ? new Date(user.createdAt).toLocaleDateString()
+                : ""}
             </span>
           </div>
         ))}
-      </div>
 
+      </div>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadPhotoFn } from '@/app/apis/user/actions/uploadphoto.action';
 import { toast } from 'react-toastify';
+import ProfilePhotoCom from '@/app/_Components/ProfilePhotoCom/ProfilePhotoCom';
 
 
 
@@ -31,59 +32,8 @@ export default function ProfileComp() {
       icon: FiMessageCircle,
     },
   ];
-  const [photo, setPhoto] = useState(null);
-  const [preview, setPreview] = useState(null);
-    // Create image preview
-  useEffect(() => {
-    if (!photo) {
-      setPreview(null);
-      return;
-    }
 
-    const imageUrl = URL.createObjectURL(photo);
-    setPreview(imageUrl);
-
-    return () => URL.revokeObjectURL(imageUrl);
-  }, [photo]);
-    // Select photo
-  function handlePhotoChange(e) {
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image");
-      return;
-    }
-
-    setPhoto(file);
-  }
-  // api call 
-  const queryClient = useQueryClient();
-  const { mutate: uploadPhoto, isPending:imgPending, isSuccess, isError } = useMutation({
-  mutationFn: (formData) => uploadPhotoFn(formData),
-
-  onSuccess: (response) => {
-    queryClient.invalidateQueries(['userProfile'])
-     setPhoto(null);
-    setPreview(null);
-
-    toast.success("Photo uploaded successfully!", {position:'top-right'});
-  },
-
-  onError: (error) => {
-    toast.error("Failed to upload photo");
-  },
-});
-function handleUpload() {
-  if (!photo) return;
-
-  const formData = new FormData();
-  formData.append("photo", photo);
-   console.log(formData,'photo');
-   
-  uploadPhoto(formData);
-}
+  
 
 // get profile data
 
@@ -108,58 +58,25 @@ function handleUpload() {
         <div className="lg:w-1/3">
              <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm">
          
-               {/* Avatar */}
-               <div className="flex flex-col items-center">
-                <div className="relative">
-  <input
-    type="file"
-    id="uploadPhoto"
-    accept="image/*"
-    className="hidden"
-    onChange={handlePhotoChange}
+              {/* Avatar */}
+<div className="flex flex-col items-center">
+  <ProfilePhotoCom
+    image={data?.results?.profileImage}
+    alt={`${data?.results?.fullName || "User"} profile`}
+    className="size-40 rounded-full border-[6px] border-violet-200 object-cover shadow-xl"
+    children="Change Photo"
   />
 
-  <label
-    htmlFor="uploadPhoto"
-    className="relative flex size-40 cursor-pointer items-center justify-center overflow-hidden rounded-full border-[6px] border-violet-200 bg-gradient-to-br from-blue-500 to-violet-600 shadow-xl"
-  >
-    {preview || data?.results?.profileImage ? (
-      <img
-        src={preview || data?.results?.profileImage}
-        alt="Profile"
-        className="size-full object-cover"
-      />
-    ) : (
-      <FiUser className="text-3xl text-white" />
-    )}
+  {/* Name */}
+  <h2 className="mt-9 text-center text-2xl font-bold text-slate-950">
+    {data?.results?.fullName}
+  </h2>
 
-    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-500 to-violet-600 px-3 py-1 text-sm font-semibold text-white">
-      Active
-    </span>
-  </label>
+  {/* Major */}
+  <p className="mt-2 text-center text-md font-semibold text-slate-500">
+    {data?.results?.major}
+  </p>
 </div>
-
-{photo && (
-  <button
-    type="button"
-    onClick={handleUpload}
-    disabled={isPending}
-    className="rounded-2xl bg-gradient-to-r from-blue-500 to-violet-600 p-2 text-white disabled:opacity-50"
-  >
-    {imgPending ? "Uploading..." : "Upload Photo"}
-  </button>
-)}
-
-         
-                 {/* Name */}
-                 <h2 className="mt-9 text-center text-2xl font-bold text-slate-950">
-                   {data?.results?.fullName}
-                 </h2>
-         
-                 <p className="mt-2 text-center text-md font-semibold text-slate-500">
-                      {data?.results?.major}
-                 </p>
-               </div>
          
                <div className="my-8 h-px bg-slate-200" />
          
@@ -299,13 +216,13 @@ function handleUpload() {
                   </button>
           
                   {/* Edit Profile */}
-                  <button
-                    type="button"
+                  <Link
+                    href={`/settings`}
                     className="inline-flex p-5 items-center justify-center gap-3 rounded-xl border-2 border-violet-600 bg-white px-8 text-[16px] font-bold text-violet-600 transition hover:bg-violet-50"
                   >
                     <FiEdit3 className="text-[22px]" />
                     Edit Profile
-                  </button>
+                  </Link>
           
                 </div>
               </section>

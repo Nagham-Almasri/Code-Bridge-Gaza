@@ -122,7 +122,7 @@ export default function ProfileCard() {
 
         {/* View Profile */}
         <Link
-          href="/dashboard/profile"
+          href="/profile"
           className="inline-flex shrink-0 items-center justify-center gap-3 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-violet-600 transition hover:scale-[1.02]"
         >
           <FiArrowRight className="text-lg" />

@@ -175,7 +175,15 @@ export default function JobsManagementPage() {
         <div className="mx-auto w-full max-w-[1600px] space-y-9">
 
           {/* Header */}
-          <JobsHeader />
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          Jobs Management
+        </h1>
+
+        <p className="mt-2 text-[16px] text-slate-500">
+          Review, approve, manage, and publish job opportunities on CodeBridge Gaza.
+        </p>
+      </div>
 
           {/* Filters */}
           <JobsFilters
