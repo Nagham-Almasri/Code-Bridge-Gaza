@@ -1,3 +1,5 @@
+'use client'
+import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
@@ -27,17 +29,33 @@ const availableCourses = [
 ];
 
 export default function AvailableCourses() {
+    // get recommended courses
+  const { data: recommendCourse, isPending: coursesPending } = useQuery({
+    queryKey: ["recommend courses"],
+    queryFn: async () => {
+      const data = await fetch(`/api/recommendedCourses`);
+      const response = await data.json();
+      if (!data?.ok) {
+        throw new Error(response.message || "must login first");
+      } else {
+        return response;
+      }
+    },
+  });
+
+  console.log('recommendCourse' , recommendCourse);
+  
   return (
     <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-white">
 
       {/* Header */}
       <div className="sm:flex items-center justify-between border-b border-slate-100 px-7 py-7">
         <h2 className=" font-extrabold text-slate-950">
-          Available Courses
+          Recommended Courses
         </h2>
 
         <Link
-          href="/dashboard/courses"
+          href="/courses"
           className="mt-3 sm:mt-0 flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-violet-600"
         >
           View All Courses
@@ -48,36 +66,37 @@ export default function AvailableCourses() {
       {/* Courses */}
       <div className="px-8 py-7">
         <div className="space-y-7">
-          {availableCourses.map((course) => (
+          {recommendCourse?.results?.map((course) => (
             <div
-              key={course.id}
-              className="md:flex items-center gap-5  rounded-[22px] border border-transparent px-5 py-4 transition-all duration-200 hover:border-[#D4E1FF] hover:bg-[#F7FAFF]"
+              key={course?.course?._id}
+              className="md:flex items-center justify-between gap-5  rounded-[22px] border border-transparent px-5 py-4 transition-all duration-200 hover:border-[#D4E1FF] hover:bg-[#F7FAFF]"
             >
 
             <div className="flex items-center gap-5">
                 {/* Course Image */}
-              <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[18px]">
-                <Image
+              <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden bg-gray-700 rounded-[18px]">
+                  No image available
+                {/* <Image
                   src={course.image}
-                  alt={course.title}
+                  alt={course?.course?.title}
                   fill
                   className="object-cover"
-                />
+                /> */}
               </div>
 
               {/* Course Info */}
               <div className="min-w-0 flex-1">
-                <h3 className="sm:text-[15px] text-[13px] font-extrabold text-slate-950 transition-colors duration-200 group-hover:text-blue-600">
-                  {course.title}
+                <h3 className="sm:text-[15px] capitalize text-[13px] font-extrabold text-slate-950 transition-colors duration-200 group-hover:text-blue-600">
+                  {course?.course?.title}
                 </h3>
 
                 <div className="mt-1 flex flex-wrap items-center gap-3">
-                  <span className="rounded-full bg-violet-50 px-3 py-1 text-[12px] font-semibold text-violet-600">
-                    {course.category}
+                  <span className="rounded-full capitalize bg-violet-50 px-3 py-1 text-[12px] font-semibold text-violet-600">
+                    {course?.course?.category}
                   </span>
 
-                  <span className="text-[12px] font-medium text-slate-500">
-                    {course.level}
+                  <span className="text-[12px] capitalize font-medium text-slate-500">
+                 {course?.course?.level}
                   </span>
                 </div>
               </div>
@@ -85,7 +104,7 @@ export default function AvailableCourses() {
               {/* View Course */}
             </div>
               <Link
-                href={`/dashboard/courses/${course.id}`}
+                href={`course/${course?.course?._id}`}
                 className="mt-3 md:mt-0 flex shrink-0 items-center gap-2 text-[12px] font-semibold text-blue-600 transition hover:text-violet-600  duration-200 group-hover:translate-x-1"
               >
                 View Course

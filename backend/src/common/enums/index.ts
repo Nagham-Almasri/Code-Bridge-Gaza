@@ -16,7 +16,6 @@ export enum ExperienceLevel {
   MIDLEVEL = 'midlevel',
 }
 
-
 export enum EmploymentType {
   FULL_TIME = 'full-time',
   PART_TIME = 'part-time',
@@ -27,6 +26,7 @@ export enum EmploymentType {
 
 export enum JobExperienceLevel {
   ENTRY = 'entry',
+  JUNIOR = 'junior',
   MID = 'mid',
   SENIOR = 'senior',
   LEAD = 'lead',

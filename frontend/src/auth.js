@@ -12,38 +12,46 @@ const nextAuthConfig = {
       },
 
   async authorize(credentials) {
-        try {
-          const data = await fetch(`${process.env.API}auth/login`, {
-            method: "post",
-            body: JSON.stringify({
-              email: credentials?.email,
-              password: credentials?.password,
-            }),
-            headers: { "Content-type": "application/json" },
-          });
-          const payload = await data.json();
-          console.log('login payload', payload);
-          
-
-          if (!data?.ok) {
-            return null;
-          } else {
-            const { sub } = jwtDecode(payload?.accessToken);
-
-            return {
-              id: sub,
-              token: payload?.accessToken,
-              message: payload?.message,
-              role : payload?.role
-            };
-          }
-        } catch (error) {
-          console.log('login error', error);
-          throw new Error(error.message);
-          
-          
-        }
+  try {
+    const response = await fetch(`${process.env.API}auth/login`, {
+      method: "POST",
+      body: JSON.stringify({
+        email: credentials?.email,
+        password: credentials?.password,
+      }),
+      headers: {
+        "Content-Type": "application/json",
       },
+    });
+
+    const contentType = response.headers.get("content-type");
+
+    if (!contentType?.includes("application/json")) {
+      const responseText = await response.text();
+      console.error("Login API returned non-JSON:", response.status, responseText);
+      throw new Error("Invalid response from server");
+    }
+
+    const payload = await response.json();
+
+    if (!response.ok || !payload?.accessToken) {
+      console.error("Login failed:", payload);
+      return null;
+    }
+
+    const { sub } = jwtDecode(payload.accessToken);
+
+    return {
+      id: sub,
+      token: payload.accessToken,
+      message: payload.message,
+      role: payload.role,
+    };
+  } catch (error) {
+    console.error("Authorize error:", error);
+    throw error;
+  }
+}
     }),
   ],
 
@@ -55,19 +63,28 @@ const nextAuthConfig = {
     strategy: "jwt",
   },
 
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.accessToken = user.token;
-        token.userId = user.id;
-     
-        
-      }
-
-      return token;
-    },
-
-   
+callbacks: {
+  async jwt({ token, user }) {
+    if (user) {
+      token.accessToken = user.token;
+      token.userId = user.id;
+      token.role = user.role;
+    }
+ 
+    return token;
   },
+
+  async session({ token, session }) {
+    if (token) {
+      session.user.id = token.userId;
+      session.user.role = token.role;
+   
+    }
+ 
+    
+
+    return session;
+  },
+},
 };
 export default nextAuthConfig;

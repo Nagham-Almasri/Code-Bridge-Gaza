@@ -20,7 +20,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-6 xl:col-span-3">
-          <LatestJobs />
+          {/* <LatestJobs /> */}
           <LatestCourses />
         </div>
 

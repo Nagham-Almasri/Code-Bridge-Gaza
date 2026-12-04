@@ -1,32 +1,18 @@
 'use server'
-
-
-export async function verifyEmailFn(formData){
- try {
-    console.log('form data', formData);
-    
- 
-  const data = await fetch(`${process?.env?.API}auth/verify-email`, {
-    method:'POST', 
-    body: JSON.stringify(formData), 
+export async function verifyEmailFn(formData) {
+  const data = await fetch(`${process.env.API}auth/verify-email`, {
+    method: "POST",
     headers: {
-          "Content-type": "application/json",
-        }
-  })
-  const payload = await data.json()
-  console.log('payload', payload);
-  
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(formData),
+  });
 
-// if(payload?.success === true){
-//         return true
-//     }
-//     else if (payload?.statusCode == 409){
-//         return false;
-//     }
+  const payload = await data.json();
 
-  } catch (error) {
-  throw new Error(error?.message)
+  if (!data.ok) {
+    throw new Error(payload.message || "Email verification failed");
   }
+
+  return payload;
 }
-
-

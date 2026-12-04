@@ -1,12 +1,15 @@
 "use client";
 
+import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import {
   FiSearch,
   FiBell,
   FiLogOut,
 } from "react-icons/fi";
+
 
 const pageTitles = {
   "/dashboard": "Dashboard",
@@ -24,9 +27,21 @@ const pageTitles = {
 };
 
 export default function Topbar() {
-  const pathname = usePathname();
+const pathname = usePathname();
+const router = useRouter();
 
-  const pageTitle = pageTitles[pathname] || "User Dashboard";
+const isAdmin = pathname.startsWith("/dashboard/admin");
+
+const displayName = isAdmin ? "System Admin" : "Ahmed Hassan";
+const initials = isAdmin ? "SA" : "AH";
+
+const pageTitle = pageTitles[pathname] || "User Dashboard";
+
+function handleLogout() {
+  signOut({ redirect: false });
+  router.push("/login");
+}
+
 
   return (
     <header className="flex items-center justify-between py-4 border-b border-slate-200 bg-white px-9">
@@ -64,19 +79,19 @@ export default function Topbar() {
           <span className="absolute right-[9px] top-[7px] h-2 w-2 rounded-full bg-violet-600 ring-2 ring-white " />
         </button>
 
-        {/* User */}
-        <div className="flex items-center gap-2">
-          <div className="flex h-[37px] w-[37px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-[14px] font-bold text-white shadow-lg shadow-violet-200">
-            AH
-          </div>
+   {/* User / Admin */}
+<div className="flex items-center gap-3">
+  <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white shadow-lg shadow-violet-200">
+    {initials}
+  </div>
 
-          <p className="hidden md:block whitespace-nowrap text-[13px] font-bold text-slate-900">
-            Ahmed Hassan
-          </p>
-        </div>
-
+  <p className="hidden md:block whitespace-nowrap text-base font-bold text-slate-900">
+    {displayName}
+  </p>
+</div>
         {/* Logout - Hidden on mobile and tablet */}
         <button
+        onClick={handleLogout}
           type="button"
           className="hidden lg:flex ml-2 h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-violet-600"
         >

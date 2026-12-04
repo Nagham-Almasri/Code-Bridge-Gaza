@@ -16,8 +16,10 @@ const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
 // Trims every item, drops empty ones and removes duplicates (ignoring case),
-// so ["React", " react ", ""] becomes ["React"].
+// so ["React", " react ", ""] becomes ["React"]. A single string is treated
+// as a one-item list, so "React" becomes ["React"].
 export const cleanList = ({ value }: { value: unknown }) => {
+  if (typeof value === 'string') value = [value];
   if (!Array.isArray(value)) return value;
   const seen = new Set<string>();
   const result: unknown[] = [];
