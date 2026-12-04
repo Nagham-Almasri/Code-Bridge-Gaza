@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { IsString, IsOptional, MinLength } from 'class-validator';
 
 export class UpdateProfileDto {
@@ -13,4 +14,8 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   bio?: string;
+  @IsOptional()
+  @IsString({ each: true })
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  skills?: string[];
 }

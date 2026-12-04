@@ -1,16 +1,14 @@
 import CoursesHero from "./_CoursesCom/CoursesHero/CoursesHero";
-import YourCourses from "./_CoursesCom/YourCourses/YourCourses";
-import CoursesFilter from "./_CoursesCom/CoursesFilter/CoursesFilter";
-import RecommendedCourses from "./_CoursesCom/RecommendedCourses/RecommendedCourses";
+import MainPage from "./_CoursesCom/MainPage/MainPage";
+
 
 export default function CoursesPage() {
   return (
     <div className="p-6">
-      <div className="space-y-10">
+      <div>
 
-        <CoursesHero />
 
-        <YourCourses />
+        <MainPage />
 
    
 

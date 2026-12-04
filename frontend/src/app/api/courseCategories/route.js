@@ -27,7 +27,6 @@ if(!data?.ok){
     status: data.status,
   });
 }
-console.log('payload' , payload);
 
 
 return NextResponse.json(payload);

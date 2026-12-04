@@ -6,7 +6,7 @@ export async function GET(request){
     req: request,
     secret: process.env.NEXTAUTH_SECRET,})
    
-    console.log('tokeen', token);
+    
     
    if (!token?.accessToken) {
     return NextResponse.json(
@@ -22,10 +22,10 @@ export async function GET(request){
         Authorization:`USER ${token.accessToken}`, 
     }
 })
-console.log(data, 'daataa');
+console.log(data, 'user courses daataa');
 
 const payload = await data.json()
-console.log(payload, 'payload');
+console.log(payload, 'user courses payload');
 
 if(!data?.ok){
   return NextResponse.json(payload, {

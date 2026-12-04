@@ -27,7 +27,7 @@ if(!data?.ok){
     status: data.status,
   });
 }
-console.log('payload' , payload);
+console.log('recommend courses payload' , payload);
 
 
 return NextResponse.json(payload);

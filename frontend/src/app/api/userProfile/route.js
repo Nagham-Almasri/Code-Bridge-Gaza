@@ -14,7 +14,7 @@ export async function GET(request){
     );
   }
   
-  
+
 
    const data = await fetch(`${process.env.API}profile/me` , {
     headers:{
