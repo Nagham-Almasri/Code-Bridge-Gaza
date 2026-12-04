@@ -84,3 +84,4 @@ export type CVDocument = HydratedDocument<CV>;
 export const CVModel = MongooseModule.forFeature([
   { name: CV.name, schema: CVSchema },
 ]);
+export type CvDocument = HydratedDocument<CV>;
