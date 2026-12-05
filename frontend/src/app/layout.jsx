@@ -1,9 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { SignupProvider } from "./signup/_context/SignupContext";
-import TanStackProvider from "@/providers/TanStackProvider";
+import Providers from "@/providers/Providers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -24,12 +22,7 @@ export default function RootLayout({ children }) {
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <TanStackProvider>
-         <SignupProvider> 
-        {children}
-        <ToastContainer />
-        </SignupProvider>
-      </TanStackProvider>
+      <Providers>{children}</Providers>
       </body>
     </html>
   );

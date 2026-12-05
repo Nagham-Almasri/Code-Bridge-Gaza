@@ -27,7 +27,6 @@ if(!data?.ok){
     status: data.status,
   });
 }
-console.log('courses categories payload' , payload);
 
 
 return NextResponse.json(payload);
