@@ -15,7 +15,7 @@ export default function CoursesHeader() {
       </div>
 
       <Link
-        href="/add-course"
+        href="/dashboard/admin/courses/add"
         className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 text-sm font-semibold text-white shadow-sm shadow-violet-200/60 transition hover:shadow-md"
       >
         <FiPlus className="text-lg" />

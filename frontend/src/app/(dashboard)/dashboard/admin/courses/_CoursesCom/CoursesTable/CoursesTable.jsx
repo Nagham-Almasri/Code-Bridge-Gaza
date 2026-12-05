@@ -206,13 +206,13 @@ export default function CoursesTable() {
                         <FiEye />
                       </Link>
 
-                      <button
-                        onClick={() => onEdit?.(course)}
-                        className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-violet-600"
-                        title="Edit course"
-                      >
-                        <FiEdit2 />
-                      </button>
+                      <Link
+  href={`/dashboard/admin/courses/${course._id}/edit`}
+  className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-violet-600"
+  title="Edit course"
+>
+  <FiEdit2 />
+</Link>
 
                       <DeleteCourseBtn
                         id={course._id}
