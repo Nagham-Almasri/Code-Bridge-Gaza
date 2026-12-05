@@ -435,13 +435,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Nagham Almasri\",\n  \"major\": \"Computer Systems Engineering\",\n  \"bio\": \"Backend Developer specializing in Node.js and NestJS\"\n}",
+              "raw": "{\n  \"fullName\": \"Nagham Almasri\",\n  \"major\": \"Computer Systems Engineering\",\n  \"bio\": \"Backend Developer specializing in Node.js and NestJS\",\n  \"jobTitle\": \"Backend Developer\",\n  \"experienceLevel\": \"freshgraduate\",\n  \"phone\": \"+970 59 000 0000\",\n  \"location\": \"Gaza\",\n  \"careerInterests\": [\n    \"Backend Development\",\n    \"Web Development\"\n  ],\n  \"skills\": [\n    \"Node.js\",\n    \"NestJS\",\n    \"MongoDB\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "All fields are optional; send only what changes. experienceLevel: student | freshgraduate | junior | midlevel. skills replaces the whole list (use the Skills requests to change one skill). careerInterests: up to 10.\n\nRequires a USER token."
           }
         },
         {
@@ -527,6 +528,122 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Get My Skills",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profile/me/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "me",
+                "skills"
+              ]
+            },
+            "description": "Returns the skills list.\n\nRequires a USER token."
+          }
+        },
+        {
+          "name": "Add Skill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profile/me/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "me",
+                "skills"
+              ]
+            },
+            "description": "Adds one skill. 409 if you already have it (ignoring case).\n\nRequires a USER token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill\": \"Docker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rename Skill",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profile/me/skills/Docker",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "me",
+                "skills",
+                "Docker"
+              ]
+            },
+            "description": "Renames the skill in the URL to the one in the body. 404 if not found, 409 if the new name already exists.\n\nRequires a USER token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill\": \"Docker Compose\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Skill",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profile/me/skills/Docker Compose",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "me",
+                "skills",
+                "Docker Compose"
+              ]
+            },
+            "description": "Removes one skill. 404 if not found.\n\nRequires a USER token."
           }
         }
       ]
