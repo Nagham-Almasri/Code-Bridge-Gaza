@@ -1,6 +1,5 @@
 
-import EditCourse from "../../_CoursesCom/EditCourse/EditCourse";
-
+import EditCourse from "../../_CoursesCom/EditCourses/EditCourses";
 export default async function EditCoursePage({ params }) {
   const { id } = await params;
 
