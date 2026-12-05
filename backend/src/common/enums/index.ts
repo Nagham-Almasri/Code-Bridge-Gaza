@@ -65,3 +65,8 @@ export enum CourseLevel {
   INTERMEDIATE = 'intermediate',
   ADVANCED = 'advanced',
 }
+
+export enum ChatRole {
+  USER = 'user',
+  ASSISTANT = 'assistant',
+}
