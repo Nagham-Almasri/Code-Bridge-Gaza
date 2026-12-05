@@ -1,7 +1,5 @@
 
 import {
-  FiCheckCircle,
-  FiXCircle,
   FiEye,
   FiChevronDown,
   FiChevronUp,
@@ -14,15 +12,17 @@ export default function JobCard({
   job,
   isExpanded,
   onToggleExpand,
-  onApprove,
-  onReject,
 }) {
+  const approvalStatus = job.approvalStatus;
+
+  const displayStatus =
+    approvalStatus?.charAt(0).toUpperCase() +
+    approvalStatus?.slice(1);
+
   return (
     <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-
       {/* Main Card */}
       <div className="flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between">
-
         {/* Job Info */}
         <div className="flex min-w-0 items-center gap-4">
           <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[17px] bg-gradient-to-br from-blue-500 to-violet-600 text-xl font-bold text-white shadow-md">
@@ -42,35 +42,12 @@ export default function JobCard({
 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-
-          <JobStatusBadge status={job.status} />
-
-          {job.status === "Pending" && (
-            <>
-              <button
-                type="button"
-                onClick={() => onApprove(job.id)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
-              >
-                <FiCheckCircle className="text-lg" />
-                Approve
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onReject(job.id)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-600 transition hover:bg-red-100"
-              >
-                <FiXCircle className="text-lg" />
-                Reject
-              </button>
-            </>
-          )}
+          <JobStatusBadge status={displayStatus} />
 
           {/* View Details */}
           <button
             type="button"
-            onClick={() => onToggleExpand(job.id)}
+            onClick={() => onToggleExpand(job._id)}
             className="inline-flex h-10 items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-4 text-sm font-semibold text-violet-600 transition hover:bg-violet-100"
           >
             <FiEye className="text-lg" />
@@ -80,7 +57,7 @@ export default function JobCard({
           {/* Expand / Collapse */}
           <button
             type="button"
-            onClick={() => onToggleExpand(job.id)}
+            onClick={() => onToggleExpand(job._id)}
             aria-label={isExpanded ? "Collapse details" : "Expand details"}
             aria-expanded={isExpanded}
             className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-violet-600"
@@ -91,15 +68,13 @@ export default function JobCard({
               <FiChevronDown className="text-xl" />
             )}
           </button>
-
         </div>
       </div>
 
       {/* Expanded Details */}
       {isExpanded && (
-        <JobExpandedDetails job={job} />
+        <JobExpandedDetails jobId={job._id} />
       )}
-
     </div>
   );
 }
