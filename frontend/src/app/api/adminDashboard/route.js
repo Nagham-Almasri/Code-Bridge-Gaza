@@ -18,7 +18,7 @@ export async function GET(request){
 
    const data = await fetch(`${process.env.API}admin/dashboard?months=6` , {
     headers:{
-        Authorization:`ADMIN  ${token.accessToken}`, 
+        Authorization:`ADMIN ${token.accessToken}`, 
     }
 })
 const payload = await data.json()
@@ -27,7 +27,6 @@ if(!data?.ok){
     status: data.status,
   });
 }
-console.log('admin dashboard payload' , payload);
 
 
 return NextResponse.json(payload);

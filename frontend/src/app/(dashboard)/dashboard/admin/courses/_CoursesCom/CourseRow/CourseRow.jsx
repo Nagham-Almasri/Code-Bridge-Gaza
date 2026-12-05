@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -17,57 +16,62 @@ export default function CourseRow({
   onDelete,
 }) {
   return (
-    <tr className="border-b border-slate-100 transition hover:bg-violet-50/40">
+    <tr className="border-b border-slate-100 last:border-0 transition-colors hover:bg-slate-50/70">
 
+      {/* Course Title */}
       <td className="px-7 py-5">
-        <div className="flex min-w-[270px] items-center gap-4">
+        <div className="flex min-w-[270px] items-center gap-3">
 
-          <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md">
-            <FiBookOpen className="text-2xl" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <FiBookOpen className="text-lg" />
           </div>
 
-          <span className="font-bold text-slate-900">
+          <span className="text-sm font-semibold text-slate-800">
             {course.title}
           </span>
 
         </div>
       </td>
 
+      {/* Category */}
       <td className="px-7 py-5">
-        <span className="whitespace-nowrap rounded-full border border-purple-200 bg-purple-50 px-4 py-2 text-sm font-semibold text-purple-700">
+        <span className="inline-flex whitespace-nowrap rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700">
           {course.category}
         </span>
       </td>
 
+      {/* Status */}
       <td className="px-7 py-5">
         <CourseStatusBadge status={course.status} />
       </td>
 
+      {/* Actions */}
       <td className="px-7 py-5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5">
 
           <button
             onClick={onView}
-            className="flex items-center gap-2 whitespace-nowrap rounded-full bg-blue-50 px-4 py-2 text-sm font-bold text-blue-600 transition hover:bg-blue-100"
+            title="View Details"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-blue-600 transition hover:bg-blue-50"
           >
-            <FiEye />
-            View Details
+            <FiEye className="text-sm" />
+            View
           </button>
 
           <button
             onClick={onEdit}
             title="Edit Course"
-            className="rounded-lg p-2 text-purple-600 transition hover:bg-purple-50"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-purple-50 hover:text-purple-600"
           >
-            <FiEdit2 className="text-xl" />
+            <FiEdit2 className="text-base" />
           </button>
 
           <button
             onClick={onDelete}
             title="Delete Course"
-            className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-500"
           >
-            <FiTrash2 className="text-xl" />
+            <FiTrash2 className="text-base" />
           </button>
 
         </div>

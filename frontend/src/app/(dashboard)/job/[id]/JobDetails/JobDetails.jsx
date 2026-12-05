@@ -40,6 +40,8 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
   mutationFn:  applyJobFn,
 
   onSuccess: (data) => {
+    console.log(data);
+    
     if (data.success) {
       queryClient.invalidateQueries({
         queryKey: ["userProfile"],
@@ -55,10 +57,12 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
     toast.success(applicationData?.message , {position:'top-right'})
   },
   onError : (error)=>{
-    setTimeout(()=>{
-          toast.error(error?.message || 'Generate your CV first' , {position:'top-right'})
-         router.push('/cv-generator')
-    },500)
+    console.log(error);
+    
+    // setTimeout(()=>{
+    //       toast.error(error?.message || 'Generate your CV first' , {position:'top-right'})
+    //      router.push('/cv-generator')
+    // },500)
   }
 });
 

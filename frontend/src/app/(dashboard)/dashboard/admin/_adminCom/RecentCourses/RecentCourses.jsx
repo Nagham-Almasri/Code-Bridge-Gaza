@@ -1,35 +1,37 @@
+'use client'
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FiBookOpen, FiArrowRight } from "react-icons/fi";
 
-const courses = [
-  {
-    id: 1,
-    title: "Advanced React Patterns",
-    category: "Frontend",
-    instructor: "John Smith",
-  },
-  {
-    id: 2,
-    title: "Node.js Backend Development",
-    category: "Backend",
-    instructor: "Maria Garcia",
-  },
-  {
-    id: 3,
-    title: "UI/UX Design Fundamentals",
-    category: "Design",
-    instructor: "Ahmed Ali",
-  },
-];
-
 const categoryColors = {
-  Frontend: "bg-blue-50 text-blue-600 border-blue-200",
-  Backend: "bg-purple-50 text-purple-600 border-purple-200",
-  Design: "bg-emerald-50 text-emerald-600 border-emerald-200",
+  "artificial intelligence": "bg-purple-50 text-purple-600 border-purple-200",
+  "database": "bg-blue-50 text-blue-600 border-blue-200",
+  "programming": "bg-emerald-50 text-emerald-600 border-emerald-200",
+  "web development": "bg-orange-50 text-orange-600 border-orange-200",
 };
 
 export default function RecentCourses() {
+  const {
+    data: recentCourses,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["adminDashboard"],
+    queryFn: async () => {
+      const response = await fetch("/api/adminDashboard");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch dashboard");
+      }
+
+      const payload = await response.json();
+      return payload.results;
+    },
+  });
+
+  const courses = recentCourses?.recent?.courses?.slice(0,5) ?? [];
+
   return (
     <section>
       <div className="mb-6 flex items-center justify-between gap-3">
@@ -52,42 +54,75 @@ export default function RecentCourses() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {courses.map((course) => (
-          <div
-            key={course.id}
-            className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_10px_35px_rgba(30,50,100,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-          >
-            <div className="flex h-[100px] items-center justify-center bg-gradient-to-r from-blue-500 to-violet-600 text-white">
-              <FiBookOpen className="text-3xl" />
-            </div>
+      {isLoading && (
+        <p className="py-8 text-center text-sm text-slate-400">Loading courses...</p>
+      )}
 
-            <div className="p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="flex-1 text-xs font-extrabold text-slate-900">
-                  {course.title}
-                </h3>
+      {isError && (
+        <p className="py-8 text-center text-sm text-red-500">
+          Failed to load courses.
+        </p>
+      )}
 
-                <span className={`rounded-full border px-3 py-1 text-xs font-bold ${categoryColors[course.category]}`}>
-                  {course.category}
-                </span>
-              </div>
+      {!isLoading && !isError && courses.length === 0 && (
+        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">
+          No courses found.
+        </p>
+      )}
 
-              <p className="mt-2 text-sm font-medium text-slate-500">
-                {course.instructor}
-              </p>
+      {!isLoading && !isError && courses.length > 0 && (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {courses.map((course) => {
+            const category = course.category?.toLowerCase();
+            const colorClass =
+              categoryColors[category] ??
+              "bg-slate-50 text-slate-600 border-slate-200";
 
-              <Link
-                href="/dashboard/admin/courses"
-                className="mt-3 text-sm inline-flex items-center gap-2 font-bold text-violet-600 hover:gap-3"
+            return (
+              <div
+                key={course._id}
+                className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_10px_35px_rgba(30,50,100,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
-                Manage
-                <FiArrowRight />
-              </Link>
-            </div>
-          </div>
-        ))}
-      </div>
+                <div className="flex h-[100px] items-center justify-center bg-gradient-to-r from-blue-500 to-violet-600 text-white">
+                  <FiBookOpen className="text-3xl" />
+                </div>
+
+                <div className="p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="min-w-0 flex-1 text-sm font-extrabold text-slate-900">
+                      {course.title}
+                    </h3>
+
+                    <span
+                      className={`rounded-full border px-3 py-1 text-xs font-bold ${colorClass}`}
+                    >
+                      {course.category}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 space-y-1">
+                    <p className="text-sm font-medium text-slate-500">
+                      {course.technology}
+                    </p>
+
+                    <p className="text-xs font-medium capitalize text-slate-400">
+                      {course.level}
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/dashboard/admin/courses"
+                    className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-violet-600 hover:gap-3"
+                  >
+                    Manage
+                    <FiArrowRight />
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

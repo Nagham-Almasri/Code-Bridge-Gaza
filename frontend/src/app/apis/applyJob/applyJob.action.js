@@ -18,14 +18,19 @@ export async function applyJobFn(jobId) {
         method: "PATCH",
         headers: {
           Authorization: `USER ${token}`,
+          'Content-type':'application/json'
         },
       }
     );
+    console.log(response,'response apply');
+    
+    
 
     const payload = await response.json();
     if (!response.ok) {
       throw new Error(payload.message || "Application failed");
     }
+    console.log(payload,'payload apply');
 
     return payload;
   } catch (error) {

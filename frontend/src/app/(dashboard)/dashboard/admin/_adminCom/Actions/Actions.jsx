@@ -9,12 +9,6 @@ import {
 
 const actions = [
   {
-    title: "Add Job",
-    href: "/dashboard/admin/jobs",
-    icon: FiPlus,
-    primary: true,
-  },
-  {
     title: "Add Course",
     href: "/dashboard/admin/courses",
     icon: FiPlus,
