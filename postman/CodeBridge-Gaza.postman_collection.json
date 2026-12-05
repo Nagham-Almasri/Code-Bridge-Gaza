@@ -32,6 +32,10 @@
     {
       "key": "applicationId",
       "value": ""
+    },
+    {
+      "key": "conversationId",
+      "value": ""
     }
   ],
   "item": [
@@ -2078,6 +2082,249 @@
               }
             },
             "description": "Permanently deletes the company account.\n\nRequires a COMPANY token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Assistant",
+      "item": [
+        {
+          "name": "Chat (New Conversation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "chat"
+              ]
+            },
+            "description": "Sends a message without conversationId: starts a new conversation named after the message and returns the reply. Saves the conversation id into conversationId. 429 after the daily limit, 503 if the AI service is down.\n\nRequires a USER token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What should I learn after HTML and CSS to become a frontend developer?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const id = (res.conversation && res.conversation.id) || res.id;",
+                  "if (id) pm.collectionVariables.set(\"conversationId\", id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chat (Continue Conversation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "chat"
+              ]
+            },
+            "description": "Continues a conversation: the assistant gets the earlier messages as context.\n\nRequires a USER token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"How long will that take me?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/conversations?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "conversations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Newest activity first.\n\nRequires a USER token."
+          }
+        },
+        {
+          "name": "Get Conversation Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/conversations/{{conversationId}}/messages?page=1&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Oldest first.\n\nRequires a USER token."
+          }
+        },
+        {
+          "name": "New Empty Conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "conversations"
+              ]
+            },
+            "description": "Creates an empty conversation titled New Conversation; it takes the first message as its title.\n\nRequires a USER token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const id = (res.conversation && res.conversation.id) || res.id;",
+                  "if (id) pm.collectionVariables.set(\"conversationId\", id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename Conversation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "conversations",
+                "{{conversationId}}"
+              ]
+            },
+            "description": "Title up to 100 characters.\n\nRequires a USER token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Frontend roadmap\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Conversation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ai-assistant/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai-assistant",
+                "conversations",
+                "{{conversationId}}"
+              ]
+            },
+            "description": "Deletes the conversation and all its messages.\n\nRequires a USER token."
           }
         }
       ]
