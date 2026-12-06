@@ -14,7 +14,6 @@ import { ProfileModule } from './modules/Profile/profile.module.js';
 import { JobsModule } from './modules/Jobs/jobs.module.js';
 import { CoursesModule } from './modules/courses/courses.module.js';
 import { CvModule } from './modules/cv/cv.module.js';
-import { CompanyJobsModule } from './modules/company-jobs/company-jobs.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { AiAssistantModule } from './modules/ai-assistant/ai-assistant.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -45,7 +44,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProfileModule,
     CoursesModule,
     CvModule,
-    CompanyJobsModule,
     DashboardModule,
     AiAssistantModule,
   ],
