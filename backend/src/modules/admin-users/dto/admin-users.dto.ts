@@ -2,8 +2,12 @@ import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { AccountStatus } from '../../../common/enums/index.js';
 
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
+// Trims text; an empty value (e.g. ?status=) counts as not sent.
+const trim = ({ value }: { value: unknown }) => {
+  if (typeof value !== 'string') return value;
+  const text = value.trim();
+  return text === '' ? undefined : text;
+};
 
 export const USER_SORTS = ['newest', 'oldest', 'name'] as const;
 export type UserSort = (typeof USER_SORTS)[number];
@@ -17,6 +21,7 @@ export class AdminQueryUsersDto {
   search?: string;
 
   @IsOptional()
+  @Transform(trim)
   @IsEnum(AccountStatus, {
     message: `status must be one of: ${Object.values(AccountStatus).join(', ')}`,
   })
@@ -30,6 +35,7 @@ export class AdminQueryUsersDto {
   major?: string;
 
   @IsOptional()
+  @Transform(trim)
   @IsIn(USER_SORTS, { message: `sort must be one of: ${USER_SORTS.join(', ')}` })
   sort?: UserSort;
 
