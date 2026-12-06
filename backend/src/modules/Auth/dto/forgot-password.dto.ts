@@ -1,5 +1,4 @@
-import { IsEmail, IsEnum } from 'class-validator';
-import { AccountRole } from '../../../common/enums/index.js';
+import { IsEmail } from 'class-validator';
 
 export class ForgotPasswordDto {
   @IsEmail()
