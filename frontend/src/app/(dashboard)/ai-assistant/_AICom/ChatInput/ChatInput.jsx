@@ -1,51 +1,77 @@
-import {
-  FiMic,
-  FiPaperclip,
-  FiSend,
-} from "react-icons/fi";
 
-export default function ChatInput() {
+"use client";
+
+import { useState } from "react";
+import { FiPaperclip, FiMic, FiSend } from "react-icons/fi";
+
+export default function ChatInput({ onSend, disabled = false }) {
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const trimmedMessage = message.trim();
+
+    if (!trimmedMessage || disabled) return;
+
+    onSend(trimmedMessage);
+    setMessage("");
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e);
+    }
+  };
+
   return (
-    <section className="mx-auto w-full max-w-[990px]">
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto w-full max-w-[950px]"
+    >
+      <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-violet-100/50 transition focus-within:border-violet-300">
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label="Attach file"
+          className="mb-2 hidden size-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-violet-50 hover:text-violet-600 disabled:opacity-40 sm:flex"
+        >
+          <FiPaperclip className="text-lg" />
+        </button>
 
-      <div className="flex items-center gap-3 rounded-[22px] border border-slate-100 bg-white px-5 py-4 shadow-lg shadow-slate-200/60">
-
-        {/* Input */}
-        <input
-          type="text"
-          placeholder="Ask anything about your career..."
-          className="min-w-0 flex-1 bg-transparent px-2 text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
+        <textarea
+          rows={1}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          placeholder="Ask me anything about your career..."
+          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 disabled:opacity-60"
         />
 
-        {/* Microphone */}
         <button
           type="button"
-          className="flex size-9 md:size-14 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-violet-600"
-          aria-label="Voice message"
+          disabled={disabled}
+          aria-label="Voice input"
+          className="mb-2 hidden size-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-violet-50 hover:text-violet-600 disabled:opacity-40 sm:flex"
         >
-          <FiMic className="text-md md:text-[20px]" />
+          <FiMic className="text-lg" />
         </button>
 
-        {/* Attachment */}
         <button
-          type="button"
-          className="flex size-9 md:size-14 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-violet-600"
-          aria-label="Attach file"
-        >
-          <FiPaperclip className="text-md md:text-[20px]" />
-        </button>
-
-        {/* Send */}
-        <button
-          type="button"
-          className="flex size-9 md:size-14 shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-lg shadow-violet-200 transition hover:scale-105"
+          type="submit"
+          disabled={!message.trim() || disabled}
           aria-label="Send message"
+          className="mb-1 flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md shadow-violet-200 transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <FiSend className="text-md md:text-[20px]" />
+          <FiSend className="text-base" />
         </button>
-
       </div>
 
-    </section>
+      <p className="mt-2 text-center text-[11px] text-slate-400">
+        Press Enter to send · Shift + Enter for a new line
+      </p>
+    </form>
   );
 }

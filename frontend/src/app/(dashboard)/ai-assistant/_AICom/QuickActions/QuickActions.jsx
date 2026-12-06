@@ -42,7 +42,7 @@ const actions = [
 
 export default function QuickActions() {
   return (
-    <section className="mx-auto w-full max-w-[1160px]">
+    <section className="mx-auto hidden md:block w-full max-w-[1160px]">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
 
         {actions.map((action) => {

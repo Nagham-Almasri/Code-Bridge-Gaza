@@ -22,7 +22,7 @@ export async function applyJobFn(jobId) {
         },
       }
     );
-    console.log(response,'response apply');
+    
     
     
 
@@ -30,7 +30,7 @@ export async function applyJobFn(jobId) {
     if (!response.ok) {
       throw new Error(payload.message || "Application failed");
     }
-    console.log(payload,'payload apply');
+
 
     return payload;
   } catch (error) {

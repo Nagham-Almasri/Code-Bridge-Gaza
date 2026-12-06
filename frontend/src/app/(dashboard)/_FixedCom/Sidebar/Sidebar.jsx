@@ -19,7 +19,7 @@ import {
   FiUsers,
   FiLogOut,
 } from "react-icons/fi";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 
 const userLinks = [
   {
@@ -87,10 +87,13 @@ const adminLinks = [
   },
 ];
 export default function Sidebar() {
-    function handleLogout() {
-    signOut({ redirect: false });
-    router.push("/login");
-  }
+    const { data: session, status } = useSession();
+ const role = session?.user?.role;
+async function handleLogout() {
+  await signOut({
+    callbackUrl: "/login",
+  });
+}
   const pathname = usePathname();
     const [open, setOpen] = useState(false);
   const isActive = (href) => {
@@ -166,7 +169,7 @@ export default function Sidebar() {
 
 {/* User Navigation */}
 <nav >
-{userLinks.map((item) => {
+{role === "USER" && userLinks.map((item) => {
   const Icon = item.icon;
   const active = isActive(item.href);
 
@@ -193,7 +196,7 @@ export default function Sidebar() {
 {/* Admin Section */}
 <div className="mt-2">
   <nav className="space-y-1">
-    {adminLinks.map((item) => {
+    {role === "ADMIN" && adminLinks.map((item) => {
       const Icon = item.icon;
       const active = isActive(item.href);
 
