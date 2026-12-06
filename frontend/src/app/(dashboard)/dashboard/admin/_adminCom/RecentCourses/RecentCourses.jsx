@@ -19,7 +19,7 @@ export default function RecentCourses() {
   } = useQuery({
     queryKey: ["adminDashboard"],
     queryFn: async () => {
-      const response = await fetch("/api/adminDashboard");
+      const response = await fetch("/api/admin/dashboard");
 
       if (!response.ok) {
         throw new Error("Failed to fetch dashboard");
