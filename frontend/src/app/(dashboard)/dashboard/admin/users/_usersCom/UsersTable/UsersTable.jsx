@@ -22,7 +22,7 @@ export default function UsersList() {
   } = useQuery({
     queryKey: ["adminRecentUsers"],
     queryFn: async () => {
-      const response = await fetch("/api/adminDashboard");
+      const response = await fetch("/api/admin/users");
 
       if (!response.ok) {
         throw new Error("Failed to fetch recent users");
@@ -30,55 +30,11 @@ export default function UsersList() {
 
       const payload = await response.json();
 
-      return payload.results?.recent?.users || [];
+      return payload.results || [];
     },
   });
 
-  // Get available majors from API data
-  const majors = useMemo(() => {
-    return [...new Set(users.map((user) => user.major).filter(Boolean))];
-  }, [users]);
-
-  // Filter and sort users
-  const filteredUsers = useMemo(() => {
-    let result = [...users];
-
-    if (searchTerm.trim()) {
-      const search = searchTerm.toLowerCase();
-
-      result = result.filter(
-        (user) =>
-          user.fullName?.toLowerCase().includes(search) ||
-          user.major?.toLowerCase().includes(search)
-      );
-    }
-
-    if (statusFilter !== "all") {
-      result = result.filter(
-        (user) => user.status?.toLowerCase() === statusFilter
-      );
-    }
-
-    if (majorFilter !== "all") {
-      result = result.filter((user) => user.major === majorFilter);
-    }
-
-result.sort((a, b) => {
-  if (sortBy === "all") return 0;
-
-  if (sortBy === "name") {
-    return (a.fullName || "").localeCompare(b.fullName || "");
-  }
-
-  if (sortBy === "oldest") {
-    return new Date(a.createdAt) - new Date(b.createdAt);
-  }
-
-  return new Date(b.createdAt) - new Date(a.createdAt);
-});
-
-    return result;
-  }, [users, searchTerm, statusFilter, majorFilter, sortBy]);
+console.log(users);
 
   const formatDate = (date) => {
     if (!date) return "—";
@@ -126,19 +82,7 @@ result.sort((a, b) => {
            className="h-[52px] w-full rounded-[16px] border border-slate-200 bg-white pl-12 pr-4 text-sm font-medium text-slate-600 outline-none transition placeholder:text-slate-400 focus:border-violet-400"     />
         </div>
 
-        {/* Status Filter */}
-        <div className="relative">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-[52px] w-full appearance-none rounded-[16px] border border-slate-200 bg-white px-4 pr-10 text-sm font-medium text-slate-600 outline-none transition focus:border-violet-400"          >
-  <option className="bg-white text-slate-700" value="all">
-    All Statuses
-  </option>
-            <option value="active">Active</option>
-          </select>
-
-         <FiChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base text-slate-400" />     </div>
+ 
 
         {/* Major Filter */}
         <div className="relative">
