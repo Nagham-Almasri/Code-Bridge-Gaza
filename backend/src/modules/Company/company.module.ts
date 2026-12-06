@@ -7,10 +7,19 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthModule } from '../Auth/auth.module.js';
 import { UserModel } from '../../DB/models/user.model.js';
 import { CloudinaryService } from '../../common/services/cloudinary.service.js';
+import { JobModel } from '../../DB/models/job.model.js';
+import { ApplicationModel } from '../../DB/models/application.model.js';
 
 @Module({
   controllers: [CompanyController],
   providers: [CompanyService, MailService, CloudinaryService],
-  imports: [CompanyModel, AuthModule, JwtModule.register({}), UserModel],
+  imports: [
+    CompanyModel,
+    AuthModule,
+    JwtModule.register({}),
+    UserModel,
+    JobModel,
+    ApplicationModel,
+  ],
 })
 export class CompanyModule {}
