@@ -15,9 +15,6 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ResendOtpDto } from './dto/resend.otp.dto.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
-import { RolesGuard } from '../../common/guards/roles.guard.js';
-import { Roles } from '../../common/decorators/roles.decorator.js';
-import { AccountRole } from '../../common/enums/index.js';
 
 @Controller('auth')
 export class AuthController {
@@ -62,13 +59,6 @@ export class AuthController {
   @Get('me')
   me(@Req() req: any) {
     return { success: true, results: toSafeAccount(req.account) };
-  }
-
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(AccountRole.ADMIN)
-  @Get('admin-test')
-  adminTest(@Req() req: any) {
-    return { message: 'You are admin', user: toSafeAccount(req.account) };
   }
 }
 

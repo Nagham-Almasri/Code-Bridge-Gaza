@@ -14,10 +14,14 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProfileService } from './profile.service.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { AccountRole } from '../../common/enums/index.js';
 import { SkillDto, UpdateProfileDto } from './dto/update-profile.dto.js';
 import { imageValidationPipe } from '../../common/pipes/image-validation.pipe.js';
 
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(AccountRole.USER, AccountRole.ADMIN)
 @Controller('profile')
 export class ProfileController {
   constructor(private readonly _profileService: ProfileService) {}

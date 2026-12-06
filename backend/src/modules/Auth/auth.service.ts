@@ -56,7 +56,6 @@ export class AuthService {
     }
 
     const { otp, hashedOtp, expiresAt } = await createOtp();
-    console.log('Register OTP:', otp);
 
     const newUser = new this._userModel({
       ...registerDto,
@@ -165,7 +164,6 @@ export class AuthService {
     }
 
     const { otp, hashedOtp, expiresAt } = await createOtp();
-    console.log('Forget Password OTP:', otp);
 
     account.resetPasswordOtp = hashedOtp;
     account.resetPasswordOtpExpiresAt = expiresAt;
@@ -230,7 +228,6 @@ export class AuthService {
     }
 
     const { otp, hashedOtp, expiresAt } = await createOtp();
-    console.log('Resend OTP:', otp);
 
     account.confirmEmailOtp = hashedOtp;
     account.emailOtpExpiresAt = expiresAt;

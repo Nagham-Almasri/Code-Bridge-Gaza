@@ -46,7 +46,8 @@ export class CompanyController {
     return this._companyService.updateCompany(company_id, updateCompanyDto);
   }
   @Get('get-company')
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
   getCompany(@Req() req: any) {
     const company_id = req.account._id;
     return this._companyService.getCompanyById(company_id);

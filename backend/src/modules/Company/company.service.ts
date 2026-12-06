@@ -156,7 +156,10 @@ export class CompanyService {
     };
   }
   async getCompanyById(companyId: Types.ObjectId) {
-    const company = await this._companyModel.findById(companyId);
+    const company = await this._companyModel
+      .findById(companyId)
+      .select('-password -confirmEmailOtp -emailOtpExpiresAt -resetPasswordOtp -resetPasswordOtpExpiresAt')
+      .lean();
     if (!company) throw new NotFoundException('Company not found');
     return company;
   }
