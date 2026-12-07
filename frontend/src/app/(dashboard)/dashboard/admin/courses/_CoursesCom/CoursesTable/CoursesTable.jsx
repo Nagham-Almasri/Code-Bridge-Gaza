@@ -12,8 +12,9 @@ import {
   FiEdit2,
   FiTrash2,
 } from "react-icons/fi";
+
 import CourseStatusBadge from "../CourseStatusBadge/CourseStatusBadge";
-import { useRouter } from "next/navigation";
+import CourseStatusBtn from "../CourseStatusBtn/CourseStatusBtn";
 import DeleteCourseBtn from "../DeleteCourseBtn/DeleteCourseBtn";
 
 export default function CoursesTable() {
@@ -21,7 +22,7 @@ export default function CoursesTable() {
   const [status, setStatus] = useState("All");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("newest");
-  const router = useRouter();
+
   const {
     data: courses = [],
     isLoading,
@@ -109,7 +110,9 @@ export default function CoursesTable() {
           <option value="All">All Categories</option>
           <option value="web development">Web Development</option>
           <option value="database">Database</option>
-          <option value="artificial intelligence">Artificial Intelligence</option>
+          <option value="artificial intelligence">
+            Artificial Intelligence
+          </option>
           <option value="programming">Programming</option>
         </select>
 
@@ -132,12 +135,15 @@ export default function CoursesTable() {
               <th className="px-4 py-4 font-semibold md:px-7">
                 Course Title
               </th>
+
               <th className="hidden px-7 py-4 font-semibold md:table-cell">
                 Category
               </th>
+
               <th className="hidden px-7 py-4 font-semibold md:table-cell">
                 Status
               </th>
+
               <th className="hidden px-7 py-4 font-semibold md:table-cell">
                 Actions
               </th>
@@ -147,90 +153,120 @@ export default function CoursesTable() {
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={4} className="px-6 py-16 text-center text-sm text-slate-500">
+                <td
+                  colSpan={4}
+                  className="px-6 py-16 text-center text-sm text-slate-500"
+                >
                   Loading courses...
                 </td>
               </tr>
             ) : isError ? (
               <tr>
-                <td colSpan={4} className="px-6 py-16 text-center text-sm text-red-500">
+                <td
+                  colSpan={4}
+                  className="px-6 py-16 text-center text-sm text-red-500"
+                >
                   Failed to load courses. Please try again.
                 </td>
               </tr>
             ) : filteredCourses.length > 0 ? (
               filteredCourses.map((course) => (
-                <tr
-                  key={course._id}
-                  className="border-b border-slate-100 transition hover:bg-slate-50/70"
-                >
-                  {/* Mobile: clickable course name */}
-                  <td className="px-4 py-4 md:hidden hover:bg-slate-100">
-                    <Link
-                     href={`/dashboard/admin/courses/${course._id}`}
-                      className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-800 "
-                    >
-                      <span>{course.title}</span>
-                      <FiChevronRight className="shrink-0 text-slate-400" />
-                    </Link>
-                  </td>
-
-                  {/* Desktop: course title */}
-                  <td className="hidden px-7 py-4 md:table-cell">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                        <FiBookOpen />
-                      </div>
-                      <span className="text-sm font-semibold text-slate-800">
-                        {course.title}
-                      </span>
-                    </div>
-                  </td>
-
-                  <td className="hidden text-purple-700 px-7 py-4 md:table-cell">
-                    <span className="text-sm  capitalize">
-                      {course.category}
-                    </span>
-                  </td>
-
-                  <td className="hidden px-7 py-4 md:table-cell">
-                    <CourseStatusBadge status={course.status} />
-                  </td>
-
-                  <td className="hidden px-7 py-4 md:table-cell">
-                    <div className="flex items-center gap-2">
-                      <Link
-                       href={`/dashboard/admin/courses/${course._id}`}
-                        className="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                        title="View details"
-                      >
-                        <FiEye />
-                      </Link>
-
-                      <Link
-  href={`/dashboard/admin/courses/${course._id}/edit`}
-  className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-violet-600"
-  title="Edit course"
+             
+<tr
+  key={course._id}
+  className="border-b border-slate-100 transition hover:bg-slate-50/70"
 >
-  <FiEdit2 />
-</Link>
+  {/* Mobile */}
+  <td className="px-4 py-4 md:hidden">
+    <div className="flex flex-col gap-3">
+      <Link
+        href={`/dashboard/admin/courses/${course._id}`}
+        className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-800"
+      >
+        <span>{course.title}</span>
+        <FiChevronRight className="shrink-0 text-slate-400" />
+      </Link>
 
-                      <DeleteCourseBtn
-                        id={course._id}
-                        cls="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
-                      >
-                        <FiTrash2 />
-                      </DeleteCourseBtn>
-                    </div>
-                  </td>
-                </tr>
+      <div className="flex items-center justify-between gap-2">
+        <CourseStatusBadge status={course.status} />
+
+        <CourseStatusBtn
+          id={course._id}
+          status={course.status}
+        />
+      </div>
+    </div>
+  </td>
+
+  {/* Desktop: Course Title */}
+  <td className="hidden px-7 py-4 md:table-cell">
+    <div className="flex items-center gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+        <FiBookOpen />
+      </div>
+
+      <span className="text-sm font-semibold text-slate-800">
+        {course.title}
+      </span>
+    </div>
+  </td>
+
+  {/* Category */}
+  <td className="hidden px-7 py-4 text-purple-700 md:table-cell">
+    <span className="text-sm capitalize">
+      {course.category}
+    </span>
+  </td>
+
+  {/* Status */}
+  <td className="hidden px-7 py-4 md:table-cell">
+    <CourseStatusBadge status={course.status} />
+  </td>
+
+  {/* Desktop Actions */}
+  <td className="hidden px-7 py-4 md:table-cell">
+    <div className="flex items-center gap-2">
+      <Link
+        href={`/dashboard/admin/courses/${course._id}`}
+        className="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+        title="View details"
+      >
+        <FiEye />
+      </Link>
+
+      <Link
+        href={`/dashboard/admin/courses/${course._id}/edit`}
+        className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-violet-600"
+        title="Edit course"
+      >
+        <FiEdit2 />
+      </Link>
+
+      <CourseStatusBtn
+        id={course._id}
+        status={course.status}
+      />
+
+      <DeleteCourseBtn
+        id={course._id}
+        cls="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+      >
+        <FiTrash2 />
+      </DeleteCourseBtn>
+    </div>
+  </td>
+</tr>
+
               ))
             ) : (
               <tr>
                 <td colSpan={4} className="px-6 py-16 text-center">
                   <FiBookOpen className="mx-auto mb-3 text-3xl text-slate-300" />
+
                   <p className="text-sm font-semibold text-slate-700">
                     No courses found
                   </p>
+
                   <p className="mt-1 text-xs text-slate-400">
                     Try changing your search or filters.
                   </p>

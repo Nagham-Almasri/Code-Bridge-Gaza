@@ -11,54 +11,117 @@ import {
   FiLink,
   FiPlus,
   FiTrash2,
-  FiVideo,
 } from "react-icons/fi";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
+import { editCourse } from "@/app/apis/courses/editCourse.action";
+import { uploadCourseImage } from "@/app/apis/courses/uploadCourseImg.action";
 
-const demoCourse = {
-  title: "React Fundamentals",
-  category: "Frontend Development",
-  description:
-    "Learn React from scratch and build modern web applications with hooks, context, and best practices.",
-  skills: "HTML, CSS, JavaScript",
-  difficulty: "Beginner",
-  instructor: "Ahmed Hassan",
-  duration: "8 weeks",
-  videoUrl: "https://www.youtube.com/watch?v=SqcY0GIETPk",
-  lessons: [
-    {
-      id: 1,
-      title: "Introduction to React",
-      videoUrl: "https://www.youtube.com/watch?v=SqcY0GIETPk",
-    },
-  ],
-};
 
-export default function EditCourse({ id, course = demoCourse }) {
+export default function EditCourse({ id }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
-  const [formData, setFormData] = useState({
-    title: course.title,
-    category: course.category,
-    description: course.description,
-    skills: course.skills,
-    difficulty: course.difficulty,
-    instructor: course.instructor,
-    duration: course.duration,
-    videoUrl: course.videoUrl,
+  const [thumbnail, setThumbnail] = useState(null);
+   const {
+      data: course,
+      isLoading,
+      isError,
+    } = useQuery({
+      queryKey: ["courseDetails", id],
+      queryFn: async () => {
+        const response = await fetch(`/api/admin/courses/${id}`);
+  
+        if (!response.ok) {
+          throw new Error("Failed to fetch course details");
+        }
+  
+        const payload = await response.json();
+        return payload.results;
+      },
+      enabled: !!id,
+    });
+
+const {
+  register,
+  control,
+  handleSubmit,
+  reset,
+  formState: { errors },
+} = useForm({
+  defaultValues: {
+    title: "",
+    category: "",
+    level: "beginner",
+    technology: "",
+    courseLinks: [{ url: "" }],
+    description: "",
+    durationHours: "",
+    provider: "",
+  },
+});
+useEffect(() => {
+  if (course) {
+    reset({
+      title: course.title || "",
+      category: course.category || "",
+      level: course.level || "beginner",
+      technology: course.technology || "",
+      courseLinks: course.courseLinks?.length
+        ? course.courseLinks
+        : [{ url: "" }],
+      description: course.description || "",
+      durationHours: course.durationHours ?? "",
+      provider: course.provider || "",
+    });
+  }
+}, [course, reset]);
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "courseLinks",
   });
 
-  const [lessons, setLessons] = useState(course.lessons);
-  const [thumbnail, setThumbnail] = useState(null);
-  const [thumbnailPreview, setThumbnailPreview] = useState(null);
-  const [feedback, setFeedback] = useState("");
+  const { mutate, isPending } = useMutation({
+    mutationFn: (data) => editCourse(id, data),
 
-  useEffect(() => {
-    return () => {
-      if (thumbnailPreview) {
-        URL.revokeObjectURL(thumbnailPreview);
-      }
-    };
-  }, [thumbnailPreview]);
+    onSuccess: () => {
+      toast.success("Course updated successfully!");
+
+      queryClient.invalidateQueries({
+        queryKey: ["adminCourses"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["courseDetails", id],
+      });
+
+      router.push(`/dashboard/admin/courses/${id}`);
+    },
+
+    onError: (error) => {
+      toast.error(error.message || "Failed to update course");
+    },
+  });
+  const { mutate: uploadImage, isPending: isUploadingImage } =
+  useMutation({
+    mutationFn: (image) => uploadCourseImage(id, image),
+
+    onSuccess: () => {
+      toast.success("Course image uploaded successfully!");
+
+      queryClient.invalidateQueries({
+        queryKey: ["courseDetails", id],
+      });
+
+      setThumbnail(null);
+    },
+
+    onError: (error) => {
+      toast.error(error.message || "Failed to upload course image");
+    },
+  });
 
   const inputStyle =
     "h-[58px] w-full rounded-[20px] border border-[#DCE3F2] bg-white px-5 text-base text-slate-800 outline-none transition placeholder:text-[#94A3B8] focus:border-violet-400 focus:ring-2 focus:ring-violet-100";
@@ -66,79 +129,64 @@ export default function EditCourse({ id, course = demoCourse }) {
   const labelStyle =
     "mb-3 block text-base font-semibold text-slate-900";
 
-  const handleChange = (field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-    setFeedback("");
-  };
-
-  const addLesson = () => {
-    setLessons((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        title: "",
-        videoUrl: "",
-      },
-    ]);
-  };
-
-  const removeLesson = (id) => {
-    setLessons((prev) =>
-      prev.filter((lesson) => lesson.id !== id)
-    );
-  };
-
-  const updateLesson = (id, field, value) => {
-    setLessons((prev) =>
-      prev.map((lesson) =>
-        lesson.id === id
-          ? { ...lesson, [field]: value }
-          : lesson
-      )
-    );
-    setFeedback("");
-  };
-
   const handleThumbnailChange = (e) => {
     const file = e.target.files?.[0];
 
     if (!file) return;
 
     setThumbnail(file);
-    setThumbnailPreview(URL.createObjectURL(file));
-    setFeedback("");
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    // UI only - No API integration yet
-    setFeedback(
-      "UI preview only — changes are not saved to the server yet."
-    );
-
-    console.log({
-      id,
-      ...formData,
-      thumbnail,
-      lessons,
-    });
   };
 
   const handleCancel = () => {
-    router.push(
-      id
-        ? `/dashboard/admin/courses/${id}`
-        : "/dashboard/admin/courses"
-    );
+    router.push(`/dashboard/admin/courses/${id}`);
   };
 
+const onSubmit = (data) => {
+  const formattedData = {
+    ...data,
+    durationHours: Number(data.durationHours),
+  };
+
+  mutate(formattedData, {
+    onSuccess: () => {
+      if (thumbnail) {
+        uploadImage(thumbnail);
+      } else {
+        router.push(`/dashboard/admin/courses/${id}`);
+      }
+    },
+  });
+};
+
+const isSaving = isPending || isUploadingImage;
+if (isLoading) {
+  return (
+    <div className="flex min-h-[400px] items-center justify-center">
+      <p className="text-lg font-medium text-slate-500">
+        Loading course details...
+      </p>
+    </div>
+  );
+}
+
+if (isError || !course) {
+  return (
+    <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+      <p className="text-lg font-medium text-red-500">
+        Failed to load course details.
+      </p>
+
+      <button
+        onClick={() => router.back()}
+        className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white"
+      >
+        Go Back
+      </button>
+    </div>
+  );
+}
   return (
     <div className="mx-auto w-full max-w-[1400px]">
-
       {/* Back Navigation */}
       <Link
         href="/dashboard/admin/courses"
@@ -150,16 +198,12 @@ export default function EditCourse({ id, course = demoCourse }) {
 
       {/* Main Card */}
       <div className="overflow-hidden rounded-[30px] border border-slate-100 bg-white shadow-[0_15px_45px_rgba(40,55,120,0.08)]">
-
         {/* Hero Header */}
         <div className="relative overflow-hidden bg-gradient-to-r from-[#29459A] to-[#6430A8] px-8 py-12 text-white md:px-12 md:py-12">
-
           <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-white/[0.06]" />
-
           <div className="pointer-events-none absolute -bottom-44 left-1/3 h-80 w-80 rounded-full bg-white/[0.06]" />
 
           <div className="relative z-10">
-
             <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-[22px] bg-white/15 text-3xl shadow-inner">
               <FiBookOpen />
             </div>
@@ -169,318 +213,243 @@ export default function EditCourse({ id, course = demoCourse }) {
             </h1>
 
             <p className="mt-3 text-base text-white/75 md:text-lg">
-              Publish course content for CodeBridge Gaza developers.
+              Update course content for CodeBridge Gaza developers.
             </p>
-
           </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit}>
-
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-9 px-6 py-9 md:px-12 md:py-12">
-
             {/* Course Title & Category */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
               <div>
-                <label className={labelStyle}>
-                  Course Title
-                </label>
-
+                <label className={labelStyle}>Course Title</label>
                 <input
                   type="text"
-                  value={formData.title}
-                  onChange={(e) =>
-                    handleChange("title", e.target.value)
-                  }
+                  {...register("title", {
+                    required: "Course title is required",
+                  })}
                   className={inputStyle}
-                  required
+                  placeholder="Enter course title"
                 />
+                {errors.title && (
+                  <p className="mt-2 text-sm text-red-500">
+                    {errors.title.message}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className={labelStyle}>
-                  Course Category
-                </label>
-
+                <label className={labelStyle}>Course Category</label>
                 <input
                   type="text"
-                  value={formData.category}
-                  onChange={(e) =>
-                    handleChange("category", e.target.value)
-                  }
+                  {...register("category", {
+                    required: "Course category is required",
+                  })}
                   className={inputStyle}
-                  required
+                  placeholder="Enter course category"
                 />
+                {errors.category && (
+                  <p className="mt-2 text-sm text-red-500">
+                    {errors.category.message}
+                  </p>
+                )}
               </div>
-
             </div>
 
             {/* Description */}
             <div>
-              <label className={labelStyle}>
-                Course Description
-              </label>
-
+              <label className={labelStyle}>Course Description</label>
               <textarea
                 rows={5}
-                value={formData.description}
-                onChange={(e) =>
-                  handleChange("description", e.target.value)
-                }
+                {...register("description", {
+                  required: "Course description is required",
+                })}
                 className="min-h-[145px] w-full resize-y rounded-[20px] border border-[#DCE3F2] bg-white px-5 py-5 text-base text-slate-800 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
-                required
+                placeholder="Describe the course..."
               />
+              {errors.description && (
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.description.message}
+                </p>
+              )}
             </div>
 
-            {/* Skills & Difficulty */}
+            {/* Technology & Level */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
               <div>
-                <label className={labelStyle}>
-                  Required Skills
-                </label>
-
+                <label className={labelStyle}>Technology</label>
                 <input
                   type="text"
-                  value={formData.skills}
-                  onChange={(e) =>
-                    handleChange("skills", e.target.value)
-                  }
+                  {...register("technology", {
+                    required: "Technology is required",
+                  })}
                   className={inputStyle}
+                  placeholder="e.g. React, Python, SQL"
                 />
+                {errors.technology && (
+                  <p className="mt-2 text-sm text-red-500">
+                    {errors.technology.message}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className={labelStyle}>
-                  Difficulty Level
-                </label>
-
+                <label className={labelStyle}>Difficulty Level</label>
                 <select
-                  value={formData.difficulty}
-                  onChange={(e) =>
-                    handleChange("difficulty", e.target.value)
-                  }
+                  {...register("level", {
+                    required: "Level is required",
+                  })}
                   className={inputStyle}
                 >
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced">Advanced</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
                 </select>
+                {errors.level && (
+                  <p className="mt-2 text-sm text-red-500">
+                    {errors.level.message}
+                  </p>
+                )}
               </div>
-
             </div>
 
-            {/* Instructor & Duration */}
+            {/* Provider & Duration */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
               <div>
-                <label className={labelStyle}>
-                  Instructor Name
-                </label>
-
+                <label className={labelStyle}>Provider</label>
                 <input
                   type="text"
-                  value={formData.instructor}
-                  onChange={(e) =>
-                    handleChange("instructor", e.target.value)
-                  }
+                  {...register("provider", {
+                    required: "Provider is required",
+                  })}
                   className={inputStyle}
+                  placeholder="e.g. freeCodeCamp"
                 />
+                {errors.provider && (
+                  <p className="mt-2 text-sm text-red-500">
+                    {errors.provider.message}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className={labelStyle}>
-                  Course Duration
-                </label>
-
+                <label className={labelStyle}>Duration (Hours)</label>
                 <input
-                  type="text"
-                  value={formData.duration}
-                  onChange={(e) =>
-                    handleChange("duration", e.target.value)
-                  }
+                  type="number"
+                  min="1"
+                  {...register("durationHours", {
+                    required: "Duration is required",
+                    valueAsNumber: true,
+                    min: {
+                      value: 1,
+                      message: "Duration must be at least 1 hour",
+                    },
+                  })}
                   className={inputStyle}
+                  placeholder="e.g. 12"
                 />
+                {errors.durationHours && (
+                  <p className="mt-2 text-sm text-red-500">
+                    {errors.durationHours.message}
+                  </p>
+                )}
               </div>
-
             </div>
 
-            {/* Thumbnail & Video URL */}
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
-              <div>
-                <label className={labelStyle}>
-                  Course Thumbnail Upload
-                </label>
-
-                <label className="flex h-[58px] cursor-pointer items-center gap-4 rounded-[20px] border border-dashed border-indigo-300 bg-indigo-50/40 px-5 text-indigo-600 transition hover:bg-indigo-50">
-
-                  <FiImage className="shrink-0 text-xl" />
-
-                  <span className="truncate text-base font-medium">
-                    {thumbnail
-                      ? thumbnail.name
-                      : "Thumbnail selected"}
-                  </span>
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleThumbnailChange}
-                  />
-
-                </label>
-              </div>
-
-              <div>
-                <label className={labelStyle}>
-                  Course Video URL
-                </label>
-
-                <div className="relative">
-                  <FiLink className="absolute left-5 top-1/2 -translate-y-1/2 text-xl text-slate-400" />
-
-                  <input
-                    type="url"
-                    value={formData.videoUrl}
-                    onChange={(e) =>
-                      handleChange("videoUrl", e.target.value)
-                    }
-                    className={`${inputStyle} pl-14`}
-                  />
-                </div>
-              </div>
-
-            </div>
-
-            {/* Thumbnail Preview */}
-            <div className="overflow-hidden rounded-[22px] border border-[#E3E9F5] bg-[#F8FAFD]">
-
-              {thumbnailPreview ? (
-                <img
-                  src={thumbnailPreview}
-                  alt="Course thumbnail preview"
-                  className="h-64 w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-48 items-center justify-center gap-3 text-slate-400">
-                  <FiImage className="text-3xl" />
-                  <span className="text-sm font-medium">
-                    Current course thumbnail preview
-                  </span>
-                </div>
-              )}
-
-            </div>
-
-            {/* Video Lessons */}
+            {/* Course Links */}
             <div className="rounded-[24px] border border-[#E3E9F5] bg-[#F8FAFD] p-5 md:p-7">
-
               <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900">
-                    Video Lessons
+                    Course Links
                   </h2>
-
                   <p className="mt-2 text-base text-slate-500">
-                    Add lesson titles and their video URLs.
+                    Add one or more links to the course content.
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  onClick={addLesson}
+                  onClick={() => append({ url: "" })}
                   className="inline-flex h-[54px] items-center justify-center gap-3 rounded-[20px] border border-indigo-500 bg-white px-6 font-semibold text-indigo-600 transition hover:bg-indigo-50"
                 >
                   <FiPlus className="text-xl" />
-                  Add Lesson
+                  Add Link
                 </button>
-
               </div>
 
-              {/* Lessons List */}
               <div className="space-y-4">
-
-                {lessons.map((lesson, index) => (
+                {fields.map((field, index) => (
                   <div
-                    key={lesson.id}
-                    className="rounded-[22px] border border-[#E3E9F5] bg-white p-5"
+                    key={field.id}
+                    className="flex flex-col gap-4 rounded-[22px] border border-[#E3E9F5] bg-white p-5 sm:flex-row sm:items-end"
                   >
+                    <div className="flex-1">
+                      <label className={labelStyle}>
+                        Course Link {index + 1}
+                      </label>
 
-                    <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-[1fr_1fr_auto]">
-
-                      {/* Lesson Title */}
-                      <div>
-                        <label className={labelStyle}>
-                          Lesson {index + 1} Title
-                        </label>
+                      <div className="relative">
+                        <FiLink className="absolute left-5 top-1/2 -translate-y-1/2 text-xl text-slate-400" />
 
                         <input
-                          type="text"
-                          placeholder="Lesson title"
-                          value={lesson.title}
-                          onChange={(e) =>
-                            updateLesson(
-                              lesson.id,
-                              "title",
-                              e.target.value
-                            )
-                          }
-                          className={inputStyle}
+                          type="url"
+                          {...register(`courseLinks.${index}.url`, {
+                            required: "Course link is required",
+                          })}
+                          placeholder="https://..."
+                          className={`${inputStyle} pl-14`}
                         />
                       </div>
 
-                      {/* Video URL */}
-                      <div>
-                        <label className={labelStyle}>
-                          Video URL
-                        </label>
+                      {errors.courseLinks?.[index]?.url && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {errors.courseLinks[index].url.message}
+                        </p>
+                      )}
+                    </div>
 
-                        <div className="relative">
-                          <FiVideo className="absolute left-5 top-1/2 -translate-y-1/2 text-lg text-slate-400" />
-
-                          <input
-                            type="url"
-                            placeholder="https://..."
-                            value={lesson.videoUrl}
-                            onChange={(e) =>
-                              updateLesson(
-                                lesson.id,
-                                "videoUrl",
-                                e.target.value
-                              )
-                            }
-                            className={`${inputStyle} pl-14`}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Remove Lesson */}
+                    {fields.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => removeLesson(lesson.id)}
-                        title="Remove Lesson"
-                        className="flex h-[54px] w-12 items-center justify-center rounded-xl text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                        onClick={() => remove(index)}
+                        title="Remove Link"
+                        className="flex h-[54px] w-12 shrink-0 items-center justify-center rounded-xl text-red-400 transition hover:bg-red-50 hover:text-red-600"
                       >
                         <FiTrash2 className="text-xl" />
                       </button>
-
-                    </div>
-
+                    )}
                   </div>
                 ))}
-
               </div>
+            </div>
 
+            {/* Thumbnail Upload */}
+            <div>
+              <label className={labelStyle}>
+                Course Thumbnail Upload
+              </label>
+
+              <label className="flex h-[58px] cursor-pointer items-center gap-4 rounded-[20px] border border-dashed border-indigo-300 bg-indigo-50/40 px-5 text-indigo-600 transition hover:bg-indigo-50">
+                <FiImage className="shrink-0 text-xl" />
+
+                <span className="truncate text-base font-medium">
+                  {thumbnail ? thumbnail.name : "Choose course image"}
+                </span>
+
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleThumbnailChange}
+                />
+              </label>
             </div>
 
             {/* Footer Actions */}
             <div className="flex flex-col-reverse items-stretch justify-end gap-4 border-t border-slate-100 pt-8 sm:flex-row sm:items-center">
-
               <button
                 type="button"
                 onClick={handleCancel}
@@ -491,22 +460,14 @@ export default function EditCourse({ id, course = demoCourse }) {
 
               <button
                 type="submit"
-                className="h-[58px] rounded-[20px] bg-gradient-to-r from-blue-500 to-violet-600 px-9 font-bold text-white shadow-lg shadow-violet-200/70 transition hover:scale-[1.01] hover:shadow-xl"
+                disabled={isSaving}
+                className="h-[58px] rounded-[20px] bg-gradient-to-r from-blue-500 to-violet-600 px-9 font-bold text-white shadow-lg shadow-violet-200/70 transition hover:scale-[1.01] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save Changes
+                {isSaving ? "Saving..." : "Save Changes"}
               </button>
-
             </div>
-
-            {feedback && (
-              <p className="text-center text-sm text-amber-600">
-                {feedback}
-              </p>
-            )}
-
           </div>
         </form>
-
       </div>
     </div>
   );
