@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
   Patch,
   Post,
   Query,
@@ -23,6 +24,12 @@ import { SearchCompanyDto } from './dto/search-company.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { imageValidationPipe } from '../../common/pipes/image-validation.pipe.js';
+import {
+  CreateJobDto,
+  QueryCompanyJobsDto,
+  UpdateJobDto,
+  UpdateJobStatusDto,
+} from './dto/company-jobs.dto.js';
 
 @Controller('company')
 export class CompanyController {
@@ -81,5 +88,53 @@ export class CompanyController {
   @Roles(AccountRole.COMPANY)
   deleteMyAccount(@Req() req: any, @Body() dto: DeleteAccountDto) {
     return this._companyService.deleteMyAccount(req.account._id, dto);
+  }
+
+  // ---- Jobs of the company (UC-14) ----
+
+  @Post('jobs')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  createJob(@Req() req: any, @Body() dto: CreateJobDto) {
+    return this._companyService.createJob(req.account, dto);
+  }
+
+  @Get('jobs')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  findMyJobs(@Req() req: any, @Query() query: QueryCompanyJobsDto) {
+    return this._companyService.findMyJobs(req.account, query);
+  }
+
+  @Get('jobs/:id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  findMyJob(@Req() req: any, @Param('id') id: string) {
+    return this._companyService.findMyJob(req.account, id);
+  }
+
+  @Patch('jobs/:id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  updateJob(@Req() req: any, @Param('id') id: string, @Body() dto: UpdateJobDto) {
+    return this._companyService.updateJob(req.account, id, dto);
+  }
+
+  @Patch('jobs/:id/status')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  updateJobStatus(
+    @Req() req: any,
+    @Param('id') id: string,
+    @Body() dto: UpdateJobStatusDto,
+  ) {
+    return this._companyService.updateJobStatus(req.account, id, dto);
+  }
+
+  @Delete('jobs/:id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  removeJob(@Req() req: any, @Param('id') id: string) {
+    return this._companyService.removeJob(req.account, id);
   }
 }

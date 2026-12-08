@@ -40,6 +40,10 @@
     {
       "key": "userId",
       "value": ""
+    },
+    {
+      "key": "companyJobId",
+      "value": ""
     }
   ],
   "item": [
@@ -2292,6 +2296,253 @@
               }
             },
             "description": "Permanently deletes the company account.\n\nRequires a COMPANY token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company / Jobs",
+      "item": [
+        {
+          "name": "Post Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs"
+              ]
+            },
+            "description": "Submits a job request. It stays pending until an admin approves it. employmentType: full-time | part-time | contract | internship | remote. experienceLevel: entry | mid | senior | lead (optional). applicationDeadline must be in the future. Saves the id into companyJobId.\n\nRequires a COMPANY token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Junior React Developer\",\n  \"location\": \"Gaza City\",\n  \"employmentType\": \"full-time\",\n  \"experienceLevel\": \"entry\",\n  \"salaryRange\": \"$500 - $800\",\n  \"description\": \"Build and maintain our React web applications with the team.\",\n  \"requiredSkills\": [\n    \"React\",\n    \"JavaScript\",\n    \"CSS\"\n  ],\n  \"applicationDeadline\": \"2027-12-31\",\n  \"openings\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.results && res.results._id) pm.collectionVariables.set(\"companyJobId\", res.results._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs?approvalStatus=&status=&search=&sort=newest&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "approvalStatus",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "The company jobs with approvalStatus, status, rejectionReason and applicationsCount.\n\nRequires a COMPANY token."
+          }
+        },
+        {
+          "name": "Get My Job",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs/{{companyJobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs",
+                "{{companyJobId}}"
+              ]
+            },
+            "description": "One of the company jobs. Another company job returns 404.\n\nRequires a COMPANY token."
+          }
+        },
+        {
+          "name": "Edit Job",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs/{{companyJobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs",
+                "{{companyJobId}}"
+              ]
+            },
+            "description": "Send only the fields to change. The job goes back to pending so the admin reviews it again.\n\nRequires a COMPANY token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salaryRange\": \"$600 - $900\",\n  \"requiredSkills\": [\n    \"React\",\n    \"TypeScript\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Close Job",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs/{{companyJobId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs",
+                "{{companyJobId}}",
+                "status"
+              ]
+            },
+            "description": "Stops new applications.\n\nRequires a COMPANY token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reopen Job",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs/{{companyJobId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs",
+                "{{companyJobId}}",
+                "status"
+              ]
+            },
+            "description": "Accepts applications again.\n\nRequires a COMPANY token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Job",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/jobs/{{companyJobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "jobs",
+                "{{companyJobId}}"
+              ]
+            },
+            "description": "Only a job nobody applied to; otherwise 400 and the job should be closed instead.\n\nRequires a COMPANY token."
           }
         }
       ]
