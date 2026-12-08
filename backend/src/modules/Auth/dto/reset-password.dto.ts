@@ -1,4 +1,4 @@
-import { IsEmail, IsEnum, IsString, Length, MinLength } from 'class-validator';
+import { IsEmail, IsString, Length, MinLength } from 'class-validator';
 import { Match } from '../../../common/decorators/match-password.decorator.js';
 
 export class ResetPasswordDto {

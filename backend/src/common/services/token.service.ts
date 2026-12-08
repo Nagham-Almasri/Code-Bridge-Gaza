@@ -54,7 +54,7 @@ export class TokenService {
             secret: companySecret,
           });
       }
-    } catch (error) {
+    } catch {
       throw new UnauthorizedException(
         'Invalid or expired token signature for schema context',
         roleSchema,

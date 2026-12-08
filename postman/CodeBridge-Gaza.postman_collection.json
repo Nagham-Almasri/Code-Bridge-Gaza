@@ -1152,29 +1152,6 @@
             },
             "description": "Returns the signed-in account.\n\nRequires a USER token."
           }
-        },
-        {
-          "name": "Admin Test",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "ADMIN {{adminToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/admin-test",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "admin-test"
-              ]
-            },
-            "description": "Checks the admin role works.\n\nRequires a ADMIN token."
-          }
         }
       ]
     },

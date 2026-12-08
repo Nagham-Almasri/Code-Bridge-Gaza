@@ -9,7 +9,6 @@ import { TokenService } from '../services/token.service.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { User, UserDocument } from '../../DB/models/user.model.js';
 import { AccountRole, AccountStatus } from '../enums/index.js';
-import { AuthService } from '../../modules/Auth/auth.service.js';
 import { Model } from 'mongoose';
 import { Company, HCompanyDocument } from '../../DB/models/company.model.js';
 
@@ -17,7 +16,6 @@ import { Company, HCompanyDocument } from '../../DB/models/company.model.js';
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly _tokenService: TokenService,
-    private readonly _authService: AuthService,
     @InjectModel(User.name)
     private readonly _userModel: Model<UserDocument>,
     @InjectModel(Company.name)

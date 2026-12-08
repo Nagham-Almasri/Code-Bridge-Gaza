@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ApplicationController } from './application.controller.js';
 import { ApplicationService } from './application.service.js';
-import { JobsModule } from '../Jobs/jobs.module.js';
 import { ApplicationModel } from '../../DB/models/application.model.js';
 import { CompanyModel } from '../../DB/models/company.model.js';
 import { CVModel } from '../../DB/models/cv.model.js';

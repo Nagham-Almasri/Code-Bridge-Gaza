@@ -12,7 +12,7 @@ import {
   ApplicationDocument,
 } from '../../DB/models/application.model.js';
 import { JobApprovalStatus, JobStatus } from '../../common/enums/index.js';
-import { CV, CvDocument, CVDocument } from '../../DB/models/cv.model.js';
+import { CV } from '../../DB/models/cv.model.js';
 import { UpdateApplicationStatusDto } from './dto/updateApplication.dto.js';
 
 @Injectable()

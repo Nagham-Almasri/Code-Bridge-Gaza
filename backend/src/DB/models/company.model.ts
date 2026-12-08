@@ -1,5 +1,5 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument } from 'mongoose';
 import { AccountRole, AccountStatus } from '../../common/enums/index.js';
 import { hash } from '../../common/security/hash.js';
 export type HCompanyDocument = HydratedDocument<Company>;
@@ -79,7 +79,6 @@ export class Company {
 
 const companySchema = SchemaFactory.createForClass(Company);
 companySchema.index({ companyName: 1, email: 1 }, { unique: true });
-companySchema.pre('findOneAndDelete', async function (next) {});
 companySchema.pre('save', async function (this: HCompanyDocument) {
   if (!this.isModified('password') || !this.password) return;
   this.password = await hash(this.password);

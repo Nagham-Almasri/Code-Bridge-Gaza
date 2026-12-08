@@ -8,7 +8,7 @@ import {
   MinLength,
   IsBoolean,
 } from 'class-validator';
-import { AccountRole, ExperienceLevel } from '../../../common/enums/index.js';
+import { ExperienceLevel } from '../../../common/enums/index.js';
 import { Match } from '../../../common/decorators/match-password.decorator.js';
 
 export class RegisterDto {

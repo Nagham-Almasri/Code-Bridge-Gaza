@@ -19,11 +19,15 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
 @Controller('application')
 export class ApplicationController {
   constructor(private readonly _applicationService: ApplicationService) {}
+  @UseGuards(RolesGuard)
+  @Roles(AccountRole.USER)
   @Patch('/:jobId/apply')
   async applyJob(@Req() req: any, @Param('jobId') jobId: Types.ObjectId) {
     const userId = req.account.id;
     return await this._applicationService.applyJob(userId, jobId);
   }
+  @UseGuards(RolesGuard)
+  @Roles(AccountRole.USER)
   @Get('/my-applications')
   async getMyApplications(@Req() req: any) {
     const userId = req.account.id;

@@ -15,11 +15,15 @@ import {
 import { CvService } from './cv.service.js';
 import { CreateCVDto } from './dto/create-cv.dto.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { AccountRole } from '../../common/enums/index.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
 @Controller('cv')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(AccountRole.USER)
 export class CvController {
   constructor(private readonly _cvService: CvService) {}
 
