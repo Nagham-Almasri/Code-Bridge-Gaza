@@ -2370,7 +2370,7 @@
                 }
               ]
             },
-            "description": "The company jobs with approvalStatus (pending | approved | rejected), status (active | closed), rejectionReason and applicationsCount.\n\nRequires a COMPANY token."
+            "description": "The company jobs with approvalStatus, status, rejectionReason and applicationsCount.\n\nRequires a COMPANY token."
           }
         },
         {

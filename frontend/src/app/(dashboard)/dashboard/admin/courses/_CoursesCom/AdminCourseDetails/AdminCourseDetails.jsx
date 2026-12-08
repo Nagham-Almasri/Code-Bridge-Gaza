@@ -84,7 +84,7 @@ const handleCopy = async () => {
       {/* Top Actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Link
-          href="/admin/courses"
+          href="/dashboard/admin/courses"
           className="flex w-fit items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-600"
         >
           <FiArrowLeft />
@@ -92,10 +92,10 @@ const handleCopy = async () => {
         </Link>
 
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 rounded-xl border border-violet-200 px-4 py-2.5 text-sm font-medium text-violet-700 transition hover:bg-violet-50">
+          <Link href={`/dashboard/admin/courses/${id}/edit`} className="flex items-center gap-2 rounded-xl border border-violet-200 px-4 py-2.5 text-sm font-medium text-violet-700 transition hover:bg-violet-50">
             <FiEdit2 />
             Edit Course
-          </button>
+          </Link>
 
           <DeleteCourseBtn id={id} cls="flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">
             <FiTrash2 />
