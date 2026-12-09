@@ -3,15 +3,13 @@
 
 import { useEffect, useRef } from "react";
 import { HiOutlineSparkles } from "react-icons/hi2";
+
 import ChatMessage from "../ChatMessage/ChatMessage";
 
-export default function ChatMessages({
-  messages = [],
-  isLoading = false,
-}) {
+export default function ChatMessages({ messages = [], isLoading = false }) {
   const messagesEndRef = useRef(null);
 
-  useEffect(() => {
+  useEffect(function () {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "end",
@@ -29,6 +27,7 @@ export default function ChatMessages({
           <h2 className="text-sm font-bold text-slate-900 md:text-base">
             CodeBridge AI
           </h2>
+
           <p className="text-xs text-slate-500">
             Your personal career assistant
           </p>
@@ -43,9 +42,14 @@ export default function ChatMessages({
       </div>
 
       <div className="flex-1 space-y-6 overflow-y-auto px-1 py-4">
-        {messages.map((message) => (
-          <ChatMessage key={message.id} message={message} />
-        ))}
+        {messages.map(function (message) {
+          return (
+            <ChatMessage
+              key={message.id}
+              message={message}
+            />
+          );
+        })}
 
         {isLoading && (
           <div className="flex items-start gap-3">

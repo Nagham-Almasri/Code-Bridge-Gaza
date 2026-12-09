@@ -10,12 +10,12 @@ export default function EnrollmentButton({children , id , cls}) {
     const {mutate , data} = useMutation({
         mutationKey:['enroll',id], 
         mutationFn: enrollCourse, 
-           onSuccess: (data) => {
+       onSuccess: (data) => {
       toast.success(data?.message || "Enrolled successfully!");
        console.log(data , 'enrolled data');
 
       queryClient.invalidateQueries({
-        queryKey: ["enrollments courses", "recommend courses"],
+        queryKey: ["enrollmentsCourses", "recommend courses"],
       });
 
     },

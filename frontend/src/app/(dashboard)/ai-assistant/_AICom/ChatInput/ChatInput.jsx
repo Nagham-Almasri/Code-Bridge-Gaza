@@ -1,33 +1,42 @@
 
 "use client";
 
-import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { FiPaperclip, FiMic, FiSend } from "react-icons/fi";
 
 export default function ChatInput({ onSend, disabled = false }) {
-  const [message, setMessage] = useState("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+  } = useForm({
+    defaultValues: {
+      message: "",
+    },
+  });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const message = watch("message");
 
-    const trimmedMessage = message.trim();
+  function handleSendMessage(data)  {
+    const trimmedMessage = data.message.trim();
 
     if (!trimmedMessage || disabled) return;
 
     onSend(trimmedMessage);
-    setMessage("");
+    reset();
   };
 
-  const handleKeyDown = (e) => {
+  function handleKeyDown (e) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit(e);
+      handleSubmit(handleSendMessage)();
     }
   };
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={handleSubmit(handleSendMessage)}
       className="mx-auto w-full max-w-[950px]"
     >
       <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-violet-100/50 transition focus-within:border-violet-300">
@@ -42,11 +51,11 @@ export default function ChatInput({ onSend, disabled = false }) {
 
         <textarea
           rows={1}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
+          maxLength={2000}
           placeholder="Ask me anything about your career..."
+          disabled={disabled}
+          onKeyDown={handleKeyDown}
+          {...register("message")}
           className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 disabled:opacity-60"
         />
 
@@ -61,7 +70,7 @@ export default function ChatInput({ onSend, disabled = false }) {
 
         <button
           type="submit"
-          disabled={!message.trim() || disabled}
+          disabled={!message?.trim() || disabled}
           aria-label="Send message"
           className="mb-1 flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md shadow-violet-200 transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
         >

@@ -1,4 +1,6 @@
 
+"use client";
+
 import { FiUser } from "react-icons/fi";
 import { HiOutlineSparkles } from "react-icons/hi2";
 
@@ -11,14 +13,12 @@ export default function ChatMessage({ message }) {
         isUser ? "justify-end" : "justify-start"
       }`}
     >
-      {/* Assistant Avatar */}
       {!isUser && (
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-sm">
           <HiOutlineSparkles className="text-lg" />
         </div>
       )}
 
-      {/* Message */}
       <div
         className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm md:max-w-[70%] ${
           isUser
@@ -31,7 +31,6 @@ export default function ChatMessage({ message }) {
         </p>
       </div>
 
-      {/* User Avatar */}
       {isUser && (
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-violet-100 bg-white text-violet-600">
           <FiUser className="text-base" />
