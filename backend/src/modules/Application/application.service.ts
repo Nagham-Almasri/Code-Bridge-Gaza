@@ -32,6 +32,14 @@ export class ApplicationService {
     if (!job) {
       throw new NotFoundException('Job not found');
     }
+    const companyId = job.company;
+
+    const normalizedCompanyId =
+      companyId instanceof Types.ObjectId
+        ? companyId
+        : new Types.ObjectId(
+            typeof companyId === 'string' ? companyId : (companyId as any).$oid,
+          );
 
     if (
       job.status !== JobStatus.ACTIVE ||
@@ -40,7 +48,8 @@ export class ApplicationService {
     ) {
       throw new BadRequestException('Job is not available for application');
     }
-
+    console.log('Job company:', job.company);
+    console.log('Company type:', typeof job.company);
     const cv = await this._cvModel.findOne({
       user: new Types.ObjectId(userId),
     });
@@ -53,7 +62,7 @@ export class ApplicationService {
       const application = await this._applicationModel.create({
         job: job._id,
         applicant: userId,
-        company: job.company,
+        company: normalizedCompanyId,
         cvUrl: cv.pdfUrl,
       });
 
