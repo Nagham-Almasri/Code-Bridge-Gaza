@@ -36,20 +36,21 @@ A role that is not allowed on a route gets **403**; a missing or expired token g
 
 | Module | Routes | Who |
 |---|---|---|
-| Auth | `/auth` register, login, verify-email, forget/reset-password, resend-otp, me | everyone |
+| Auth | `/auth` register, login, verify-email, forget/reset-password, resend-otp, me, change-password | everyone |
 | Profile | `/profile/me`, `/profile/me/skills`, `/profile/me/photo` | USER, ADMIN |
 | Profile (admin) | `/admin/users` list, majors, details, status (suspend/activate), delete | ADMIN |
 | CV | `/cv/me` get, save, upload PDF | USER |
 | Jobs | `/jobs` browse, `/jobs/recommended`, `/jobs/:id` | any account (recommended: USER) |
-| Jobs (admin) | `/admin/jobs` review, approve, reject | ADMIN |
-| Application | `/application` apply, my applications, company review | USER / COMPANY |
-| Company | `/company` sign up, profile, logo, **`/company/jobs`** post and manage jobs | COMPANY |
+| Jobs (admin) | `/admin/jobs` search, review, approve, reject, delete (the admin does not add or edit jobs) | ADMIN |
+| Application | `/application` apply, my applications; `/application/company/me` all applications of a company, accept/reject | USER / COMPANY |
+| Company | `/company` sign up, profile, logo, `/company/dashboard`, **`/company/jobs`** post and manage jobs | COMPANY |
+| Company (admin) | `/admin/companies` list, details, pause/activate, verify, delete | ADMIN |
 | Courses | `/courses` browse, categories, recommended, enroll, progress | any account / USER |
 | Courses (admin) | `/admin/courses` create, edit, archive, image, delete | ADMIN |
 | AI assistant | `/ai-assistant/chat`, `/ai-assistant/conversations` | USER |
-| Dashboard | `/admin/dashboard` statistics for the admin dashboard | ADMIN |
+| Dashboard | `/admin/dashboard` statistics, trends, users by major, popular courses | ADMIN |
 
-Admin routes of a feature live in that feature's module (`admin-jobs.controller.ts`, `admin-courses.controller.ts`, `admin-users.controller.ts`).
+Admin routes of a feature live in that feature's module (`admin-jobs.controller.ts`, `admin-courses.controller.ts`, `admin-users.controller.ts`, `admin-companies.controller.ts`).
 
 ## How a job gets published
 
@@ -58,7 +59,21 @@ Admin routes of a feature live in that feature's module (`admin-jobs.controller.
 3. Users see approved, open jobs and apply (they need a CV with a PDF first).
 4. The company reviews applications and accepts or rejects them.
 
-Editing a job sends it back to **pending**.
+Editing a job sends it back to **pending**. The company gets an email when its job is approved or rejected, and the applicant gets one when the company accepts or rejects them (a failed email never undoes the decision).
+
+## Security notes
+
+- Login, register and the email-code routes allow **5 tries a minute per email** (`429` after that). The limit is per email, not per IP, because the website calls the API from Vercel's servers.
+- A paused account (user or company) cannot log in and is blocked on its next request.
+
+## One-time data fix
+
+Id fields used to be saved as text in some cases (e.g. `application.applicant`). After deploying this version, run once against the real database:
+
+```bash
+node scripts/fix-object-ids.mjs          # report only
+node scripts/fix-object-ids.mjs --apply  # convert
+```
 
 ## API collection
 

@@ -44,6 +44,10 @@
     {
       "key": "companyJobId",
       "value": ""
+    },
+    {
+      "key": "companyId",
+      "value": ""
     }
   ],
   "item": [
@@ -206,6 +210,67 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Search Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/jobs?approvalStatus=approved&status=active&search=react",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "approvalStatus",
+                  "value": "approved"
+                },
+                {
+                  "key": "status",
+                  "value": "active"
+                },
+                {
+                  "key": "search",
+                  "value": "react"
+                }
+              ]
+            },
+            "description": "Search by title, company, location or skill. approvalStatus defaults to pending; status is active or closed.\n\nRequires an ADMIN token."
+          }
+        },
+        {
+          "name": "Delete Job",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/jobs/{{jobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "jobs",
+                "{{jobId}}"
+              ]
+            },
+            "description": "Deletes the job and the applications sent to it. The admin does not add or edit jobs: companies do.\n\nRequires an ADMIN token."
           }
         }
       ]
@@ -447,6 +512,222 @@
               ]
             },
             "description": "Permanently deletes the user with their applications, enrollments, CV, AI conversations and Cloudinary files.\n\nRequires an ADMIN token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Companies",
+      "item": [
+        {
+          "name": "List Companies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies?search=&status=&verified=&sort=newest&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "verified",
+                  "value": ""
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Companies table with jobs and applications count. verified=true/false filters by admin verification. Set companyId from a result.\n\nRequires an ADMIN token."
+          }
+        },
+        {
+          "name": "Company Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/{{companyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                "{{companyId}}"
+              ]
+            },
+            "description": "Profile, jobs by review status, applications by decision and the latest jobs.\n\nRequires an ADMIN token."
+          }
+        },
+        {
+          "name": "Pause Company",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/{{companyId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                "{{companyId}}",
+                "status"
+              ]
+            },
+            "description": "The company is blocked from its next request and cannot log in.\n\nRequires an ADMIN token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paused\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Activate Company",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/{{companyId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                "{{companyId}}",
+                "status"
+              ]
+            },
+            "description": "Requires an ADMIN token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Company",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/{{companyId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                "{{companyId}}",
+                "verify"
+              ]
+            },
+            "description": "Verified companies appear in the public company search. Send false to remove the verification.\n\nRequires an ADMIN token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Company",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "ADMIN {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/companies/{{companyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "companies",
+                "{{companyId}}"
+              ]
+            },
+            "description": "Deletes the company with its jobs and the applications sent to them.\n\nRequires an ADMIN token."
           }
         }
       ]
@@ -1151,6 +1432,42 @@
               ]
             },
             "description": "Returns the signed-in account.\n\nRequires a USER token."
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "USER {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "change-password"
+              ]
+            },
+            "description": "Works for any logged-in account: change the Authorization header to COMPANY {{companyToken}} or ADMIN {{adminToken}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"OldPassw0rd!\",\n  \"newPassword\": \"NewPassw0rd!\",\n  \"confirmPassword\": \"NewPassw0rd!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
@@ -2066,6 +2383,48 @@
             },
             "description": "Lists the applications for one of the company's jobs.\n\nRequires a COMPANY token."
           }
+        },
+        {
+          "name": "All Company Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/application/company/me?status=&jobId=&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "application",
+                "company",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "jobId",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Every application the company received across its jobs. Filter by status (pending, accepted, rejected) or jobId.\n\nRequires a COMPANY token."
+          }
         }
       ]
     },
@@ -2273,6 +2632,29 @@
               }
             },
             "description": "Permanently deletes the company account.\n\nRequires a COMPANY token."
+          }
+        },
+        {
+          "name": "Company Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "COMPANY {{companyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/company/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "company",
+                "dashboard"
+              ]
+            },
+            "description": "Jobs by review status, applications by decision, latest applications and the jobs with the most applicants.\n\nRequires a COMPANY token."
           }
         }
       ]
