@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   HttpCode,
+  Patch,
   Post,
   Get,
   Req,
@@ -12,10 +13,14 @@ import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { VerifyEmailDto } from './dto/verify.email.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
-import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { ChangePasswordDto, ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ResendOtpDto } from './dto/resend.otp.dto.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
+import { EmailThrottlerGuard } from '../../common/guards/email-throttler.guard.js';
+import { SkipThrottle } from '@nestjs/throttler';
 
+// Login, register and the email-code routes allow 5 tries a minute per email (429 after that).
+@UseGuards(EmailThrottlerGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly _authService: AuthService) {}
@@ -55,6 +60,15 @@ export class AuthController {
   async resendOtp(@Body() resendOtpDto: ResendOtpDto) {
     return await this._authService.resendOtp(resendOtpDto);
   }
+  // Any logged-in account (user, company or admin).
+  @SkipThrottle()
+  @UseGuards(AuthGuard)
+  @Patch('change-password')
+  changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
+    return this._authService.changePassword(req.account, dto);
+  }
+
+  @SkipThrottle()
   @UseGuards(AuthGuard)
   @Get('me')
   me(@Req() req: any) {

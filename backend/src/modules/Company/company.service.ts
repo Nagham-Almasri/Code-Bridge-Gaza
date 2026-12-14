@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -22,9 +23,16 @@ import { DeleteAccountDto } from './dto/delete-company.dto.js';
 import { SearchCompanyDto } from './dto/search-company.dto.js';
 import {
   AccountStatus,
+  ApplicationStatus,
   JobApprovalStatus,
   JobStatus,
 } from '../../common/enums/index.js';
+import {
+  AdminQueryCompaniesDto,
+  CompanySort,
+  UpdateCompanyStatusDto,
+  VerifyCompanyDto,
+} from './dto/admin-companies.dto.js';
 import { CloudinaryService } from '../../common/services/cloudinary.service.js';
 import {
   CreateJobDto,
@@ -36,6 +44,25 @@ import {
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Never sent back: the password and the one-time codes.
+const COMPANY_SECRETS =
+  '-password -confirmEmailOtp -emailOtpExpiresAt -resetPasswordOtp -resetPasswordOtpExpiresAt';
+
+const COMPANY_SORTS: Record<CompanySort, Record<string, SortOrder>> = {
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  name: { companyName: 1 },
+};
+
+const RECENT_LIMIT = 5;
+
+// Turns [{ _id: 'pending', count: 2 }] into { pending: 2, ... } with every key present.
+const toCounts = <T extends string>(rows: { _id: T; count: number }[], keys: T[]) => {
+  const counts = Object.fromEntries(keys.map((k) => [k, 0])) as Record<T, number>;
+  for (const row of rows) if (row._id in counts) counts[row._id] = row.count;
+  return counts;
+};
+
 const JOB_SORTS: Record<JobSort, Record<string, SortOrder>> = {
   newest: { createdAt: -1 },
   oldest: { createdAt: 1 },
@@ -44,6 +71,8 @@ const JOB_SORTS: Record<JobSort, Record<string, SortOrder>> = {
 
 @Injectable()
 export class CompanyService {
+  private readonly _logger = new Logger(CompanyService.name);
+
   constructor(
     @InjectModel(Company.name)
     private readonly _companyModel: Model<HCompanyDocument>,
@@ -165,9 +194,7 @@ export class CompanyService {
   async getCompanyById(companyId: Types.ObjectId) {
     const company = await this._companyModel
       .findById(companyId)
-      .select(
-        '-password -confirmEmailOtp -emailOtpExpiresAt -resetPasswordOtp -resetPasswordOtpExpiresAt',
-      )
+      .select(COMPANY_SECRETS)
       .lean();
     if (!company) throw new NotFoundException('Company not found');
     return company;
@@ -210,7 +237,7 @@ export class CompanyService {
     if (!(await compare(dto.password, company.password)))
       throw new UnauthorizedException('Incorrect password');
 
-    await company.deleteOne();
+    await this._deleteCompanyData(company);
 
     return { message: 'Account deleted successfully' };
   }
@@ -338,6 +365,213 @@ export class CompanyService {
     const job = await this._jobModel.findOne({ _id: id, company: company._id });
     if (!job) throw new NotFoundException('Job not found');
     return job;
+  }
+
+  // ---- Company dashboard ----
+
+  // Numbers for the company home page: jobs by review state, applications by
+  // decision, the latest applications and the jobs with the most applicants.
+  async getDashboard(company: HCompanyDocument) {
+    const companyId = company._id;
+    const [approvalRows, liveRows, applicationRows, recentApplications, topJobs] =
+      await Promise.all([
+        this._groupCount(this._jobModel, 'approvalStatus', { company: companyId }),
+        this._groupCount(this._jobModel, 'status', {
+          company: companyId,
+          approvalStatus: JobApprovalStatus.APPROVED,
+        }),
+        this._groupCount(this._applicationModel, 'status', { company: companyId }),
+        this._applicationModel
+          .find({ company: companyId })
+          .sort({ createdAt: -1 })
+          .limit(RECENT_LIMIT)
+          .populate('applicant', 'fullName email profileImage major')
+          .populate('job', 'title')
+          .select('job applicant status cvUrl createdAt')
+          .lean(),
+        this._applicationModel.aggregate<{ _id: Types.ObjectId; title: string; applications: number }>([
+          { $match: { company: companyId } },
+          { $group: { _id: '$job', applications: { $sum: 1 } } },
+          { $sort: { applications: -1, _id: 1 } },
+          { $limit: RECENT_LIMIT },
+          { $lookup: { from: 'jobs', localField: '_id', foreignField: '_id', as: 'job' } },
+          { $unwind: '$job' },
+          { $project: { title: '$job.title', applications: 1 } },
+        ]),
+      ]);
+
+    const approval = toCounts(approvalRows, Object.values(JobApprovalStatus));
+    const live = toCounts(liveRows, Object.values(JobStatus));
+    const applications = toCounts(applicationRows, Object.values(ApplicationStatus));
+
+    return {
+      success: true,
+      results: {
+        jobs: {
+          total: approval.pending + approval.approved + approval.rejected,
+          pendingApproval: approval.pending,
+          approved: approval.approved,
+          rejected: approval.rejected,
+          // Approved jobs split by whether they still accept applications.
+          open: live.active,
+          closed: live.closed,
+        },
+        applications: {
+          total: applications.pending + applications.accepted + applications.rejected,
+          ...applications,
+        },
+        recentApplications,
+        topJobs,
+      },
+    };
+  }
+
+  // ---- Companies management for the admin ----
+
+  // Companies table: search, filter, sort and page, with the number of jobs of each.
+  async adminFindAll(query: AdminQueryCompaniesDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const filter: Record<string, unknown> = {};
+    if (query.status) filter.status = query.status;
+    if (query.verified !== undefined) filter.approvedByAdmin = query.verified;
+    if (query.search) {
+      const pattern = new RegExp(escapeRegex(query.search), 'i');
+      filter.$or = [{ companyName: pattern }, { email: pattern }, { address: pattern }];
+    }
+
+    const [companies, total] = await Promise.all([
+      this._companyModel
+        .find(filter)
+        .sort({ ...COMPANY_SORTS[query.sort ?? 'newest'], _id: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .select('companyName email address logo status approvedByAdmin confirmEmailAt createdAt')
+        .lean(),
+      this._companyModel.countDocuments(filter),
+    ]);
+
+    const ids = companies.map((c) => c._id);
+    const [jobs, applications] = await Promise.all([
+      this._groupCount(this._jobModel, 'company', { company: { $in: ids } }),
+      this._groupCount(this._applicationModel, 'company', { company: { $in: ids } }),
+    ]);
+    const jobCounts = new Map(jobs.map((r) => [String(r._id), r.count]));
+    const applicationCounts = new Map(applications.map((r) => [String(r._id), r.count]));
+
+    return {
+      success: true,
+      results: companies.map((c) => ({
+        ...c,
+        emailConfirmed: !!c.confirmEmailAt,
+        jobsCount: jobCounts.get(String(c._id)) ?? 0,
+        applicationsCount: applicationCounts.get(String(c._id)) ?? 0,
+      })),
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+    };
+  }
+
+  // Company details: profile, jobs by review state, applications by decision, latest jobs.
+  async adminFindOne(id: string) {
+    const company = await this._getCompany(id);
+    const [approvalRows, applicationRows, recentJobs] = await Promise.all([
+      this._groupCount(this._jobModel, 'approvalStatus', { company: company._id }),
+      this._groupCount(this._applicationModel, 'status', { company: company._id }),
+      this._jobModel
+        .find({ company: company._id })
+        .sort({ createdAt: -1 })
+        .limit(RECENT_LIMIT)
+        .select('title status approvalStatus createdAt')
+        .lean(),
+    ]);
+    const jobs = toCounts(approvalRows, Object.values(JobApprovalStatus));
+    const applications = toCounts(applicationRows, Object.values(ApplicationStatus));
+
+    return {
+      success: true,
+      results: {
+        ...company.toObject(),
+        emailConfirmed: !!company.confirmEmailAt,
+        jobs: { total: jobs.pending + jobs.approved + jobs.rejected, ...jobs },
+        applications: {
+          total: applications.pending + applications.accepted + applications.rejected,
+          ...applications,
+        },
+        recentJobs,
+      },
+    };
+  }
+
+  // A paused company is blocked on its next request and cannot log in.
+  async adminUpdateStatus(id: string, dto: UpdateCompanyStatusDto) {
+    const company = await this._getCompany(id);
+    company.status = dto.status;
+    await company.save();
+    return {
+      success: true,
+      message: `Company is now ${dto.status}`,
+      results: { _id: company._id, companyName: company.companyName, status: company.status },
+    };
+  }
+
+  async adminVerify(id: string, dto: VerifyCompanyDto) {
+    const company = await this._getCompany(id);
+    company.approvedByAdmin = dto.verified;
+    await company.save();
+    return {
+      success: true,
+      message: dto.verified ? 'Company verified' : 'Company is no longer verified',
+      results: {
+        _id: company._id,
+        companyName: company.companyName,
+        approvedByAdmin: company.approvedByAdmin,
+      },
+    };
+  }
+
+  async adminRemove(id: string) {
+    const company = await this._getCompany(id);
+    const deleted = await this._deleteCompanyData(company);
+    return {
+      success: true,
+      message: 'Company deleted',
+      results: { _id: company._id, deleted },
+    };
+  }
+
+  private async _getCompany(id: string) {
+    if (!isValidObjectId(id)) throw new NotFoundException('Company not found');
+    const company = await this._companyModel.findById(id).select(COMPANY_SECRETS);
+    if (!company) throw new NotFoundException('Company not found');
+    return company;
+  }
+
+  // Deletes the company with its jobs and the applications sent to it.
+  private async _deleteCompanyData(company: HCompanyDocument) {
+    const [applications, jobs] = await Promise.all([
+      this._applicationModel.deleteMany({ company: company._id }),
+      this._jobModel.deleteMany({ company: company._id }),
+    ]);
+    await company.deleteOne();
+
+    // The logo on Cloudinary: a failure here must not undo the deletion.
+    if (company.logo?.publicId) {
+      await this._cloudinaryService
+        .deleteImage(company.logo.publicId)
+        .catch((error: unknown) =>
+          this._logger.warn(
+            `Could not delete the logo of company ${String(company._id)}: ${String(error)}`,
+          ),
+        );
+    }
+    return { jobs: jobs.deletedCount, applications: applications.deletedCount };
+  }
+
+  private _groupCount(model: Model<any>, field: string, match: Record<string, unknown>) {
+    return model.aggregate<{ _id: any; count: number }>([
+      { $match: match },
+      { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+    ]);
   }
 
   private _assertDeadline(deadline?: Date) {
