@@ -1,15 +1,15 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { EnrollmentStatus } from '../../common/enums/index.js';
 
 export type EnrollmentDocument = HydratedDocument<Enrollment>;
 
 @Schema({ timestamps: true })
 export class Enrollment {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true, index: true })
   user: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Course', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Course', required: true, index: true })
   course: Types.ObjectId;
 
   @Prop({ type: Number, min: 0, max: 100, default: 0 })

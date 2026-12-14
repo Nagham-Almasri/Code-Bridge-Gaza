@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -11,12 +12,22 @@ import {
   Application,
   ApplicationDocument,
 } from '../../DB/models/application.model.js';
-import { JobApprovalStatus, JobStatus } from '../../common/enums/index.js';
+import {
+  ApplicationStatus,
+  JobApprovalStatus,
+  JobStatus,
+} from '../../common/enums/index.js';
 import { CV } from '../../DB/models/cv.model.js';
-import { UpdateApplicationStatusDto } from './dto/updateApplication.dto.js';
+import {
+  QueryCompanyApplicationsDto,
+  UpdateApplicationStatusDto,
+} from './dto/updateApplication.dto.js';
+import { MailService } from '../mail/mail.service.js';
 
 @Injectable()
 export class ApplicationService {
+  private readonly _logger = new Logger(ApplicationService.name);
+
   constructor(
     @InjectModel(Job.name)
     private readonly _jobModel: Model<Job>,
@@ -24,6 +35,7 @@ export class ApplicationService {
     private readonly _cvModel: Model<CV>,
     @InjectModel(Application.name)
     private readonly _applicationModel: Model<ApplicationDocument>,
+    private readonly _mailService: MailService,
   ) {}
 
   async applyJob(userId: Types.ObjectId, jobId: Types.ObjectId) {
@@ -48,8 +60,6 @@ export class ApplicationService {
     ) {
       throw new BadRequestException('Job is not available for application');
     }
-    console.log('Job company:', job.company);
-    console.log('Company type:', typeof job.company);
     const cv = await this._cvModel.findOne({
       user: new Types.ObjectId(userId),
     });
@@ -119,10 +129,85 @@ export class ApplicationService {
         'Application not found or you are not authorized to update it',
       );
     }
+    this._notifyApplicant(application);
+
     return {
       message: 'Application status updated successfully',
       application,
     };
+  }
+
+  // Every application the company received, newest first, with the applicant and the job.
+  async getCompanyApplications(
+    companyId: Types.ObjectId,
+    query: QueryCompanyApplicationsDto,
+  ) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const filter: Record<string, unknown> = { company: companyId };
+    if (query.status) filter.status = query.status;
+    if (query.jobId) filter.job = new Types.ObjectId(query.jobId);
+
+    const [applications, total] = await Promise.all([
+      this._applicationModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate('applicant', 'fullName email profileImage major experienceLevel')
+        .populate('job', 'title location employmentType status')
+        .lean(),
+      this._applicationModel.countDocuments(filter),
+    ]);
+
+    return {
+      success: true,
+      results: applications,
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+    };
+  }
+
+  // Emails the applicant when the company accepts or rejects them. Runs in the
+  // background: a mail failure is logged and never undoes the decision.
+  private _notifyApplicant(application: ApplicationDocument) {
+    if (application.status === ApplicationStatus.PENDING) return;
+    const accepted = application.status === ApplicationStatus.ACCEPTED;
+    const send = async () => {
+      const full = await this._applicationModel
+        .findById(application._id)
+        .populate<{ applicant: { email: string; fullName: string } | null }>(
+          'applicant',
+          'email fullName',
+        )
+        .populate<{ job: { title: string; companyName: string } | null }>(
+          'job',
+          'title companyName',
+        )
+        .lean();
+      if (!full?.applicant || !full.job) return;
+      await this._mailService.sendNotification(
+        full.applicant.email,
+        accepted ? 'Good news about your application' : 'An update on your application',
+        {
+          name: full.applicant.fullName,
+          title: accepted ? 'Your application was accepted' : 'Your application was not accepted',
+          paragraphs: accepted
+            ? [
+                `${full.job.companyName} accepted your application for "${full.job.title}".`,
+                'The company will contact you by email about the next steps.',
+              ]
+            : [
+                `${full.job.companyName} decided not to move forward with your application for "${full.job.title}".`,
+                'Keep going: new opportunities are added on CodeBridge Gaza every week.',
+              ],
+        },
+      );
+    };
+    send().catch((error: unknown) =>
+      this._logger.warn(
+        `Could not email the applicant of application ${String(application._id)}: ${error instanceof Error ? error.message : String(error)}`,
+      ),
+    );
   }
   async getJobApplications(companyId: Types.ObjectId, jobId: Types.ObjectId) {
     const job = await this._jobModel.findOne({

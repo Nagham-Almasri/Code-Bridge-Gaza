@@ -22,7 +22,7 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { VerifyEmailDto } from './dto/verify.email.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
-import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { ChangePasswordDto, ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ResendOtpDto } from './dto/resend.otp.dto.js';
 import { Company, HCompanyDocument } from '../../DB/models/company.model.js';
 
@@ -209,6 +209,23 @@ export class AuthService {
       message: 'Your password has been reset successfully',
       role: account.role,
     };
+  }
+
+  // Change Password (logged in). The account comes from AuthGuard.
+  async changePassword(
+    account: UserDocument | HCompanyDocument,
+    dto: ChangePasswordDto,
+  ) {
+    if (!(await compare(dto.currentPassword, account.password)))
+      throw new BadRequestException('Current password is incorrect');
+    if (await compare(dto.newPassword, account.password))
+      throw new BadRequestException(
+        'The new password must be different from the current one',
+      );
+
+    account.password = dto.newPassword;
+    await account.save();
+    return { success: true, message: 'Password changed successfully' };
   }
 
   // Resend OTP

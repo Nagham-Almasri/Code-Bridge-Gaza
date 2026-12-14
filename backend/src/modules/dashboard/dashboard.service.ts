@@ -33,6 +33,7 @@ const monthKey = (date: Date) =>
   `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 
 const RECENT_LIMIT = 5;
+const TOP_LIMIT = 5;
 
 @Injectable()
 export class DashboardService {
@@ -75,6 +76,8 @@ export class DashboardService {
       recentUsers,
       pendingJobs,
       recentCourses,
+      majorRows,
+      popularCourses,
     ] = await Promise.all([
       this._groupCount(this._userModel, 'status', userFilter),
       this._userModel.countDocuments({ ...userFilter, createdAt: { $gte: thirtyDaysAgo } }),
@@ -108,6 +111,8 @@ export class DashboardService {
         .limit(RECENT_LIMIT)
         .select('title category level technology provider imageUrl createdAt')
         .lean(),
+      this._usersByMajor(),
+      this._popularCourses(),
     ]);
 
     const users = toCounts(userStatus, Object.values(AccountStatus));
@@ -155,9 +160,61 @@ export class DashboardService {
           jobs: jobTrend,
           applications: applicationTrend,
         }),
+        // Charts of UC-10: users by major and the most popular courses.
+        usersByMajor: majorRows,
+        popularCourses,
         recent: { users: recentUsers, pendingJobs, courses: recentCourses },
       },
     };
+  }
+
+  // Majors are grouped ignoring case and spaces around them; the top ones are listed
+  // and the rest are added up as "Other". Users without a major are left out.
+  private async _usersByMajor() {
+    const rows = await this._userModel.aggregate<{ _id: string; major: string; count: number }>([
+      { $match: { role: AccountRole.USER, major: { $nin: [null, ''] } } },
+      { $project: { major: { $trim: { input: '$major' } } } },
+      { $match: { major: { $ne: '' } } },
+      { $group: { _id: { $toLower: '$major' }, major: { $first: '$major' }, count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+    ]);
+    const top = rows.slice(0, TOP_LIMIT).map((r) => ({ major: r.major, count: r.count }));
+    const other = rows.slice(TOP_LIMIT).reduce((n, r) => n + r.count, 0);
+    return other > 0 ? [...top, { major: 'Other', count: other }] : top;
+  }
+
+  // Courses with the most enrollments (dropped ones are not counted).
+  private _popularCourses() {
+    return this._enrollmentModel.aggregate<{
+      _id: unknown;
+      title: string;
+      category: string;
+      enrollments: number;
+      completed: number;
+    }>([
+      { $match: { status: { $ne: EnrollmentStatus.DROPPED } } },
+      {
+        $group: {
+          _id: '$course',
+          enrollments: { $sum: 1 },
+          completed: {
+            $sum: { $cond: [{ $eq: ['$status', EnrollmentStatus.COMPLETED] }, 1, 0] },
+          },
+        },
+      },
+      { $sort: { enrollments: -1, _id: 1 } },
+      { $limit: TOP_LIMIT },
+      { $lookup: { from: 'courses', localField: '_id', foreignField: '_id', as: 'course' } },
+      { $unwind: '$course' },
+      {
+        $project: {
+          title: '$course.title',
+          category: '$course.category',
+          enrollments: 1,
+          completed: 1,
+        },
+      },
+    ]);
   }
 
   private _groupCount(model: Model<any>, field: string, match: Record<string, unknown> = {}) {

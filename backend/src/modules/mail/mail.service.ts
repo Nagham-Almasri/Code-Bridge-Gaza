@@ -8,6 +8,19 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// Escapes text before it goes into the HTML of an email.
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
+  );
+
+export interface NotificationContent {
+  name: string;
+  title: string;
+  // Each entry is one paragraph of the email.
+  paragraphs: string[];
+}
+
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
@@ -36,18 +49,40 @@ export class MailService {
     subject: string,
     context: Record<string, string>,
   ): Promise<void> {
-    try {
-      const html = await ejs.renderFile(
-        join(__dirname, 'template', 'otp.ejs'),
-        context,
-      );
+    const html = await ejs.renderFile(
+      join(__dirname, 'template', 'otp.ejs'),
+      context,
+    );
+    await this._send(email, subject, html);
+  }
 
+  // A short message without a code, e.g. "your application was accepted".
+  async sendNotification(
+    email: string,
+    subject: string,
+    content: NotificationContent,
+  ): Promise<void> {
+    const paragraphs = content.paragraphs
+      .map((p) => `<p style="margin:0 0 12px;line-height:1.6">${escapeHtml(p)}</p>`)
+      .join('');
+    const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1f2937">
+<h2 style="color:#4f46e5;margin-bottom:16px">${escapeHtml(content.title)}</h2>
+<p style="margin:0 0 12px">Hi ${escapeHtml(content.name)},</p>
+${paragraphs}
+<p style="margin-top:24px;color:#6b7280">CodeBridge Gaza</p>
+</div>`;
+    await this._send(email, subject, html);
+  }
+
+  private async _send(email: string, subject: string, html: string): Promise<void> {
+    try {
       const fromEmail = this.configService.getOrThrow<string>('MAIL_USER');
 
       const message = [
         `From: CodeBridge Gaza <${fromEmail}>`,
         `To: ${email}`,
-        `Subject: ${subject}`,
+        // Encoded so a subject with Arabic text arrives intact.
+        `Subject: =?UTF-8?B?${Buffer.from(subject, 'utf-8').toString('base64')}?=`,
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=UTF-8',
         'Content-Transfer-Encoding: base64',

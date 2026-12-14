@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { createObserveModule } from '@nestjs/observe';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { resolve } from 'node:path';
 import type { Connection } from 'mongoose';
 import { AppController } from './app.controller.js';
@@ -36,6 +37,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       }),
       inject: [ConfigService],
     }),
+    // Used by EmailThrottlerGuard on the login and code routes: 5 tries a minute per email.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
     AuthModule,
     CompanyModule,
     ApplicationModule,
