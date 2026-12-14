@@ -14,7 +14,7 @@ export default function LatestCourses() {
   } = useQuery({
     queryKey: ["completedCourses"],
     queryFn: async () => {
-      const response = await fetch("/api/completedCourses");
+      const response = await fetch("/api/user/completedCourses");
       const data = await response.json();
 
       if (!response.ok) {

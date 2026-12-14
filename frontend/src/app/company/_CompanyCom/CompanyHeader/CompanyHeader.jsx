@@ -1,6 +1,7 @@
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { FiPlus } from "react-icons/fi";
+
 
 export default function CompanyHeader() {
   return (
@@ -18,7 +19,7 @@ export default function CompanyHeader() {
         href="/company/jobs/new"
         className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#3478F6] to-[#8038ED] px-5 py-3 font-semibold text-white shadow-md shadow-purple-200 transition hover:-translate-y-0.5 hover:shadow-lg"
       >
-        <Plus size={20} strokeWidth={2.5} />
+        <FiPlus size={20} strokeWidth={2.5} />
         <span className="hidden sm:inline">Post New Job</span>
         <span className="sm:hidden">New Job</span>
       </Link>

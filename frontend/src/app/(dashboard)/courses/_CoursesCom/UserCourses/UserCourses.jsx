@@ -15,7 +15,7 @@ export default function UserCourses() {
   } = useQuery({
     queryKey: ["enrollmentsCourses"],
     queryFn: async () => {
-      const response = await fetch("/api/userCourses");
+      const response = await fetch("/api/user/userCourses");
       const data = await response.json();
 
       if (!response.ok) {

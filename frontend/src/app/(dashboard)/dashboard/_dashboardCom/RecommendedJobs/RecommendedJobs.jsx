@@ -21,7 +21,7 @@ export default  function RecommendedJobs() {
   } = useQuery({
     queryKey: ["recommendedJobs"],
     queryFn: async () => {
-      const response = await fetch("/api/recommendedJobs");
+      const response = await fetch("/api/user/recommendedJobs");
       const data = await response.json();
 
       if (!response.ok) {

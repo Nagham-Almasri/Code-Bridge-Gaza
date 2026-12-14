@@ -13,7 +13,7 @@ export default function ProfileCard() {
   const { data, isPending, isError } = useQuery({
     queryKey: ["userProfile"],
     queryFn: async () => {
-      const res = await fetch("/api/userProfile");
+      const res = await fetch("/api/user/userProfile");
       const payload = await res.json();
 
       if (!res.ok) {

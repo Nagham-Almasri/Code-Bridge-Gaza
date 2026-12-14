@@ -1,10 +1,8 @@
 'use client'
-import React, { useEffect, useState } from 'react'
-import { FiBookOpen, FiBriefcase, FiDownload,FiLinkedin ,FiGithub ,FiFacebook ,FiMessageCircle , FiEdit3, FiMail, FiMapPin, FiPhone, FiUser } from "react-icons/fi";
+import { FiBookOpen, FiBriefcase, FiEdit3, FiMail} from "react-icons/fi";
 import Link from "next/link";
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { uploadPhotoFn } from '@/app/apis/user/actions/uploadphoto.action';
-import { toast } from 'react-toastify';
+import {  useQuery } from '@tanstack/react-query';
+
 import ProfilePhotoCom from '@/app/_Components/ProfilePhotoCom/ProfilePhotoCom';
 
 
@@ -18,7 +16,7 @@ export default function ProfileComp() {
 
  const {data , isPending}= useQuery({queryKey:['userProfile'], 
  queryFn:async ()=>{
-    const data = await fetch(`/api/userProfile`)
+    const data = await fetch(`/api/user/userProfile`)
     const payload = await data.json();
 
     if (!data.ok) {
@@ -28,9 +26,6 @@ export default function ProfileComp() {
      return payload
  }
  }})
-
- console.log(data);
- 
 
   return (
        <div className="p-3 md:p-6">

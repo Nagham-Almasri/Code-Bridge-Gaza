@@ -29,7 +29,7 @@ export default function MyEnrollment({id}) {
 // get course
   const {data} = useQuery({
     queryFn:  async ()=>{
-      const response = await fetch(`/api/userEnrollment/${id}`)
+      const response = await fetch(`/api/user/userEnrollment/${id}`)
       console.log(response);
       
       if(!response.ok){
@@ -39,9 +39,8 @@ export default function MyEnrollment({id}) {
       return payload?.results
     } , 
   queryKey:['enrollment', id]})
-console.log(data,'data');
+
 const queryClient = useQueryClient();
-const router = useRouter();
 
 // update progress
 const {

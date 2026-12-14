@@ -1,17 +1,18 @@
 
 import Link from "next/link";
-import { BriefcaseBusiness, ArrowRight } from "lucide-react";
+import { FiArrowRight } from "react-icons/fi";
+import { LuBriefcaseBusiness } from "react-icons/lu";
 
 export default function RecentJobs({ jobs = [] }) {
   return (
     <section>
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#111827] md:text-4xl">
+          <h2 className="text-xl font-extrabold tracking-tight text-[#111827] md:text-2xl">
             Recent Job Listings
           </h2>
 
-          <p className="mt-2 text-base text-[#64748B] md:text-lg">
+          <p className="mt-2 text-base text-[#64748B] ">
             Your latest opportunities and their current review status.
           </p>
         </div>
@@ -21,17 +22,17 @@ export default function RecentJobs({ jobs = [] }) {
           className="inline-flex items-center gap-2 font-semibold text-[#5145F5] transition hover:gap-3"
         >
           View all
-          <ArrowRight size={19} />
+          <FiArrowRight size={19} />
         </Link>
       </div>
 
       {jobs.length === 0 ? (
         <div className="flex min-h-[290px] flex-col items-center justify-center rounded-[24px] border border-[#E2E8F0] bg-white px-5 py-10 text-center">
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-50 text-[#7839F5]">
-            <BriefcaseBusiness size={36} strokeWidth={1.8} />
+            <LuBriefcaseBusiness size={36} strokeWidth={1.8} />
           </div>
 
-          <h3 className="text-2xl font-bold text-[#111827]">
+          <h3 className="text-xl font-bold text-[#111827]">
             No job listings yet
           </h3>
 
@@ -42,7 +43,7 @@ export default function RecentJobs({ jobs = [] }) {
 
           <Link
             href="/company/jobs/new"
-            className="mt-6 rounded-2xl bg-[#5748EF] px-6 py-3 font-semibold text-white shadow-md shadow-indigo-100 transition hover:bg-[#4738DC]"
+            className="mt-6 rounded-2xl bg-[#5748EF] px-4 py-3 font-semibold text-white shadow-md shadow-indigo-100 transition hover:bg-[#4738DC]"
           >
             Post your first job
           </Link>

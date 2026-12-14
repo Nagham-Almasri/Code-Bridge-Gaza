@@ -38,8 +38,10 @@ export default function CompanySignUpForm() {
     },
   });
   async function handleSignUp(data){
-      setIsLoading(true)
+setIsLoading(true)
 const result = await handleCompanySignup(data)
+console.log(result);
+
 if (result.success) {
   //  sessionStorage.setItem("verificationEmail", result.email);
     setTimeout(()=>{
@@ -52,7 +54,7 @@ if (result.success) {
 } 
   else{
       setTimeout(()=>{
-     toast.error( 'Company name or email already exists', {position:'top-right' , style : {padding:'0.5rem'}})
+     toast.error('Company name or email already exists', {position:'top-right' , style : {padding:'0.5rem'}})
   },500)
    setIsLoading(false)
 

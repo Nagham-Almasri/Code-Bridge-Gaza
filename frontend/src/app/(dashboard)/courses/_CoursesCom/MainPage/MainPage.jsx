@@ -5,14 +5,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
-  FiBookOpen,
-  FiCode,
-  FiLayers,
-  FiArrowRight,
   FiSearch,
 } from "react-icons/fi";
 
-import { MdOutlinePalette } from "react-icons/md";
+
 import { PulseLoader } from "react-spinners";
 
 import CourseCard from "@/app/_Components/CourseCard/CourseCard";
@@ -31,7 +27,7 @@ export default function MainPage() {
   } = useQuery({
     queryKey: ["recommend courses"],
     queryFn: async () => {
-      const response = await fetch("/api/recommendedCourses");
+      const response = await fetch("/api/user/recommendedCourses");
       const data = await response.json();
 
       if (!response.ok) {
@@ -46,7 +42,7 @@ export default function MainPage() {
   const { data: courseCateg } = useQuery({
     queryKey: ["courses categories"],
     queryFn: async () => {
-      const response = await fetch("/api/courseCategories");
+      const response = await fetch("/api/user/courseCategories");
       const data = await response.json();
 
       if (!response.ok) {
@@ -92,7 +88,7 @@ export default function MainPage() {
       }
 
       const response = await fetch(
-        `/api/filterCourses?${params.toString()}`
+        `/api/user/filterCourses?${params.toString()}`
       );
 
       const data = await response.json();

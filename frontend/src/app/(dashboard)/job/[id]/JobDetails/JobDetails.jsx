@@ -20,7 +20,7 @@ export default function JobDetails({ id }) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["job", id],
     queryFn: async () => {
-      const res = await fetch(`/api/job/${id}`);
+      const res = await fetch(`/api/user/job/${id}`);
       const response = await res.json();
 
       if (!res.ok) {
@@ -42,7 +42,7 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
   mutationFn:  applyJobFn,
 
   onSuccess: (data) => {
-    console.log(data,'apply job detaik');
+   
     
       queryClient.invalidateQueries({
         queryKey: ["userProfile"],
@@ -60,10 +60,7 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
   onError : (error)=>{
     toast.error(error?.message || 'you have applied to this job');
     
-    // setTimeout(()=>{
-    //       toast.error(error?.message || 'Generate your CV first' , {position:'top-right'})
-    //      router.push('/cv-generator')
-    // },500)
+    
   }
 });
 

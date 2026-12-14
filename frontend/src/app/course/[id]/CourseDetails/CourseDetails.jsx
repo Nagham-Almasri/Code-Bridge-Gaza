@@ -24,7 +24,7 @@ export default function CourseDetails({ id }) {
   } = useQuery({
     queryKey: ["courseDetails", id],
     queryFn: async () => {
-      const response = await fetch(`/api/course/${id}`);
+      const response = await fetch(`/api/user/course/${id}`);
       const data = await response.json();
 
       if (!response.ok) {

@@ -20,7 +20,7 @@ export default function RecentApplications() {
   } = useQuery({
     queryKey: ["user applications"],
     queryFn: async () => {
-      const res = await fetch("/api/userApplications");
+      const res = await fetch("/api/user/userApplications");
       const response = await res.json();
 
       if (!res.ok) {

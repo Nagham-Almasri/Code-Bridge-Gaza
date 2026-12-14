@@ -42,7 +42,7 @@ const { data, isLoading, isError, error } = useQuery({
       params.append("experienceLevel", selectedExperience);
     }
 
-    const res = await fetch(`/api/jobs?${params.toString()}`);
+    const res = await fetch(`/api/user/jobs?${params.toString()}`);
     const response = await res.json();
 
     if (!res.ok) {

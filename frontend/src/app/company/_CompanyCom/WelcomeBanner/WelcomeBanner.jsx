@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { FiPlus } from "react-icons/fi";
 
 export default function WelcomeBanner({ companyName }) {
   return (
@@ -16,7 +16,7 @@ export default function WelcomeBanner({ companyName }) {
           Company Dashboard
         </p>
 
-        <h2 className="text-2xl font-extrabold leading-tight tracking-tight md:text-3xl">
+        <h2 className="text-xl font-extrabold leading-tight tracking-tight md:text-2xl">
           Welcome back, {companyName}!
         </h2>
 
@@ -29,7 +29,7 @@ export default function WelcomeBanner({ companyName }) {
           href="/company/jobs/new"
           className="mt-9 inline-flex items-center gap-3 rounded-2xl bg-white px-7 py-4 font-bold text-[#4939A1] shadow-lg transition hover:-translate-y-1 hover:bg-indigo-50"
         >
-          <Plus size={20} strokeWidth={2.5} />
+          <FiPlus size={20} strokeWidth={2.5} />
           Post New Job
         </Link>
       </div>

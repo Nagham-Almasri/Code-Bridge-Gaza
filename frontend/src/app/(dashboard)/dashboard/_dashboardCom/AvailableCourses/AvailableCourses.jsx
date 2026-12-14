@@ -16,7 +16,7 @@ const {
 } = useQuery({
   queryKey: ["recommend courses"],
   queryFn: async () => {
-    const data = await fetch("/api/recommendedCourses");
+    const data = await fetch("/api/user/recommendedCourses");
     const response = await data.json();
 
     if (!data.ok) {

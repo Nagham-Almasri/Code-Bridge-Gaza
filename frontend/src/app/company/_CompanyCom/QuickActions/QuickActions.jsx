@@ -1,40 +1,37 @@
 
 import Link from "next/link";
-import {
-  Plus,
-  FileText,
-  UserRound,
-  Settings,
-  ArrowUpRight,
-} from "lucide-react";
+import { IconBase } from "react-icons";
+import { FiArrowUpRight,FiPlus } from "react-icons/fi";
+
+
 
 const actions = [
   {
     title: "Post a New Job",
     description: "Create a new opportunity for developers.",
     href: "/company/jobs/new",
-    icon: Plus,
+    icon: FiPlus,
     color: "bg-indigo-50 text-indigo-600",
   },
   {
     title: "Review Applications",
     description: "Check applications submitted to your jobs.",
     href: "/company/applications",
-    icon: FileText,
+    icon: FiPlus,
     color: "bg-purple-50 text-purple-600",
   },
   {
     title: "Update Company Profile",
     description: "Keep your company information up to date.",
     href: "/company/profile",
-    icon: UserRound,
+    icon: FiPlus,
     color: "bg-blue-50 text-blue-600",
   },
   {
     title: "Account Settings",
     description: "Manage your account preferences.",
     href: "/company/settings",
-    icon: Settings,
+    icon: FiPlus,
     color: "bg-orange-50 text-orange-600",
   },
 ];
@@ -43,10 +40,10 @@ export default function QuickActions() {
   return (
     <section>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold text-[#111827]">
+        <h2 className="text-xl font-extrabold text-[#111827] md:text-2xl">
           Quick Actions
         </h2>
-        <p className="mt-2 text-[#64748B]">
+        <p className="mt-2 text-base text-[#64748B]">
           Quickly access your most important company tasks.
         </p>
       </div>
@@ -63,7 +60,7 @@ export default function QuickActions() {
             >
               <div className="flex items-center gap-4">
                 <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${action.color}`}>
-                  <Icon size={25} />
+                  <IconBase size={25} />
                 </div>
 
                 <div>
@@ -76,7 +73,7 @@ export default function QuickActions() {
                 </div>
               </div>
 
-              <ArrowUpRight
+              <FiArrowUpRight
                 size={20}
                 className="shrink-0 text-gray-400 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-indigo-600"
               />
