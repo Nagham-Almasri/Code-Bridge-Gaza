@@ -10,28 +10,7 @@ import ProfilePhotoCom from '@/app/_Components/ProfilePhotoCom/ProfilePhotoCom';
 
 
 export default function ProfileComp() {
-      const socialLinks = [
-    {
-      name: "LinkedIn",
-      href: "#",
-      icon: FiLinkedin,
-    },
-    {
-      name: "GitHub",
-      href: "#",
-      icon: FiGithub,
-    },
-    {
-      name: "Facebook",
-      href: "#",
-      icon: FiFacebook,
-    },
-    {
-      name: "Message",
-      href: "#",
-      icon: FiMessageCircle,
-    },
-  ];
+ 
 
   
 
@@ -49,6 +28,9 @@ export default function ProfileComp() {
      return payload
  }
  }})
+
+ console.log(data);
+ 
 
   return (
        <div className="p-3 md:p-6">
@@ -83,21 +65,7 @@ export default function ProfileComp() {
                {/* Contact Information */}
                <div className="space-y-4">
          
-                 <div className="flex items-center gap-4">
-                   <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                     <FiPhone className="text-lg" />
-                   </div>
-         
-                   <div className="">
-                     <p className="text-sm font-semibold text-slate-500">
-                       Phone
-                     </p>
-         
-                     <p className="mt-1 text-md text-slate-900">
-                       +970 123 456 789
-                     </p>
-                   </div>
-                 </div>
+              
          
                  <div className="flex items-center gap-4">
                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
@@ -115,64 +83,33 @@ export default function ProfileComp() {
                    </div>
                  </div>
          
-                 <div className="flex items-center gap-4">
-                   <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                     <FiMapPin className="text-lg" />
-                   </div>
-         
-                   <div>
-                     <p className="text-sm font-semibold text-slate-500">
-                       Location
-                     </p>
-         
-                     <p className="mt-1 text-md text-slate-900">
-                       Gaza City, Palestine
-                     </p>
-                   </div>
-                 </div>
+                
                </div>
          
                {/* Statistics */}
-               <div className="mt-8 grid grid-cols-2 gap-4">
-                 <div className="rounded-[20px] border border-violet-100 bg-[#F7F7FF] p-3 text-center">
-                   <p className="text-3xl font-bold text-violet-600">
-                     {data?.results?.appliedJobsCount}
-                   </p>
+<div className="mt-8 grid grid-cols-2 gap-4">
+  <div className="rounded-[20px] border border-violet-100 bg-[#F7F7FF] p-3 text-center">
+    <p className="text-3xl font-bold text-violet-600">
+      {data?.results?.appliedJobsCount ?? 0}
+    </p>
+
+    <p className="mt-1 text-sm font-medium text-slate-500">
+      Jobs Applied
+    </p>
+  </div>
+
+  <div className="rounded-[20px] border border-violet-100 bg-[#F7F7FF] p-3 text-center">
+    <p className="text-3xl font-bold text-violet-600">
+      {data?.results?.enrolledCoursesCount ?? 0}
+    </p>
+
+    <p className="mt-1 text-sm font-medium text-slate-500">
+      Enrolled Courses
+    </p>
+  </div>
+</div>
          
-                   <p className="mt-1 text-sm font-medium text-slate-500">
-                     Jobs Applied
-                   </p>
-                 </div>
-         
-                 <div className="rounded-[20px] border border-violet-100 bg-[#F7F7FF] p-3 text-center">
-                   <p className="text-3xl font-bold text-violet-600">
-                     {data?.results?.enrolledCoursesCount}
-                   </p>
-         
-                   <p className="mt-1 text-sm font-medium text-slate-500">
-                     Courses Done
-                   </p>
-                 </div>
-               </div>
-         
-               {/* CV Status */}
-               <div className="mt-7 rounded-[20px] border border-violet-200 bg-[#FAFAFF] px-5 py-5">
-         
-                 <div className="flex items-center justify-between">
-                   <p className="font-semibold text-slate-900">
-                     CV Status
-                   </p>
-         
-                   <span className="rounded-full bg-gradient-to-r from-blue-500 to-violet-600 px-2 py-1.5 text-xs font-bold text-white">
-                     Completed
-                   </span>
-                 </div>
-         
-                 <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
-                   <div className="h-full w-full rounded-full bg-gradient-to-r from-blue-500 to-violet-600" />
-                 </div>
-         
-               </div>
+             
              </section>
         </div>
 
@@ -197,34 +134,21 @@ export default function ProfileComp() {
           
                 {/* Description */}
                 <p className="mt-8 max-w-3xl text-[17px] font-medium leading-8 text-slate-500">
-                  Passionate developer skilled in React, Node.js, and modern web
-                  technologies, looking for career opportunities through CodeBridge
-                  Gaza. With a strong foundation in full-stack development, I bring
-                  creativity and technical expertise to every project.
+                  {data?.results?.bio}
                 </p>
           
-                {/* Actions */}
-                <div className="mt-10 flex flex-wrap gap-4">
-          
-                  {/* Download CV */}
-                  <button
-                    type="button"
-                    className="inline-flex p-5 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-8 text-[16px] font-bold text-white shadow-lg shadow-violet-200 transition hover:scale-[1.02]"
-                  >
-                    <FiDownload className="text-[22px]" />
-                    Download CV
-                  </button>
-          
-                  {/* Edit Profile */}
-                  <Link
-                    href={`/settings`}
-                    className="inline-flex p-5 items-center justify-center gap-3 rounded-xl border-2 border-violet-600 bg-white px-8 text-[16px] font-bold text-violet-600 transition hover:bg-violet-50"
-                  >
-                    <FiEdit3 className="text-[22px]" />
-                    Edit Profile
-                  </Link>
-          
-                </div>
+            {/* Actions */}
+<div className="mt-10 flex flex-wrap gap-4">
+
+  <Link
+    href="/settings"
+    className="inline-flex p-4 items-center justify-center gap-3 rounded-xl border-2 border-violet-600 bg-white  text-[16px] font-bold text-violet-600 transition hover:bg-violet-50"
+  >
+    <FiEdit3 className="text-[22px]" />
+    Edit Profile
+  </Link>
+
+</div>
               </section>
 
           <div id="skills">
@@ -238,7 +162,7 @@ export default function ProfileComp() {
         {data?.results?.skills.map((skill) => (
           <span
             key={skill}
-            className="rounded-[14px] border border-violet-200 bg-[#F8F7FF] px-4 py-2 text-[16px] font-semibold text-violet-600 transition hover:border-violet-300 hover:bg-violet-50"
+            className="rounded-[14px] border capitalize border-violet-200 bg-[#F8F7FF] px-4 py-2 text-[16px] font-semibold text-violet-600 transition hover:border-violet-300 hover:bg-violet-50"
           >
             {skill}
           </span>
@@ -248,83 +172,123 @@ export default function ProfileComp() {
     </section>
           </div>
 
-           <section className="rounded-[30px] border border-slate-100 bg-white p-8 shadow-sm">
-      
-      <h2 className="text-2xl font-bold text-slate-950">
-        Follow Me
-      </h2>
-
-      <div className="mt-8 flex flex-wrap gap-5">
-        {socialLinks.map((social) => {
-          const Icon = social.icon;
-
-          return (
-            <Link
-              key={social.name}
-              href={social.href}
-              aria-label={social.name}
-              className="flex size-13 items-center justify-center rounded-full border border-violet-200 bg-[#FAF9FF] text-slate-500 transition-all duration-200 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-600 hover:-translate-y-1"
-            >
-              <Icon className="text-2xl" />
-            </Link>
-          );
-        })}
-      </div>
-
-    </section>
+        
 
           <div>
              <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   
-                  {/* Experience */}
-                  <div className="rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm">
-                    <div className="flex items-start gap-4">
+               
+{/* Experience */}
+<div className="rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm">
+
+  <div className="mb-6 flex items-center gap-4">
+    <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+      <FiBriefcase className="text-2xl" />
+    </div>
+
+    <div>
+      <h3 className="text-lg font-semibold text-slate-950">
+        Experience
+      </h3>
+
+      
+    </div>
+  </div>
+
+  {data?.results?.experience?.length > 0 ? (
+    <div className="space-y-6">
+      {data.results.experience.map((item, index) => (
+        <div
+          key={index}
+          className="border-l-2 border-blue-200 pl-5"
+        >
+          <h4 className="text-base font-bold text-slate-900">
+            {item.jobTitle}
+          </h4>
+
+          <p className="mt-1 text-sm font-semibold text-blue-600">
+            {item.company}
+          </p>
+
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+            {item.duration && <span>{item.duration}</span>}
+            {item.location && <span>• {item.location}</span>}
+          </div>
+
+          {item.description && (
+            <p className="mt-3 text-sm leading-6 text-slate-500">
+              {item.description}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="py-5 text-center text-sm text-slate-400">
+      No work experience added yet.
+    </p>
+  )}
+</div>
+
             
-                      <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                        <FiBriefcase className="text-2xl" />
-                      </div>
-            
-                      <div>
-                        <h3 className="text-xl font-bold text-slate-950">
-                          Experience
-                        </h3>
-            
-                        <p className="mt-1 text-md lg:text-sm font-medium text-slate-500">
-                          5+ Years
-                        </p>
-                      </div>
-                    </div>
-            
-                    <p className="mt-6 text-[16px] font-medium leading-7 text-slate-500">
-                      Building modern web applications with expertise in full-stack
-                      development.
-                    </p>
-                  </div>
-            
-                  {/* Education */}
-                  <div className="rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm">
-                    <div className="flex items-start gap-4">
-            
-                      <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-                        <FiBookOpen className="text-2xl" />
-                      </div>
-            
-                      <div>
-                        <h3 className="text-xl font-bold text-slate-950">
-                          Education
-                        </h3>
-            
-                        <p className="mt-1 text-md lg:text-sm font-medium text-slate-500">
-                          BSc Computer Science
-                        </p>
-                      </div>
-                    </div>
-            
-                    <p className="mt-6 text-[16px] font-medium leading-7 text-slate-500">
-                      Islamic University of Gaza, graduated with honors in 2019.
-                    </p>
-                  </div>
-            
+                 
+{/* Education */}
+<div className="rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm">
+
+  <div className="mb-6 flex items-center gap-4">
+    <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+      <FiBookOpen className="text-2xl" />
+    </div>
+
+    <div>
+      <h3 className="text-lg font-semibold text-slate-950">
+        Education
+      </h3>
+
+     
+    </div>
+  </div>
+
+  {data?.results?.education?.length > 0 ? (
+    <div className="space-y-6">
+      {data.results.education.map((item, index) => (
+        <div
+          key={index}
+          className="border-l-2 border-violet-200 pl-5"
+        >
+          <h4 className="text-base font-bold text-slate-900">
+            {item.degree}
+          </h4>
+
+          <p className="mt-1 text-sm font-semibold text-violet-600">
+            {item.university}
+          </p>
+
+          <p className="mt-2 text-xs text-slate-500">
+            {item.startDate
+              ? new Date(item.startDate).getFullYear()
+              : ""}
+            {" - "}
+            {item.endDate
+              ? new Date(item.endDate).getFullYear()
+              : ""}
+          </p>
+
+          {item.gpa && (
+            <p className="mt-2 text-sm font-medium text-slate-600">
+              GPA: {item.gpa}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="py-5 text-center text-sm text-slate-400">
+      No education information added yet.
+    </p>
+  )}
+</div>
+
                 </section>
           </div>
         </div>

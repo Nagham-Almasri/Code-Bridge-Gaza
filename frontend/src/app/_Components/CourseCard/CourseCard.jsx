@@ -2,6 +2,7 @@
 import { FiArrowRight } from "react-icons/fi";
 import Link from "next/link";
 import EnrollmentButton from "../EnrollmentButton/EnrollmentButton";
+import Image from "next/image";
 
 const levelStyles = {
   beginner: "border-emerald-200 bg-emerald-50 text-emerald-600",
@@ -33,10 +34,22 @@ export default function CourseCard({ course, href }) {
         className="absolute inset-0 z-0"
       />
 
-      {/* Course Image */}
-      <div className="pointer-events-none relative z-10 flex h-40 items-center justify-center bg-slate-100 text-slate-400">
-        No image available
-      </div>
+  {/* Course Image */}
+<div className="relative h-40 w-full overflow-hidden bg-slate-100">
+  {courseData?.imageUrl ? (
+    <Image
+      src={courseData.imageUrl}
+      alt={courseData.title || "Course image"}
+      fill
+      sizes="(max-width: 768px) 100vw, 33vw"
+      className="object-cover"
+    />
+  ) : (
+    <div className="flex h-full w-full items-center justify-center text-slate-400">
+      <span className="text-sm font-medium">No Image Available</span>
+    </div>
+  )}
+</div>
 
       {/* Content */}
       <div className="relative z-10 pointer-events-none flex flex-1 flex-col px-5 py-5">

@@ -26,21 +26,35 @@ export default function ProfileCard() {
 
   const profile = data?.results;
 
-  if (isPending) {
-    return (
-      <div className="rounded-[28px] bg-gradient-to-r from-[#304FAD] to-[#6436B5] p-8 text-center text-white">
-        Loading profile...
-      </div>
-    );
-  }
+if (isPending) {
+  return (
+    <div className="animate-pulse rounded-[28px] bg-gradient-to-r from-[#304FAD] to-[#6436B5] px-6 py-8">
+      <div className="flex items-center gap-5">
+        <div className="size-16 rounded-[18px] bg-white/20" />
 
-  if (isError || !profile) {
-    return (
-      <div className="rounded-[28px] bg-gradient-to-r from-[#304FAD] to-[#6436B5] p-8 text-center text-white">
-        Unable to load profile information.
+        <div className="space-y-3">
+          <div className="h-3 w-24 rounded bg-white/20" />
+          <div className="h-5 w-40 rounded bg-white/20" />
+          <div className="h-3 w-32 rounded bg-white/20" />
+        </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
+
+if (isError || !profile) {
+  return (
+    <div className="flex min-h-[150px] flex-col items-center justify-center rounded-[28px] bg-gradient-to-r from-[#304FAD] to-[#6436B5] px-6 py-8 text-center text-white">
+      <h3 className="text-sm font-bold">
+        Unable to load profile information
+      </h3>
+
+      <p className="mt-2 text-xs leading-5 text-white/70">
+        Please try again later.
+      </p>
+    </div>
+  );
+}
 
   const initials = profile.fullName
     ?.split(" ")
@@ -106,7 +120,7 @@ export default function ProfileCard() {
                 profile.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-full border border-white/25 bg-white/15 px-4 py-1 text-[11px] font-semibold text-white"
+                    className="rounded-full capitalize border border-white/25 bg-white/15 px-4 py-1 text-[11px] font-semibold text-white"
                   >
                     {skill}
                   </span>

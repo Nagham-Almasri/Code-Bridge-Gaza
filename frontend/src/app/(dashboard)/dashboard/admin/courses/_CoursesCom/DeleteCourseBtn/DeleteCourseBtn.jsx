@@ -11,7 +11,7 @@ const { mutate: deleteCourseMutation, isPending } = useMutation({
   mutationFn: deleteCourse,
 
   onSuccess: () => {
-    queryClient.invalidateQueries(["adminCourses"]);
+    queryClient.invalidateQueries(["adminCourses",'recommend courses','enrollmentsCourses']);
 
     queryClient.invalidateQueries({
       queryKey: ["courseDetails", id],

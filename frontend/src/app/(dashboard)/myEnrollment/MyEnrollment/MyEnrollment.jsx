@@ -14,37 +14,24 @@ import {
 } from "react-icons/fi";
 
 import Link from "next/link";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { editCourseProgress } from "@/app/apis/courses/editCourseProgress.action";
+import { dropCourse } from "@/app/apis/courses/dropCourse.action";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
+import EnrollmentButton from "@/app/_Components/EnrollmentButton/EnrollmentButton";
 
-const course = {
-  title: "Python for Beginners",
-  description:
-    "Learn Python programming from scratch, including variables, loops, functions and basic problem solving.",
-  level: "Beginner",
-  durationHours: 12,
-  provider: "freeCodeCamp",
-  progress: 40,
-  courseLinks: [
-    "https://example.com/lesson-1",
-    "https://example.com/lesson-2",
-    "https://example.com/lesson-3",
-    "https://example.com/lesson-4",
-    "https://example.com/lesson-5",
-  ],
-};
 
-const completedCount = 2;
 
-// Math.round(
-//   (Number(data?.progress || 0) / 100) * data?.course?.courseLinks.length
-// );
 
 export default function MyEnrollment({id}) {
 
+// get course
   const {data} = useQuery({
     queryFn:  async ()=>{
-      const response = await fetch(`api/userEnrollment/${id}`)
+      const response = await fetch(`/api/userEnrollment/${id}`)
+      console.log(response);
+      
       if(!response.ok){
         return null
       }
@@ -53,13 +40,74 @@ export default function MyEnrollment({id}) {
     } , 
   queryKey:['enrollment', id]})
 console.log(data,'data');
+const queryClient = useQueryClient();
+const router = useRouter();
 
-  const {mutate} = useMutation({mutationFn:editCourseProgress})
+// update progress
+const {
+  mutate: EditProgressMutate,
+  isPending: isUpdatingProgress,
+} = useMutation({
+  mutationFn: ({ courseId, progress }) =>
+    editCourseProgress(courseId, { progress }),
 
-  function handleProgress(){
-    mutate()
-  }
+  onSuccess: (response) => {
+    toast.success(response.message || "Progress updated successfully");
 
+    queryClient.invalidateQueries({
+      queryKey: ["enrollment", id],
+    });
+
+   
+    queryClient.invalidateQueries({
+      queryKey: ["enrollmentsCourses"],
+    });
+  },
+
+  onError: (error) => {
+    toast.error(error.message || "Failed to update progress");
+  },
+});
+// drop course
+
+const {
+  mutate: dropCourseMutate,
+  isPending: isDropping,
+} = useMutation({
+  mutationFn: dropCourse,
+
+  onSuccess: (response) => {
+    toast.success(response.message || "Course dropped successfully");
+
+    queryClient.invalidateQueries({
+      queryKey: ["enrollment", id],
+    });
+
+    queryClient.invalidateQueries({
+      queryKey: ["myEnrollments"],
+    });
+    queryClient.invalidateQueries({
+      queryKey: ["enrollmentsCourses"],
+    });
+  },
+
+  onError: () => {
+    toast.error("Failed to drop course");
+  },
+});
+
+function handleDropCourse() {
+  dropCourseMutate(id);
+}
+
+
+// lessons
+ const lessons = data?.course?.courseLinks || [];
+ const progress = data?.progress || 0;
+const completedLessons = Math.round(
+  (progress / 100) * lessons.length
+);
+const progressPercentage = Math.min(100, Math.max(0, progress));
 
   return (
     <div className="space-y-8">
@@ -74,59 +122,48 @@ console.log(data,'data');
       </Link>
 
       {/* Course Hero */}
-      <section className="relative overflow-hidden rounded-[28px] border border-violet-100 bg-gradient-to-r from-blue-100 via-violet-100 to-purple-200">
+   
 
-        <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-violet-300/30 blur-3xl" />
+<section className="relative overflow-hidden rounded-[28px] border border-violet-100 bg-gradient-to-br from-slate-50 via-violet-50 to-blue-100">
+  <div className="absolute -right-16 -top-20 size-60  rounded-full bg-violet-300/30 blur-3xl" />
+  <div className="absolute -bottom-20 -left-16 size-50 rounded-full bg-blue-300/30 blur-3xl" />
 
-        <div className="relative grid items-center gap-8 p-7 md:grid-cols-[1.3fr_0.7fr] md:p-10">
+  <div className="relative grid items-center gap-8 p-7 md:grid-cols-[1.3fr_0.7fr] md:p-10">
+    <div>
+      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700">
+        <FiCheck />
+        {data?.status}
+      </span>
 
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-700">
-              <FiCheck />
-              Enrolled
-            </span>
+      <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-950 md:text-4xl">
+        {data?.course?.title}
+      </h1>
 
-            <h1 className="mt-5 text-2xl font-extrabold text-slate-950 md:text-3xl">
-              {course.title}
-            </h1>
+      <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 md:text-base">
+        {data?.course?.description}
+      </p>
 
-            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 md:text-md">
-              {course.description}
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-5 text-sm font-semibold text-slate-600">
-
-              <div className="flex items-center gap-2">
-                <FiBarChart2 className="text-lg text-violet-600" />
-                {course.level}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <FiClock className="text-lg text-violet-600" />
-                {course.durationHours} hours
-              </div>
-
-              <div className="flex items-center gap-2">
-                <FiBookOpen className="text-lg text-violet-600" />
-                {course.courseLinks.length} Lessons
-              </div>
-
-              <div className="flex items-center gap-2">
-                <FiUser className="text-lg text-violet-600" />
-                {course.provider}
-              </div>
-
-            </div>
-          </div>
-
-          <div className="hidden h-56 items-center justify-center md:flex">
-            <div className="flex h-48 w-48 items-center justify-center rounded-[40px] bg-gradient-to-br from-blue-500 to-violet-600 shadow-xl shadow-violet-300/40">
-              <FiBookOpen className="text-7xl text-white" />
-            </div>
-          </div>
-
+      <div className="mt-7 flex flex-wrap gap-3">
+        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/80 px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm">
+          <FiBarChart2 className="text-lg text-violet-600" />
+          {data?.course?.level}
         </div>
-      </section>
+
+        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/80 px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm">
+          <FiBookOpen className="text-lg text-violet-600" />
+          {lessons.length} Lessons
+        </div>
+      </div>
+    </div>
+
+    <div className="hidden items-center justify-center md:flex">
+      <div className="flex size-30 items-center justify-center rounded-[40px] bg-gradient-to-br from-blue-500 to-violet-600 shadow-xl shadow-violet-300/40 ">
+        <FiBookOpen className="text-5xl text-white" />
+      </div>
+    </div>
+  </div>
+</section>
+
 
       {/* Progress */}
       <section className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-8">
@@ -137,12 +174,12 @@ console.log(data,'data');
           <div
             className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full"
             style={{
-              background: `conic-gradient(#7957D5 40%, #e9e5f5 40% 100%)`,
+             background: `conic-gradient(#7957D5 ${progressPercentage}%, #e9e5f5 ${progressPercentage}% 100%)`,
             }}
           >
             <div className="flex h-[104px] w-[104px] items-center justify-center rounded-full bg-white">
               <span className="text-2xl font-extrabold text-slate-950">
-                40%
+               {data?.progress}%
               </span>
             </div>
           </div>
@@ -154,13 +191,14 @@ console.log(data,'data');
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              2 of 5 lessons completed
+              {completedLessons} of {lessons.length} lessons completed
             </p>
 
             <div className="mt-5 h-3 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full w-[40%] rounded-full bg-gradient-to-r from-blue-500 to-violet-600"
-              />
+            <div
+  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-600 transition-all duration-500"
+  style={{ width: `${progressPercentage}%` }}
+/>
             </div>
 
             <p className="mt-3 text-xs font-semibold text-violet-600">
@@ -168,118 +206,124 @@ console.log(data,'data');
             </p>
 
           </div>
-
-          <button
-            type="button"
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg"
+{data?.status === "dropped" ? (
+    <EnrollmentButton
+            id={id}
+            cls="inline-flex h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg"
           >
             <FiPlay />
-            Continue Learning
+            Continue Learning and Enroll Again
             <FiArrowRight />
-          </button>
-
+          </EnrollmentButton>
+) : (
+  <button className="inline-flex h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg"
+>
+    <FiPlay />
+    Continue Learning
+    <FiArrowRight />
+  </button>
+)}
+{data?.status === "enrolled" && (
+  <button
+    type="button"
+    onClick={handleDropCourse}
+    disabled={isDropping}
+    className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-white px-5 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {isDropping ? "Dropping..." : "Drop Course"}
+  </button>
+)}
         </div>
       </section>
 
-      {/* Curriculum */}
-      <section>
+    {/* Curriculum */}
+<section>
+  <div className="mb-6 flex items-center justify-between gap-3">
+    <div>
+      <h2 className="flex items-center gap-3 text-xl font-extrabold text-slate-950">
+        <FiBookOpen className="text-2xl text-violet-600" />
+        Course Curriculum
+      </h2>
 
-        <div className="mb-6 flex items-center justify-between">
+      <p className="mt-2 text-sm text-slate-500">
+        Track your learning progress lesson by lesson.
+      </p>
+    </div>
 
-          <h2 className="flex items-center gap-3 text-xl font-extrabold text-slate-950">
-            <FiBookOpen className="text-2xl text-violet-600" />
-            Course Curriculum
-          </h2>
+    <span className="rounded-full bg-violet-50 px-4 py-2 text-xs font-bold text-violet-600">
+      {completedLessons} / {lessons.length} Completed
+    </span>
+  </div>
 
-          <span className="text-sm font-semibold text-slate-500">
-            5 Lessons
-          </span>
+  <div className="space-y-3">
+    {lessons.map((lesson, index) => {
+      const isCompleted = index < completedLessons;
 
+      const lessonProgress = Math.round(
+        ((index + 1) / lessons.length) * 100
+      );
+
+      return (
+        <div
+          key={index}
+          className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-violet-200 hover:shadow-sm"
+        >
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-600">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-slate-900">
+                Lesson {index + 1}
+              </h3>
+
+              <p className="mt-1 text-xs text-slate-500">
+                {isCompleted
+                  ? "You've completed this lesson"
+                  : `${lessonProgress}% course progress`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3">
+            {/* Complete Lesson */}
+            <button
+              type="button"
+              disabled={isCompleted || isUpdatingProgress}
+              onClick={() =>
+                EditProgressMutate({
+                  courseId: data.course._id,
+                  progress: lessonProgress,
+                })
+              }
+              className={`flex h-9 w-9 items-center justify-center rounded-full border-2 transition ${
+                isCompleted
+                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  : "border-slate-300 text-transparent hover:border-violet-500"
+              } disabled:cursor-not-allowed`}
+              title={isCompleted ? "Completed" : "Mark as completed"}
+            >
+              <FiCheck className="text-lg" />
+            </button>
+
+            {/* Open Lesson */}
+            <a
+              href={lesson}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-9 items-center gap-2 rounded-xl bg-violet-50 px-3 text-xs font-bold text-violet-600 transition hover:bg-violet-100"
+            >
+              <FiPlay />
+              <span className="hidden sm:inline">Open Lesson</span>
+              <FiArrowRight />
+            </a>
+          </div>
         </div>
-
-        <div className="space-y-3">
-
-          {course.courseLinks.map((url, index) => {
-
-            const isCompleted = index < completedCount;
-
-            return (
-              <div
-                key={url}
-                className={`flex flex-col gap-4 rounded-2xl border p-5 transition sm:flex-row sm:items-center sm:justify-between ${
-                  isCompleted
-                    ? "border-emerald-100 bg-emerald-50/40"
-                    : "border-slate-200 bg-white hover:border-violet-200 hover:bg-violet-50/30"
-                }`}
-              >
-
-                <div className="flex items-center gap-4">
-
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                      isCompleted
-                        ? "bg-emerald-500 text-white"
-                        : "bg-violet-100 text-violet-600"
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <FiCheck className="text-xl" />
-                    ) : (
-                      <FiPlay className="text-lg" />
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Lesson {index + 1}
-                    </h3>
-      
-                  </div>
-
-                </div>
-
-                <div className="flex items-center justify-between gap-4">
-
-                  <span
-                    className={`rounded-full px-2 py-1.5 text-xs font-semibold ${
-                      isCompleted
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-violet-100 text-violet-700"
-                    }`}
-                  >
-                    {isCompleted ? "Completed" : "Pending"}
-                  </span>
-
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-500">
-
-                    <input
-                      type="checkbox"
-                      defaultChecked={isCompleted}
-                      className="h-5 w-5 cursor-pointer accent-violet-600"
-                    />
-
-                  
-
-                  </label>
-
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-violet-600 transition hover:text-blue-600"
-                    aria-label={`Open lesson ${index + 1}`}
-                  >
-                    <FiArrowRight className="text-xl" />
-                  </a>
-
-                </div>
-
-              </div>
-            );
-          })}
-
-        </div>
-      </section>
+      );
+    })}
+  </div>
+</section>
 
       {/* Motivation */}
       <section className="flex items-center gap-5 rounded-[24px] bg-gradient-to-r from-violet-100 to-blue-100 p-6">
@@ -294,7 +338,7 @@ console.log(data,'data');
           </h3>
 
           <p className="mt-1 text-sm text-slate-600">
-            You're 40% through this course. Great progress!
+            You're {progress}% through this course. Great progress!
           </p>
         </div>
 

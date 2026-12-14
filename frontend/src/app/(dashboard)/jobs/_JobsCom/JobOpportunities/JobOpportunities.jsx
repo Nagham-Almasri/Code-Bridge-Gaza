@@ -67,7 +67,7 @@ const jobs = data?.results || [];
 
         <div className="relative z-10">
           <h1 className="text-[28px] font-extrabold leading-tight">
-            Welcome back, Ahmed <span>👋</span>
+            Welcome back
           </h1>
 
           <p className="mt-2 text-[15px] font-medium text-white/90">

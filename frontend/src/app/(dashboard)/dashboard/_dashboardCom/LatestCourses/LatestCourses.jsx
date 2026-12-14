@@ -3,10 +3,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { FiBookOpen } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen } from "react-icons/fi";
+import DashboardState from "../DashboardState/DashboardState";
 
 export default function LatestCourses() {
-  const { data: userData, isPending, isError } = useQuery({
+  const {
+    data: userData,
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: ["completedCourses"],
     queryFn: async () => {
       const response = await fetch("/api/completedCourses");
@@ -23,29 +28,38 @@ export default function LatestCourses() {
   const completedCourses = userData?.results || [];
 
   return (
-    <section className="rounded-[28px] border border-slate-200 bg-white px-5 py-5">
-      <div className="mb-4 flex items-center justify-between border-b border-slate-100 px-7 py-7">
-        <h2 className="text-sm font-extrabold text-slate-950">
+    <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-white">
+
+      {/* Header */}
+      <div className="mb-2 flex items-center justify-between border-b border-slate-100 px-6 py-6">
+        <h2 className=" font-extrabold text-slate-950">
           Completed Courses
         </h2>
 
         <Link
           href="/courses"
-          className="text-[12px] font-bold text-blue-600 transition hover:text-violet-600"
+          className="mt-3 sm:mt-0 flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-violet-600"
         >
           View All
+          <FiArrowRight className="text-lg" />
+          
         </Link>
       </div>
 
-      <div>
+      {/* Courses */}
+      <div className="px-6 py-3">
+
         {isPending ? (
-          <p className="py-6 text-center text-sm text-slate-400">
-            Loading courses...
-          </p>
+          <DashboardState type="loading" />
+
         ) : isError ? (
-          <p className="py-6 text-center text-sm text-red-500">
-            Failed to load courses.
-          </p>
+          <DashboardState
+            type="error"
+            icon={FiBookOpen}
+            title="Couldn't load completed courses"
+            description="Something went wrong while fetching your courses. Please try again later."
+          />
+
         ) : completedCourses.length > 0 ? (
           completedCourses.map((enrollment, index) => (
             <div
@@ -56,33 +70,49 @@ export default function LatestCourses() {
                   : ""
               }`}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-                <FiBookOpen className="text-[15px]" />
+              {/* Icon */}
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                <FiBookOpen className="text-base" />
               </div>
 
+              {/* Course Info */}
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-[13px] font-bold text-slate-950">
+                <h3 className="truncate text-xs font-bold text-slate-950">
                   {enrollment?.course?.title}
                 </h3>
 
-                <p className="mt-1 truncate text-[10px] font-medium text-slate-500">
+                <p className="mt-1 truncate text-xs font-medium text-slate-500">
                   {enrollment?.course?.category}
                 </p>
               </div>
 
+              {/* View */}
               <Link
                 href={`/courses/${enrollment?.course?._id}`}
-                className="shrink-0 rounded-xl bg-violet-50 px-3 py-1.5 text-[12px] font-bold text-violet-600 transition hover:bg-violet-100"
+                className="shrink-0 rounded-xl bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-600 transition hover:bg-violet-100"
               >
                 View
               </Link>
             </div>
           ))
+
         ) : (
-          <p className="font-semibold text-slate-700 text-center my-10 text-md">
-            You haven't completed any courses yet.
-          </p>
+          <DashboardState
+            icon={FiBookOpen}
+            title="Your learning journey is in progress!"
+            description="You haven't completed any courses yet. Keep learning, and your achievements will appear here."
+            action={
+              <Link
+                href="/courses"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-2.5 text-xs font-bold text-white transition hover:shadow-md"
+              >
+                Explore Courses
+                <FiArrowRight />
+              </Link>
+            }
+          />
         )}
+
       </div>
     </section>
   );

@@ -22,6 +22,8 @@ export async function GET(request,{ params }){
     }
 })
 const payload = await data.json()
+console.log(data , 'enroll course');
+
 if(!data?.ok){
   return NextResponse.json(payload, {
     status: data.status,

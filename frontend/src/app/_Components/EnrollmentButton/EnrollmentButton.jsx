@@ -7,16 +7,23 @@ import { toast } from 'react-toastify'
 export default function EnrollmentButton({children , id , cls}) {
      const queryClient = useQueryClient();
 
-    const {mutate , data} = useMutation({
+    const {mutate , data , isPending} = useMutation({
         mutationKey:['enroll',id], 
         mutationFn: enrollCourse, 
        onSuccess: (data) => {
       toast.success(data?.message || "Enrolled successfully!");
-       console.log(data , 'enrolled data');
+      
 
       queryClient.invalidateQueries({
-        queryKey: ["enrollmentsCourses", "recommend courses"],
+        queryKey: ["enrollmentsCourses"],
       });
+       queryClient.invalidateQueries({
+      queryKey: ["enrollment", id],
+    });
+queryClient.invalidateQueries({
+      queryKey: [ "recommend courses"],
+    });
+
 
     },
 
@@ -28,8 +35,9 @@ export default function EnrollmentButton({children , id , cls}) {
     
   return (
     <button
+    disabled={isPending}
     type='button'
     onClick={()=>{mutate(id)}}
-    className={cls} >{children}</button>
+    className={`${cls} disabled:opacity-50`} >{children}</button>
   )
 }

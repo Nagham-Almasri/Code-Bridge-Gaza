@@ -35,7 +35,7 @@ export default function ProfileForm() {
      return payload
  }
  }})
- console.log('profileData',profileData);
+
  
 const { mutate, data: editProfilePayload, isPending: isSaving } = useMutation({
   mutationFn: editProfileData,
@@ -590,7 +590,8 @@ function handleAddSkill() {
 
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-8 text-sm font-bold text-white shadow-lg shadow-violet-100 transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto"
+              disabled = {isSaving}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-8 text-sm font-bold text-white shadow-lg shadow-violet-100 transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto disabled:opacity-50"
             >
               <FiSave size={18} />
               Save Changes

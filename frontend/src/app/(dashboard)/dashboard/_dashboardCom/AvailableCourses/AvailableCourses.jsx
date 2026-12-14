@@ -2,48 +2,32 @@
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
-import { FiArrowRight } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen } from "react-icons/fi";
+import DashboardState from "../DashboardState/DashboardState";
 
-const availableCourses = [
-  {
-    id: 1,
-    title: "Advanced React Patterns",
-    category: "Frontend",
-    level: "Advanced",
-    image: "/images/Availablecourse1.png",
-  },
-  {
-    id: 2,
-    title: "TypeScript Masterclass",
-    category: "Programming",
-    level: "Intermediate",
-    image: "/images/Availablecourse2.png",
-  },
-  {
-    id: 3,
-    title: "UI/UX Design Fundamentals",
-    category: "Design",
-    level: "Beginner",
-    image: "/images/Availablecourse3.png",
-  },
-];
+
 
 export default function AvailableCourses() {
     // get recommended courses
-  const { data: recommendCourse, isPending: coursesPending } = useQuery({
-    queryKey: ["recommend courses"],
-    queryFn: async () => {
-      const data = await fetch(`/api/recommendedCourses`);
-      const response = await data.json();
-      if (!data?.ok) {
-        throw new Error(response.message || "must login first");
-      } else {
-        return response;
-      }
-    },
-  });
+const {
+  data: recommendCourse,
+  isPending: coursesPending,
+  isError: coursesError,
+} = useQuery({
+  queryKey: ["recommend courses"],
+  queryFn: async () => {
+    const data = await fetch("/api/recommendedCourses");
+    const response = await data.json();
 
-  console.log('recommendCourse' , recommendCourse);
+    if (!data.ok) {
+      throw new Error(response.message || "Failed to fetch courses");
+    }
+
+    return response;
+  },
+});
+
+
   
   return (
     <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-white">
@@ -63,26 +47,60 @@ export default function AvailableCourses() {
         </Link>
       </div>
 
-      {/* Courses */}
-      <div className="px-8 py-7">
-        <div className="space-y-7">
-          {recommendCourse?.results?.map((course) => (
-            <div
+   
+     {/* Courses */}
+<div className="px-8 py-7">
+
+{coursesPending ? (
+    <DashboardState type="loading" />
+  ) : coursesError ? (
+    <DashboardState
+      type="error"
+      icon={FiBookOpen}
+      title="Couldn't load recommended courses"
+      description="Something went wrong while loading courses. Please try again later."
+    />
+  ) : !recommendCourse?.results?.length ? (
+    <DashboardState
+      icon={FiBookOpen}
+      title="No recommended courses yet"
+      description="Explore our courses and find something new to learn."
+      action={
+        <Link
+          href="/courses"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-2.5 text-xs font-bold text-white"
+        >
+          Explore Courses
+          <FiArrowRight />
+        </Link>
+      }
+    />
+  ) : (
+    <div className="space-y-7">
+      {recommendCourse?.results?.map((course) => (
+             <div
               key={course?.course?._id}
               className="md:flex items-center justify-between gap-5  rounded-[22px] border border-transparent px-5 py-4 transition-all duration-200 hover:border-[#D4E1FF] hover:bg-[#F7FAFF]"
             >
 
             <div className="flex items-center gap-5">
-                {/* Course Image */}
-              <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden bg-gray-700 rounded-[18px]">
-                  No image available
-                {/* <Image
-                  src={course.image}
-                  alt={course?.course?.title}
-                  fill
-                  className="object-cover"
-                /> */}
-              </div>
+       {/* Course Image */}
+<div className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-violet-50">
+  {course?.course?.imageUrl ? (
+    <Image
+      src={course?.course?.imageUrl}
+      alt={course?.title || "Course image"}
+      fill
+      sizes="72px"
+      className="object-cover"
+    />
+  ) : (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-violet-500">
+      <FiBookOpen className="text-2xl" />
+      
+    </div>
+  )}
+</div>
 
               {/* Course Info */}
               <div className="min-w-0 flex-1">
@@ -112,9 +130,11 @@ export default function AvailableCourses() {
               </Link>
 
             </div>
-          ))}
-        </div>
-      </div>
+      ))}
+    </div>
+  )}
+
+</div>
     </section>
   );
 }

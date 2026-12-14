@@ -9,6 +9,7 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import { getSession } from "next-auth/react";
+import DashboardState from "../DashboardState/DashboardState";
 
 export default  function RecommendedJobs() {
 
@@ -56,12 +57,30 @@ export default  function RecommendedJobs() {
 
       {/* Jobs List */}
       <div className="px-8 py-7">
-        {isPending ? (
-          <p className="text-sm text-slate-500">Loading recommended jobs...</p>
-        ) : isError ? (
-          <p className="text-sm text-red-500">Failed to load recommended jobs.</p>
-        ) : recommendedJobs.length === 0 ? (
-          <p className="text-sm text-slate-500">No recommended jobs available.</p>
+          {isPending ? (
+    <DashboardState type="loading" />
+  ) : isError ? (
+    <DashboardState
+      type="error"
+      icon={FiBriefcase}
+      title="Couldn't load recommended jobs"
+      description="Something went wrong while loading job recommendations. Please try again later."
+    />
+  ) : recommendedJobs.length === 0 ? (
+    <DashboardState
+      icon={FiBriefcase}
+      title="No recommended jobs yet"
+      description="New job opportunities matching your profile will appear here."
+      action={
+        <Link
+          href="/jobs"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-2.5 text-xs font-bold text-white"
+        >
+          Explore Jobs
+          <FiArrowRight />
+        </Link>
+      }
+    />
         ) : (
           <div className="space-y-7">
             {recommendedJobs.map((item) => {

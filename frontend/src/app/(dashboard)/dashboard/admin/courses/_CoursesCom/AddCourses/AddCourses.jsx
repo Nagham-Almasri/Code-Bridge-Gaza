@@ -12,7 +12,7 @@ import {
   FiPlus,
   FiTrash2,
 } from "react-icons/fi";
-import { useMutation } from "@tanstack/react-query";
+import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
 import { addCourse } from "@/app/apis/courses/addCourse.action";
 import { toast } from "react-toastify";
 
@@ -50,12 +50,16 @@ export default function AddCourse() {
   const addCourseLink = () => {
     append({ url: "" });
   };
-
+    const queryClient = useQueryClient();
 const { mutate, isPending } = useMutation({
   mutationFn: addCourse,
 
   onSuccess: () => {
     toast.success("Course added successfully");
+      queryClient.invalidateQueries({
+        queryKey: ["adminCourses", "recommend courses"],
+      });
+
     router.push("/dashboard/admin/courses");
   },
 

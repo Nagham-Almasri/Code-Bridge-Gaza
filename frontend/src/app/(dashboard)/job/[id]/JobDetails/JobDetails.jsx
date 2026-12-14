@@ -33,6 +33,8 @@ export default function JobDetails({ id }) {
     },
     enabled: !!id,
   });
+  console.log(data);
+  
   // apply job button handle
   const queryClient = useQueryClient();
 
@@ -40,9 +42,8 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
   mutationFn:  applyJobFn,
 
   onSuccess: (data) => {
-    console.log(data);
+    console.log(data,'apply job detaik');
     
-    if (data.success) {
       queryClient.invalidateQueries({
         queryKey: ["userProfile"],
       });
@@ -51,13 +52,13 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
         queryKey: ["jobs"],
       });
      queryClient.invalidateQueries({
-    queryKey: ["userApplications"],
+    queryKey: ["user applications"],
   });
-    }
+    
     toast.success(applicationData?.message , {position:'top-right'})
   },
   onError : (error)=>{
-    console.log(error);
+    toast.error(error?.message || 'you have applied to this job');
     
     // setTimeout(()=>{
     //       toast.error(error?.message || 'Generate your CV first' , {position:'top-right'})

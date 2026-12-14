@@ -23,25 +23,6 @@ export default function MainPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
 
-  // Get user courses
-  const {
-    data: userData,
-    isPending,
-    isError: userError,
-  } = useQuery({
-    queryKey: ["enrollmentsCourses"],
-    queryFn: async () => {
-      const response = await fetch("/api/userCourses");
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Must login first");
-      }
-
-      return data;
-    },
-  });
-
   // Get recommended courses
   const {
     data: recommendCourse,
@@ -124,38 +105,11 @@ export default function MainPage() {
     },
   });
 
-  // Get enrolled courses only
-  const enrolledCourses =
-    userData?.results?.filter(
-      (item) => item.course && item.status === "enrolled"
-    ) || [];
 
-  // Find enrollment by course ID
-  const getEnrollment = (courseId) => {
-    return enrolledCourses.find(
-      (item) => item.course?._id === courseId
-    );
-  };
 
-  // Decide which page should open
-  const getCourseCardProps = (course) => {
-    const enrollment = getEnrollment(course?._id);
-
-    if (enrollment) {
-      return {
-        course: enrollment,
-        href: `/myEnrollment/${enrollment._id}`,
-      };
-    }
-
-    return {
-      course,
-      href: `/course/${course?._id}`,
-    };
-  };
 
   // Loading
-  if (isPending || coursesPending) {
+  if (coursesPending) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <PulseLoader color="#6732B6" />
@@ -164,7 +118,7 @@ export default function MainPage() {
   }
 
   // Error
-  if (userError || recommendError) {
+  if (recommendError) {
     return (
       <p className="py-10 text-center text-red-500">
         Failed to load courses. Please try again.
@@ -175,125 +129,10 @@ export default function MainPage() {
   return (
     <div className="space-y-10">
 
-      {/* Hero Section */}
-      <section>
+   
+   
 
-        {/* Page Title */}
-        <div className="mb-10">
-          <h1 className="text-[28px] font-extrabold tracking-tight text-slate-950">
-            Learning Courses
-          </h1>
-
-          <p className="mt-1 text-[14px] font-medium text-slate-500">
-            Personalized recommendations to boost your skills
-          </p>
-        </div>
-
-        {/* Hero */}
-        <div className="relative overflow-hidden rounded-[23px] bg-gradient-to-r from-[#294CA5] via-[#4545B7] to-[#6732B6] px-8 py-8 text-white">
-
-          {/* Background Decorations */}
-          <div className="absolute -right-14 -top-16 h-52 w-52 rounded-full bg-white/10" />
-
-          <div className="absolute right-[24%] top-5 h-20 w-20 rounded-full bg-white/10" />
-
-          <div className="absolute -bottom-20 right-[12%] h-40 w-40 rounded-full bg-white/5" />
-
-          <div className="relative z-10 flex items-center justify-between gap-10">
-
-            {/* Left Content */}
-            <div className="max-w-[650px]">
-
-              <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
-                  <FiBookOpen className="text-[15px]" />
-                </div>
-
-                <span className="text-[14px] font-semibold text-white/90">
-                  CodeBridge Gaza Learning
-                </span>
-              </div>
-
-              <h2 className="mt-5 text-[28px] font-extrabold leading-tight">
-                Keep Building Your Skills
-              </h2>
-
-              <p className="mt-4 max-w-[430px] text-[13px] font-medium leading-6 text-white/90">
-                Explore technical courses that can help you strengthen your
-                knowledge and prepare for better career opportunities.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => {
-                  document
-                    .getElementById("course-list")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="mt-7 inline-flex h-11 items-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 text-[13px] font-bold text-white shadow-lg transition hover:scale-[1.02]"
-              >
-                Explore Courses
-                <FiArrowRight className="text-[19px]" />
-              </button>
-
-            </div>
-
-            {/* Right Icons */}
-            <div className="hidden grid-cols-2 gap-4 lg:grid">
-
-              <div className="flex h-[60px] w-[60px] items-center justify-center rounded-[18px] bg-white/15">
-                <FiCode className="text-[24px]" />
-              </div>
-
-              <div className="flex h-[60px] w-[60px] items-center justify-center rounded-[18px] bg-white/15">
-                <FiLayers className="text-[24px]" />
-              </div>
-
-              <div className="flex h-[60px] w-[60px] items-center justify-center rounded-[18px] bg-white/15">
-                <FiBookOpen className="text-[23px]" />
-              </div>
-
-              <div className="flex h-[60px] w-[60px] items-center justify-center rounded-[18px] bg-white/15">
-                <MdOutlinePalette className="text-[24px]" />
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="space-y-10">
-
-        {/* Your Courses */}
-        <section>
-          <div className="mb-7">
-            <h2 className="text-[23px] font-extrabold text-slate-950">
-              Your Courses
-            </h2>
-
-            <p className="mt-1 text-[13px] font-medium text-slate-500">
-              Courses you have already added or enrolled in.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-
-            {enrolledCourses.length > 0 ? (
-              enrolledCourses.map((item) => (
-                <CourseCard
-                  key={item._id}
-                  course={item}
-                  href={`/myEnrollment/${item._id}`}
-                />
-              ))
-            ) : (
-              <p className="col-span-full py-8 text-center text-slate-500">
-                You haven't enrolled in any courses yet.
-              </p>
-            )}
-
-          </div>
-        </section>
+  
 
         {/* Filters */}
         <section className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
@@ -388,7 +227,8 @@ export default function MainPage() {
                 filteredCourses.results.map((course) => (
                   <CourseCard
                     key={course._id}
-                    {...getCourseCardProps(course)}
+                    course={course}
+                    href={`course/${course?._id}`}
                   />
                 ))
               ) : (
@@ -404,7 +244,8 @@ export default function MainPage() {
                 .map((item) => (
                   <CourseCard
                     key={item.course._id}
-                    {...getCourseCardProps(item.course)}
+                      course={item?.course}
+                    href={`course/${item?.course?._id}`}
                   />
                 ))
 
@@ -417,7 +258,7 @@ export default function MainPage() {
           </div>
         </section>
 
-      </div>
+   
     </div>
   );
 }

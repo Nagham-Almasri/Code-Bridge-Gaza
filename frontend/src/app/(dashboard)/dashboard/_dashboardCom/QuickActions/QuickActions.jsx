@@ -44,14 +44,14 @@ export default function QuickActions() {
         Quick Actions
       </h2>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         {actions.map((action) => {
           const Icon = action.icon;
 
           return (
             <div
               key={action.title}
-              className="flex items-center gap-5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 hover:shadow transition-all duration-300 hover:scale-105"
+              className="flex items-center gap-5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 hover:shadow transition-all duration-300 hover:-translate-y-1"
             >
               {/* Icon */}
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-lg shadow-violet-200">
