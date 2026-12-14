@@ -9,7 +9,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Company, HCompanyDocument } from '../../DB/models/company.model.js';
 import { isValidObjectId, Model, SortOrder, Types } from 'mongoose';
 import { Job, JobDocument } from '../../DB/models/job.model.js';
-import { Application, ApplicationDocument } from '../../DB/models/application.model.js';
+import {
+  Application,
+  ApplicationDocument,
+} from '../../DB/models/application.model.js';
 import { AddCompanyDto } from './dto/add-company.dto.js';
 import { UpdateCompanyDto } from './dto/update-company.dto.js';
 import { createOtp } from '../../common/security/otp.js';
@@ -17,7 +20,11 @@ import { MailService } from '../mail/mail.service.js';
 import { compare } from '../../common/security/hash.js';
 import { DeleteAccountDto } from './dto/delete-company.dto.js';
 import { SearchCompanyDto } from './dto/search-company.dto.js';
-import { AccountStatus, JobApprovalStatus, JobStatus } from '../../common/enums/index.js';
+import {
+  AccountStatus,
+  JobApprovalStatus,
+  JobStatus,
+} from '../../common/enums/index.js';
 import { CloudinaryService } from '../../common/services/cloudinary.service.js';
 import {
   CreateJobDto,
@@ -158,7 +165,9 @@ export class CompanyService {
   async getCompanyById(companyId: Types.ObjectId) {
     const company = await this._companyModel
       .findById(companyId)
-      .select('-password -confirmEmailOtp -emailOtpExpiresAt -resetPasswordOtp -resetPasswordOtpExpiresAt')
+      .select(
+        '-password -confirmEmailOtp -emailOtpExpiresAt -resetPasswordOtp -resetPasswordOtpExpiresAt',
+      )
       .lean();
     if (!company) throw new NotFoundException('Company not found');
     return company;
@@ -221,7 +230,8 @@ export class CompanyService {
     });
     return {
       success: true,
-      message: 'Job submitted. It will be published after the admin approves it.',
+      message:
+        'Job submitted. It will be published after the admin approves it.',
       results: job,
     };
   }
@@ -249,7 +259,10 @@ export class CompanyService {
     const counts = await this._applicationCounts(jobs.map((j) => j._id));
     return {
       success: true,
-      results: jobs.map((j) => ({ ...j, applicationsCount: counts.get(String(j._id)) ?? 0 })),
+      results: jobs.map((j) => ({
+        ...j,
+        applicationsCount: counts.get(String(j._id)) ?? 0,
+      })),
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     };
   }
@@ -259,7 +272,10 @@ export class CompanyService {
     const counts = await this._applicationCounts([job._id]);
     return {
       success: true,
-      results: { ...job.toObject(), applicationsCount: counts.get(String(job._id)) ?? 0 },
+      results: {
+        ...job.toObject(),
+        applicationsCount: counts.get(String(job._id)) ?? 0,
+      },
     };
   }
 
@@ -291,7 +307,11 @@ export class CompanyService {
   }
 
   // Close a job to stop new applications, or open it again.
-  async updateJobStatus(company: HCompanyDocument, id: string, dto: UpdateJobStatusDto) {
+  async updateJobStatus(
+    company: HCompanyDocument,
+    id: string,
+    dto: UpdateJobStatusDto,
+  ) {
     const job = await this._getOwnJob(company, id);
     job.status = dto.status;
     await job.save();
@@ -301,7 +321,9 @@ export class CompanyService {
   // A job people already applied to cannot be deleted: close it instead.
   async removeJob(company: HCompanyDocument, id: string) {
     const job = await this._getOwnJob(company, id);
-    const applications = await this._applicationModel.countDocuments({ job: job._id });
+    const applications = await this._applicationModel.countDocuments({
+      job: job._id,
+    });
     if (applications > 0)
       throw new BadRequestException(
         `${applications} people applied to this job, so it cannot be deleted. Close it instead.`,
@@ -320,11 +342,16 @@ export class CompanyService {
 
   private _assertDeadline(deadline?: Date) {
     if (deadline && deadline.getTime() <= Date.now())
-      throw new BadRequestException('applicationDeadline must be a future date');
+      throw new BadRequestException(
+        'applicationDeadline must be a future date',
+      );
   }
 
   private async _applicationCounts(jobIds: Types.ObjectId[]) {
-    const rows = await this._applicationModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+    const rows = await this._applicationModel.aggregate<{
+      _id: Types.ObjectId;
+      count: number;
+    }>([
       { $match: { job: { $in: jobIds } } },
       { $group: { _id: '$job', count: { $sum: 1 } } },
     ]);
