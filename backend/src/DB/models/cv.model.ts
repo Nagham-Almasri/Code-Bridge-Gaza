@@ -1,5 +1,5 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 @Schema({ _id: false })
 export class Education {
   @Prop({ required: true, trim: true })
@@ -50,7 +50,7 @@ export const LanguageSchema = SchemaFactory.createForClass(Language);
 @Schema({ timestamps: true })
 export class CV {
   @Prop({
-    type: Types.ObjectId,
+    type: MongooseSchema.Types.ObjectId,
     ref: 'User',
     required: true,
     unique: true,

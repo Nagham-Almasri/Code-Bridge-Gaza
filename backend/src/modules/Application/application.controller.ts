@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Patch,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -13,7 +14,10 @@ import { ApplicationService } from './application.service.js';
 import { Types } from 'mongoose';
 import { AccountRole } from '../../common/enums/index.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { UpdateApplicationStatusDto } from './dto/updateApplication.dto.js';
+import {
+  QueryCompanyApplicationsDto,
+  UpdateApplicationStatusDto,
+} from './dto/updateApplication.dto.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 @UseGuards(AuthGuard)
 @Controller('application')
@@ -23,14 +27,14 @@ export class ApplicationController {
   @Roles(AccountRole.USER)
   @Patch('/:jobId/apply')
   async applyJob(@Req() req: any, @Param('jobId') jobId: Types.ObjectId) {
-    const userId = req.account.id;
+    const userId = req.account._id;
     return await this._applicationService.applyJob(userId, jobId);
   }
   @UseGuards(RolesGuard)
   @Roles(AccountRole.USER)
   @Get('/my-applications')
   async getMyApplications(@Req() req: any) {
-    const userId = req.account.id;
+    const userId = req.account._id;
     return await this._applicationService.getMyApplications(userId);
   }
   @Patch('/:applicationId/status')
@@ -41,13 +45,21 @@ export class ApplicationController {
     @Req() req: any,
     @Body() dto: UpdateApplicationStatusDto,
   ) {
-    const companyId = req.account!.id;
+    const companyId = req.account._id;
     return this._applicationService.updateApplicationStatus(
       companyId,
       applicationId,
       dto,
     );
   }
+  // All applications the company received, across its jobs.
+  @Get('company/me')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  getCompanyApplications(@Req() req: any, @Query() query: QueryCompanyApplicationsDto) {
+    return this._applicationService.getCompanyApplications(req.account._id, query);
+  }
+
   @Get('company/me/jobs/:jobId')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(AccountRole.COMPANY)

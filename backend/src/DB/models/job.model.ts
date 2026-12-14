@@ -1,5 +1,5 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import {
   EmploymentType,
   JobApprovalStatus,
@@ -11,7 +11,7 @@ export type JobDocument = HydratedDocument<Job>;
 
 @Schema({ timestamps: true })
 export class Job {
-  @Prop({ type: Types.ObjectId, ref: 'Company', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Company', required: true, index: true })
   company: Types.ObjectId;
 
   @Prop({ required: true, trim: true })

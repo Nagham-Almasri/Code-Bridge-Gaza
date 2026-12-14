@@ -1,14 +1,14 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { ChatRole } from '../../common/enums/index.js';
 export type ChatMessageDocument = HydratedDocument<ChatMessage>;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false } })
 export class ChatMessage {
-  @Prop({ type: Types.ObjectId, ref: 'Conversation', required: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Conversation', required: true })
   conversation: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
   user: Types.ObjectId;
 
   @Prop({ type: String, enum: ChatRole, required: true })
