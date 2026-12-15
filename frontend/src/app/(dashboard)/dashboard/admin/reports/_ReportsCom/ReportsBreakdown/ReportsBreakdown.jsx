@@ -74,26 +74,8 @@ export default function ReportsBreakdown() {
     staleTime: 5 * 60 * 1000,
   });
 
-  if (isLoading) {
-    return (
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3].map((item) => (
-          <div
-            key={item}
-            className="h-64 animate-pulse rounded-2xl bg-gray-100"
-          />
-        ))}
-      </div>
-    );
-  }
 
-  if (isError || !data) {
-    return (
-      <p className="rounded-xl bg-red-50 p-4 text-sm text-red-500">
-        Failed to load platform breakdown.
-      </p>
-    );
-  }
+
 
   const { jobs, courses, enrollments } = data;
 

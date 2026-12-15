@@ -4,7 +4,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FiArrowRight, FiFileText } from "react-icons/fi";
-import DashboardState from "../DashboardState/DashboardState";
+import { RecentApplicationsSkeleton } from "../DashboardSkeleton/DashboardSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 const statusStyles = {
   Pending: "border-amber-300 bg-amber-50 text-amber-600",
@@ -55,10 +56,9 @@ export default function RecentApplications() {
       <div className="px-8 py-6">
 
         {isLoading ? (
-          <DashboardState type="loading" />
-
+  <RecentApplicationsSkeleton />
         ) : isError ? (
-          <DashboardState
+          <StatesHandler
             type="error"
             icon={FiFileText}
             title="Couldn't load applications"
@@ -66,7 +66,7 @@ export default function RecentApplications() {
           />
 
         ) : applications.length === 0 ? (
-          <DashboardState
+          <StatesHandler
             icon={FiFileText}
             title="No applications yet"
             description="Your job applications and their status will appear here once you start applying."

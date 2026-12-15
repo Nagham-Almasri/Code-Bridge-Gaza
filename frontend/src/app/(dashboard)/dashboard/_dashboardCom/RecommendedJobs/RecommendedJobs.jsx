@@ -8,8 +8,8 @@ import {
   FiMapPin,
   FiArrowRight,
 } from "react-icons/fi";
-import { getSession } from "next-auth/react";
-import DashboardState from "../DashboardState/DashboardState";
+import { RecommendedJobsSkeleton } from "../DashboardSkeleton/DashboardSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 export default  function RecommendedJobs() {
 
@@ -57,17 +57,17 @@ export default  function RecommendedJobs() {
 
       {/* Jobs List */}
       <div className="px-8 py-7">
-          {isPending ? (
-    <DashboardState type="loading" />
+      {isPending ? (
+  <RecommendedJobsSkeleton />
   ) : isError ? (
-    <DashboardState
+    <StatesHandler
       type="error"
       icon={FiBriefcase}
       title="Couldn't load recommended jobs"
       description="Something went wrong while loading job recommendations. Please try again later."
     />
   ) : recommendedJobs.length === 0 ? (
-    <DashboardState
+    <StatesHandler
       icon={FiBriefcase}
       title="No recommended jobs yet"
       description="New job opportunities matching your profile will appear here."

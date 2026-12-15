@@ -5,6 +5,8 @@ import { useState, useDeferredValue } from "react";
 import JobCard from "../JobCard/JobCard";
 import { FiSearch } from "react-icons/fi";
 import { useQuery } from "@tanstack/react-query";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import JobSkeleton from "../JobSkeleton/JobSkeleton";
 
 export default function JobOpportunities() {
 const [searchTerm, setSearchTerm] = useState("");
@@ -14,7 +16,13 @@ const [selectedExperience, setSelectedExperience] = useState("");
 
 const deferredSearch = useDeferredValue(searchTerm);
 
-const { data, isLoading, isError, error } = useQuery({
+const {
+  data,
+  isFetching,
+  isError,
+  error,
+  refetch,
+} = useQuery({
   queryKey: [
     "jobs",
     deferredSearch,
@@ -146,25 +154,26 @@ const jobs = data?.results || [];
     
     
 
-        {/* Error */}
-        {isError && (
-          <p className="py-10 text-center text-red-500">
-            {error.message}
-          </p>
-        )}
 
-      
-      {/* Jobs List */}
+{/* Jobs List */}
 <div className="space-y-5">
 
-  {isLoading ? (
-    <p className="py-10 text-center text-slate-500">
-      Loading jobs...
-    </p>
-  ) : isError ? (
-    <p className="py-10 text-center text-red-500">
-      {error.message}
-    </p>
+  {isError ? (
+    <StatesHandler
+      type="error"
+      title="Couldn't load jobs"
+      description={error?.message || "Something went wrong."}
+      action={
+        <button
+          onClick={() => refetch()}
+          className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
+        >
+          Try Again
+        </button>
+      }
+    />
+  ) : isFetching ? (
+    <JobSkeleton />
   ) : jobs.length > 0 ? (
     jobs.map((job) => (
       <JobCard
@@ -173,12 +182,16 @@ const jobs = data?.results || [];
       />
     ))
   ) : (
-    <p className="py-10 text-center text-slate-500">
-      No jobs found.
-    </p>
+    <StatesHandler
+      type="empty"
+      icon={FiBriefcase}
+      title="No jobs found"
+      description="Try changing your search or filters to find more opportunities."
+    />
   )}
 
 </div>
+
 
       </section>
     </>

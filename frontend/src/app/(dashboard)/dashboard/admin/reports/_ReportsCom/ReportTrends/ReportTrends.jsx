@@ -29,24 +29,9 @@ export default function ReportsTrends() {
     staleTime: 5 * 60 * 1000,
   });
 
-  if (isLoading) {
-    return (
-      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div className="mb-6 h-6 w-48 animate-pulse rounded bg-gray-100" />
-        <div className="h-[300px] animate-pulse rounded-xl bg-gray-50" />
-      </div>
-    );
-  }
 
-  if (isError) {
-    return (
-      <div className="rounded-2xl border border-red-100 bg-white p-6">
-        <p className="text-sm text-red-500">
-          Failed to load platform trends.
-        </p>
-      </div>
-    );
-  }
+
+
 
   const trends = (data?.trends || []).map((item) => {
     const [year, month] = item.month.split("-");

@@ -8,6 +8,7 @@ import {
   FiMail,
   FiCheckCircle,
 } from "react-icons/fi";
+import { ProfileCardSkeleton } from "../DashboardSkeleton/DashboardSkeleton";
 
 export default function ProfileCard() {
   const { data, isPending, isError } = useQuery({
@@ -26,21 +27,7 @@ export default function ProfileCard() {
 
   const profile = data?.results;
 
-if (isPending) {
-  return (
-    <div className="animate-pulse rounded-[28px] bg-gradient-to-r from-[#304FAD] to-[#6436B5] px-6 py-8">
-      <div className="flex items-center gap-5">
-        <div className="size-16 rounded-[18px] bg-white/20" />
-
-        <div className="space-y-3">
-          <div className="h-3 w-24 rounded bg-white/20" />
-          <div className="h-5 w-40 rounded bg-white/20" />
-          <div className="h-3 w-32 rounded bg-white/20" />
-        </div>
-      </div>
-    </div>
-  );
-}
+if (isPending) return <ProfileCardSkeleton />;
 
 if (isError || !profile) {
   return (

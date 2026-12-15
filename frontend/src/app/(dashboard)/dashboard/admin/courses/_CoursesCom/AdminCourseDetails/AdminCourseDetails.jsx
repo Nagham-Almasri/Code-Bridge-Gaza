@@ -17,6 +17,8 @@ import {
 } from "react-icons/fi";
 import CourseStatusBadge from '../CourseStatusBadge/CourseStatusBadge';
 import DeleteCourseBtn from '../DeleteCourseBtn/DeleteCourseBtn';
+import StatesHandler from '@/app/_Components/StatesHandler/StatesHandler';
+import AdminCourseDetailsSkeleton from '../CoursesSkeleton/CourseDetailsSkeleton';
 
 
 export default function AdminCourseDetails({id}) {
@@ -40,13 +42,16 @@ export default function AdminCourseDetails({id}) {
   });
 
 
-  if (isLoading) {
-    return <p className="p-6 text-gray-500">Loading course details...</p>;
-  }
-
-  if (isError || !course) {
-    return <p className="p-6 text-red-500">Failed to load course details.</p>;
-  }
+if (isLoading || isError || !course) {
+  return (
+    <StatesHandler
+      type={isLoading ? "loading" : "error"}
+      title="Unable to load course details"
+      description="Something went wrong while fetching course information. Please try again."
+      skeleton={<AdminCourseDetailsSkeleton />}
+    />
+  );
+}
 
     const infoCards = [
   {

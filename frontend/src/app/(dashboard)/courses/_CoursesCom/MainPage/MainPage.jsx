@@ -7,11 +7,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
   FiSearch,
 } from "react-icons/fi";
-
-
-import { PulseLoader } from "react-spinners";
+import { FiBookOpen } from "react-icons/fi";
 
 import CourseCard from "@/app/_Components/CourseCard/CourseCard";
+import CourseSkeleton from "../CourseSkeleton/CourseSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 export default function MainPage() {
   const [category, setCategory] = useState("");
@@ -104,31 +104,11 @@ export default function MainPage() {
 
 
 
-  // Loading
-  if (coursesPending) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <PulseLoader color="#6732B6" />
-      </div>
-    );
-  }
-
-  // Error
-  if (recommendError) {
-    return (
-      <p className="py-10 text-center text-red-500">
-        Failed to load courses. Please try again.
-      </p>
-    );
-  }
 
   return (
     <div className="space-y-10">
 
-   
-   
 
-  
 
         {/* Filters */}
         <section className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
@@ -207,51 +187,85 @@ export default function MainPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        
+<div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
 
-            {isFiltering ? (
+  {isFiltering ? (
 
-              isFetching ? (
-                <div className="col-span-full flex justify-center py-8">
-                  <PulseLoader color="#6732B6" />
-                </div>
-              ) : isError ? (
-                <p className="col-span-full text-center text-red-500">
-                  {error.message}
-                </p>
-              ) : filteredCourses?.results?.length > 0 ? (
-                filteredCourses.results.map((course) => (
-                  <CourseCard
-                    key={course._id}
-                    course={course}
-                    href={`course/${course?._id}`}
-                  />
-                ))
-              ) : (
-                <p className="col-span-full py-8 text-center text-slate-500">
-                  No courses found.
-                </p>
-              )
+    isFetching ? (
+      <div className="col-span-full">
+        <CourseSkeleton count={3} />
+      </div>
+    ) : isError ? (
+      <div className="col-span-full">
+        <StatesHandler
+          type="error"
+          title="Couldn't load filtered courses"
+          description={error?.message || "Something went wrong."}
+          action={
+            <button
+              onClick={() => refetch()}
+              className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white"
+            >
+              Try Again
+            </button>
+          }
+        />
+      </div>
+    ) : filteredCourses?.results?.length > 0 ? (
+      filteredCourses.results.map((course) => (
+        <CourseCard
+          key={course._id}
+          course={course}
+          href={`/course/${course._id}`}
+        />
+      ))
+    ) : (
+      <div className="col-span-full">
+        <StatesHandler
+          type="empty"
+          icon={FiBookOpen}
+          title="No courses found"
+          description="Try changing your search or filters."
+        />
+      </div>
+    )
 
-            ) : recommendCourse?.results?.length > 0 ? (
+  ) : coursesPending ? (
+    <div className="col-span-full">
+      <CourseSkeleton count={3} />
+    </div>
+  ) : recommendError ? (
+    <div className="col-span-full">
+      <StatesHandler
+        type="error"
+        title="Couldn't load recommended courses"
+        description="Something went wrong while loading courses."
+      />
+    </div>
+  ) : recommendCourse?.results?.filter((item) => item.course).length > 0 ? (
+    recommendCourse.results
+      .filter((item) => item.course)
+      .map((item) => (
+        <CourseCard
+          key={item.course._id}
+          course={item.course}
+          href={`/course/${item.course._id}`}
+        />
+      ))
+  ) : (
+    <div className="col-span-full">
+      <StatesHandler
+        type="empty"
+        icon={FiBookOpen}
+        title="No recommended courses"
+        description="Explore our available courses and find something new to learn."
+      />
+    </div>
+  )}
 
-              recommendCourse.results
-                .filter((item) => item.course)
-                .map((item) => (
-                  <CourseCard
-                    key={item.course._id}
-                      course={item?.course}
-                    href={`course/${item?.course?._id}`}
-                  />
-                ))
+</div>
 
-            ) : (
-              <p className="col-span-full py-8 text-center text-slate-500">
-                No recommended courses available.
-              </p>
-            )}
-
-          </div>
         </section>
 
    

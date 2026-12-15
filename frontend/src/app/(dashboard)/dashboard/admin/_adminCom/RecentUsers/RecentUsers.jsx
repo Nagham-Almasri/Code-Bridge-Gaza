@@ -1,8 +1,10 @@
 'use client'
 
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
+import { RecentUsersSkeleton } from "../AdminSkeleton/AdminSkeleton";
 
 export default function RecentUsers() {
   const {
@@ -49,57 +51,50 @@ export default function RecentUsers() {
         </Link>
       </div>
 
-      <div className="space-y-5">
+      
+<div className="space-y-5">
 
-        {isLoading && (
-          <p className="py-8 text-sm text-center text-slate-400">Loading users...</p>
-        )}
+  <StatesHandler
+    type={
+      isLoading ? "loading" :
+      isError ? "error" :
+      users.length === 0 ? "empty" : "success"
+    }
+    title="No Users Found"
+    description="No registered users to display yet."
+    skeleton={<RecentUsersSkeleton />}
+  />
 
-        {isError && (
-          <p className="py-8 text-sm text-center text-red-500">
-            Failed to load users.
-          </p>
-        )}
-
-        {!isLoading && !isError && users.length === 0 && (
-          <p className="py-8 text-center text-sm text-slate-400">
-            No users found.
-          </p>
-        )}
-
-        {!isLoading && !isError && users.map((user) => (
-          <div
-            key={user._id}
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">
-              {user.fullName
-                ?.split(" ")
-                .map((part) => part[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <h3 className="truncate text-sm font-bold text-slate-900">
-                {user.fullName}
-              </h3>
-
-              <p className="truncate text-xs font-medium text-slate-500">
-                {user.major}
-              </p>
-            </div>
-
-            <span className="hidden shrink-0 text-xs font-medium text-slate-400 sm:block">
-              {user.createdAt
-                ? new Date(user.createdAt).toLocaleDateString()
-                : ""}
-            </span>
-          </div>
-        ))}
-
+  {!isLoading && !isError && users.map((user) => (
+    <div key={user._id} className="flex items-center gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">
+        {user.fullName
+          ?.split(" ")
+          .map((part) => part[0])
+          .slice(0, 2)
+          .join("")
+          .toUpperCase()}
       </div>
+
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-bold text-slate-900">
+          {user.fullName}
+        </h3>
+        <p className="truncate text-xs font-medium text-slate-500">
+          {user.major}
+        </p>
+      </div>
+
+      <span className="hidden shrink-0 text-xs font-medium text-slate-400 sm:block">
+        {user.createdAt
+          ? new Date(user.createdAt).toLocaleDateString()
+          : ""}
+      </span>
+    </div>
+  ))}
+
+</div>
+
     </section>
   );
 }

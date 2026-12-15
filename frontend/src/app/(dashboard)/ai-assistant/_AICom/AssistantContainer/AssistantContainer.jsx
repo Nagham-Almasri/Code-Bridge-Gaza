@@ -4,8 +4,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import AssistantHero from "../AssistantHero/AssistantHero";
-import QuickActions from "../QuickActions/QuickActions";
 import ChatInput from "../ChatInput/ChatInput";
 import ChatMessages from "../ChatMessages/ChatMessages";
 
@@ -14,74 +12,78 @@ import {
   handleContinueChat,
 } from "@/app/apis/aiAssestent/newChat.action";
 
+import WelcomeMessage from "../WelcomeMessage/WelcomeMessage";
+
 export default function AssistantContainer() {
   const [messages, setMessages] = useState([]);
   const [conversationId, setConversationId] = useState(null);
+  const [lastMessage, setLastMessage] = useState("");
 
-  const { mutate: sendMessage, isPending } = useMutation({
-    mutationFn: sendChatMessage,
+  const { mutate: sendMessage, isPending, reset } = useMutation({
+    mutationFn: async (message) => {
+      if (!conversationId) {
+        return await handleNewChat(message);
+      }
 
-    onSuccess: function (data) {
+      return await handleContinueChat(conversationId, message);
+    },
+
+    onSuccess: (data) => {
       setConversationId(data.conversation.id);
 
-      setMessages(function (prevMessages) {
-        return [
-          ...prevMessages,
-          {
-            id: data.reply.id,
-            role: "assistant",
-            content: data.reply.content,
-          },
-        ];
-      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: data.reply.id,
+          role: "assistant",
+          content: data.reply.content,
+        },
+      ]);
+
+      setLastMessage("");
     },
 
-    onError: function (error) {
-      setMessages(function (prevMessages) {
-        return [
-          ...prevMessages,
-          {
-            id: Date.now(),
-            role: "assistant",
-            content: error.message || "Something went wrong.",
-          },
-        ];
-      });
+    onError: (error) => {
+      console.error(error);
     },
   });
-
-  async function sendChatMessage(data) {
-    if (!conversationId) {
-      return await handleNewChat(data.message);
-    }
-
-    return await handleContinueChat(conversationId, data.message);
-  }
 
   function handleSendMessage(message) {
     if (!message.trim() || isPending) return;
 
-    const newMessage = {
-      id: Date.now(),
-      role: "user",
-      content: message,
-    };
+    reset();
+    setLastMessage(message);
 
-    setMessages(function (prevMessages) {
-      return [...prevMessages, newMessage];
-    });
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        role: "user",
+        content: message,
+      },
+    ]);
 
-    sendMessage({ message: message });
+    sendMessage(message);
+  }
+
+  function handleRetry() {
+    if (!lastMessage || isPending) return;
+
+    reset();
+
+    setMessages((prev) => prev.slice(0, -1));
+
+    sendMessage(lastMessage);
   }
 
   const hasStarted = messages.length > 0;
 
   return (
     <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1250px] flex-col">
+
       {!hasStarted ? (
-        <div className="flex flex-1 flex-col justify-center gap-10">
-          <AssistantHero />
-          <QuickActions onSelect={handleSendMessage} />
+        <div className="mt-7 flex flex-1 flex-col justify-center gap-10">
+          <WelcomeMessage />
         </div>
       ) : (
         <ChatMessages
@@ -90,6 +92,7 @@ export default function AssistantContainer() {
         />
       )}
 
+  
       <div className="mt-8 w-full">
         <ChatInput
           onSend={handleSendMessage}

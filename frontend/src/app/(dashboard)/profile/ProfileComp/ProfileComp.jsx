@@ -4,6 +4,8 @@ import Link from "next/link";
 import {  useQuery } from '@tanstack/react-query';
 
 import ProfilePhotoCom from '@/app/_Components/ProfilePhotoCom/ProfilePhotoCom';
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import ProfileSkeleton from "./ProfileSkeleton";
 
 
 
@@ -14,18 +16,46 @@ export default function ProfileComp() {
 
 // get profile data
 
- const {data , isPending}= useQuery({queryKey:['userProfile'], 
- queryFn:async ()=>{
-    const data = await fetch(`/api/user/userProfile`)
-    const payload = await data.json();
+const {
+  data,
+  isPending,
+  isError,
+  error,
+  refetch,
+} = useQuery({
+  queryKey: ["userProfile"],
+  queryFn: async () => {
+    const response = await fetch("/api/user/userProfile");
+    const payload = await response.json();
 
-    if (!data.ok) {
-      throw new Error(payload.message || 'Failed to fetch profile');
+    if (!response.ok) {
+      throw new Error(payload.message || "Failed to fetch profile");
     }
-    else {
-     return payload
- }
- }})
+
+    return payload;
+  },
+});
+if (isPending) {
+  return <ProfileSkeleton />;
+}
+
+if (isError) {
+  return (
+    <StatesHandler
+      type="error"
+      title="Couldn't load your profile"
+      description={error.message}
+      action={
+        <button
+          onClick={() => refetch()}
+          className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
+        >
+          Try Again
+        </button>
+      }
+    />
+  );
+}
 
   return (
        <div className="p-3 md:p-6">

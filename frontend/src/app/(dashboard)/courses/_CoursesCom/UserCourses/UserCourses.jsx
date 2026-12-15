@@ -1,18 +1,22 @@
 'use client'
 
 import CourseCard from '@/app/_Components/CourseCard/CourseCard';
+import StatesHandler from '@/app/_Components/StatesHandler/StatesHandler';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import React from 'react'
+import CourseSkeleton from '../CourseSkeleton/CourseSkeleton';
 
 export default function UserCourses() {
     const router = useRouter()
       // Get user courses
-  const {
-    data: userData,
-    isPending,
-    isError: userError,
-  } = useQuery({
+const {
+  data: userData,
+  isPending,
+  isError: userError,
+  error,
+  refetch,
+} = useQuery({
     queryKey: ["enrollmentsCourses"],
     queryFn: async () => {
       const response = await fetch("/api/user/userCourses");
@@ -30,15 +34,27 @@ export default function UserCourses() {
   const enrollments = userData?.results?.filter(
   (item) => item.course !== null
 ) || [];
+if (isPending) {
+  return <CourseSkeleton count={3} />;
+}
 
-  if(isPending){
-    return <p className='py-8 text-center text-slate-500'>Loading your enrollments</p>
-  }
-if(userError){
-      <p className="py-10 text-center text-red-500">
-        Failed to load courses. Please try again.
-      </p>}
-  
+if (userError) {
+  return (
+    <StatesHandler
+      type="error"
+      title="Couldn't load your courses"
+      description={error?.message || "Failed to load enrolled courses."}
+      action={
+        <button
+          onClick={() => refetch()}
+          className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700"
+        >
+          Try Again
+        </button>
+      }
+    />
+  );
+}
   return (
             <section>
               <div className="mb-7">

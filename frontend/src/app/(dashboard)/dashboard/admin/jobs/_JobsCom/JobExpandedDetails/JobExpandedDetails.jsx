@@ -12,6 +12,8 @@ import {
   FiCheckCircle,
   FiXCircle,
 } from "react-icons/fi";
+import JobExpandedDetailsSkeleton from "./JobExpandedSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 function DetailItem({ icon: Icon, label, value }) {
   return (
@@ -87,23 +89,22 @@ const { mutate: rejectMutate, isPending: isRejecting } = useMutation({
       .join("-");
   };
 
-  if (isLoading) {
-    return (
-      <div className="border-t border-slate-100 bg-slate-50/70 p-8 text-center text-slate-500">
-        Loading job details...
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="border-t border-slate-100 bg-slate-50/70 p-8 text-center text-red-500">
-        {error.message || "Something went wrong"}
-      </div>
-    );
-  }
-
-  if (!job) return null;
+ if (isLoading || isError || !job) {
+  return (
+    <StatesHandler
+      type={
+        isLoading
+          ? "loading"
+          : isError
+            ? "error"
+            : "empty"
+      }
+      title="Job details not found"
+      description="Unable to find this job. Please try again."
+      skeleton={<JobExpandedDetailsSkeleton />}
+    />
+  );
+}
 
   return (
     <div className="border-t border-slate-100 bg-slate-50/70 p-5 md:p-7">

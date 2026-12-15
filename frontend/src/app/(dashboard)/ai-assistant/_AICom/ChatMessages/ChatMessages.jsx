@@ -51,19 +51,21 @@ export default function ChatMessages({ messages = [], isLoading = false }) {
           );
         })}
 
-        {isLoading && (
-          <div className="flex items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white">
-              <HiOutlineSparkles className="text-lg" />
-            </div>
+      
+{isLoading && (
+  <div className="flex items-start gap-3">
+    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white">
+      <HiOutlineSparkles className="text-lg" />
+    </div>
 
-            <div className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-slate-100 bg-white px-5 py-4 shadow-sm">
-              <span className="size-2 animate-bounce rounded-full bg-violet-400" />
-              <span className="size-2 animate-bounce rounded-full bg-violet-400 [animation-delay:150ms]" />
-              <span className="size-2 animate-bounce rounded-full bg-violet-400 [animation-delay:300ms]" />
-            </div>
-          </div>
-        )}
+    <div className="w-full max-w-[70%] space-y-3 rounded-2xl rounded-bl-md border border-slate-100 bg-white px-5 py-4 shadow-sm">
+      <div className="h-3 w-3/4 animate-pulse rounded-full bg-slate-200" />
+      <div className="h-3 w-full animate-pulse rounded-full bg-slate-200" />
+      <div className="h-3 w-5/6 animate-pulse rounded-full bg-slate-200" />
+    </div>
+  </div>
+)}
+
 
         <div ref={messagesEndRef} />
       </div>

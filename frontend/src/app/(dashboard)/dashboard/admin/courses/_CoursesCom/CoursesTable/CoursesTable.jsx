@@ -16,6 +16,8 @@ import {
 import CourseStatusBadge from "../CourseStatusBadge/CourseStatusBadge";
 import CourseStatusBtn from "../CourseStatusBtn/CourseStatusBtn";
 import DeleteCourseBtn from "../DeleteCourseBtn/DeleteCourseBtn";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import CoursesTableSkeleton from "../CoursesSkeleton/CourseTableSkeleton";
 
 export default function CoursesTable() {
   const [search, setSearch] = useState("");
@@ -74,6 +76,16 @@ export default function CoursesTable() {
   const inputStyle =
     "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-600 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100";
 
+    if (isLoading || isError) {
+  return (
+    <StatesHandler
+      type={isLoading ? "loading" : "error"}
+      title="Unable to load courses"
+      description="Something went wrong while loading courses. Please try again."
+      skeleton={<CoursesTableSkeleton />}
+    />
+  );
+}
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
@@ -151,25 +163,7 @@ export default function CoursesTable() {
           </thead>
 
           <tbody>
-            {isLoading ? (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="px-6 py-16 text-center text-sm text-slate-500"
-                >
-                  Loading courses...
-                </td>
-              </tr>
-            ) : isError ? (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="px-6 py-16 text-center text-sm text-red-500"
-                >
-                  Failed to load courses. Please try again.
-                </td>
-              </tr>
-            ) : filteredCourses.length > 0 ? (
+            { filteredCourses.length > 0 ? (
               filteredCourses.map((course) => (
              
 <tr

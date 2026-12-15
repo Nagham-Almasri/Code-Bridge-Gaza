@@ -20,6 +20,8 @@ import { dropCourse } from "@/app/apis/courses/dropCourse.action";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import EnrollmentButton from "@/app/_Components/EnrollmentButton/EnrollmentButton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import MyEnrollmentSkeleton from "../EnrollmentsSkeleton/EnrollmentSkeleton";
 
 
 
@@ -27,18 +29,25 @@ import EnrollmentButton from "@/app/_Components/EnrollmentButton/EnrollmentButto
 export default function MyEnrollment({id}) {
 
 // get course
-  const {data} = useQuery({
-    queryFn:  async ()=>{
-      const response = await fetch(`/api/user/userEnrollment/${id}`)
-      console.log(response);
-      
-      if(!response.ok){
-        return null
-      }
-      const payload = await response.json()
-      return payload?.results
-    } , 
-  queryKey:['enrollment', id]})
+const {
+  data,
+  isPending,
+  isError,
+  error,
+  refetch,
+} = useQuery({
+  queryKey: ["enrollment", id],
+  queryFn: async () => {
+    const response = await fetch(`/api/user/userEnrollment/${id}`);
+
+    if (!response.ok) {
+      throw new Error("Failed to load course enrollment");
+    }
+
+    const payload = await response.json();
+    return payload?.results;
+  },
+});
 
 const queryClient = useQueryClient();
 
@@ -107,6 +116,38 @@ const completedLessons = Math.round(
   (progress / 100) * lessons.length
 );
 const progressPercentage = Math.min(100, Math.max(0, progress));
+if (isPending) {
+  return <MyEnrollmentSkeleton />;
+}
+
+if (isError) {
+  return (
+    <StatesHandler
+      type="error"
+      title="Couldn't load your enrollment"
+      description={error?.message || "Something went wrong. Please try again."}
+      action={
+        <button
+          onClick={() => refetch()}
+          className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+        >
+          Try Again
+        </button>
+      }
+    />
+  );
+}
+
+if (!data) {
+  return (
+    <StatesHandler
+      type="empty"
+      icon={FiBookOpen}
+      title="Enrollment not found"
+      description="We couldn't find this course enrollment."
+    />
+  );
+}
 
   return (
     <div className="space-y-8">

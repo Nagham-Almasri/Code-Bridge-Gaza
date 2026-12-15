@@ -4,7 +4,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FiArrowRight, FiBookOpen } from "react-icons/fi";
-import DashboardState from "../DashboardState/DashboardState";
+import { LatestCoursesSkeleton } from "../DashboardSkeleton/DashboardSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 export default function LatestCourses() {
   const {
@@ -50,10 +51,9 @@ export default function LatestCourses() {
       <div className="px-6 py-3">
 
         {isPending ? (
-          <DashboardState type="loading" />
-
+  <LatestCoursesSkeleton />
         ) : isError ? (
-          <DashboardState
+          <StatesHandler
             type="error"
             icon={FiBookOpen}
             title="Couldn't load completed courses"
@@ -97,7 +97,7 @@ export default function LatestCourses() {
           ))
 
         ) : (
-          <DashboardState
+          <StatesHandler
             icon={FiBookOpen}
             title="Your learning journey is in progress!"
             description="You haven't completed any courses yet. Keep learning, and your achievements will appear here."

@@ -14,10 +14,18 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { applyJobFn } from "@/app/apis/applyJob/applyJob.action";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import JobDetailsSkeleton from "../JobDetailsSkeleton/JobDetailsSkeleton";
 
 export default function JobDetails({ id }) {
   const router = useRouter()
-  const { data, isLoading, isError, error } = useQuery({
+const {
+  data,
+  isLoading,
+  isError,
+  error,
+  refetch,
+} = useQuery({
     queryKey: ["job", id],
     queryFn: async () => {
       const res = await fetch(`/api/user/job/${id}`);
@@ -55,7 +63,7 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
     queryKey: ["user applications"],
   });
     
-    toast.success(applicationData?.message , {position:'top-right'})
+    toast.success(data?.message, {position:'top-right'})
   },
   onError : (error)=>{
     toast.error(error?.message || 'you have applied to this job');
@@ -76,35 +84,56 @@ const {mutate, data:applicationData, isSuccess,isPending} = useMutation({
   const logoLetter =
     job?.companyName?.charAt(0)?.toUpperCase() || "J";
 
-  if (isLoading) {
-    return (
-      <p className="py-20 text-center text-slate-500">
-        Loading job details...
-      </p>
-    );
-  }
+if (isLoading) {
+  return <JobDetailsSkeleton />;
+}
 
-  if (isError) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-red-500">{error.message}</p>
+if (isError) {
+  return (
+    <StatesHandler
+      type="error"
+      title="Couldn't load job details"
+      description={error?.message || "Something went wrong."}
+      action={
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            onClick={() => refetch()}
+            className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
+          >
+            Try Again
+          </button>
+
+          <Link
+            href="/jobs"
+            className="rounded-xl border border-violet-200 px-5 py-3 text-sm font-semibold text-violet-600 hover:bg-violet-50"
+          >
+            Back to Jobs
+          </Link>
+        </div>
+      }
+    />
+  );
+}
+
+if (!job) {
+  return (
+    <StatesHandler
+      type="empty"
+      icon={FiBriefcase}
+      title="Job not found"
+      description="This job may have been removed or is no longer available."
+      action={
         <Link
           href="/jobs"
-          className="mt-5 inline-block text-violet-600 hover:underline"
+          className="inline-block rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700"
         >
-          Back to jobs
+          Browse Jobs
         </Link>
-      </div>
-    );
-  }
+      }
+    />
+  );
+}
 
-  if (!job) {
-    return (
-      <p className="py-20 text-center text-slate-500">
-        Job not found.
-      </p>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-4xl">

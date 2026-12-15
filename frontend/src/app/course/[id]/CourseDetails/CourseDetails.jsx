@@ -2,6 +2,7 @@
 "use client";
 
 import EnrollmentButton from "@/app/_Components/EnrollmentButton/EnrollmentButton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,14 +15,16 @@ import {
   FiPlay,
 } from "react-icons/fi";
 import { PulseLoader } from "react-spinners";
+import CourseDetailsSkeleton from "./DetailsSkeleton";
 
 export default function CourseDetails({ id }) {
-  const {
-    data: courseData,
-    isLoading,
-    isError,
-    error,
-  } = useQuery({
+const {
+  data: courseData,
+  isLoading,
+  isError,
+  error,
+  refetch,
+} = useQuery({
     queryKey: ["courseDetails", id],
     queryFn: async () => {
       const response = await fetch(`/api/user/course/${id}`);
@@ -36,17 +39,55 @@ export default function CourseDetails({ id }) {
     enabled: !!id,
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <PulseLoader color="#000" />
-      </div>
-    );
-  }
+if (isLoading) {
+  return <CourseDetailsSkeleton />;
+}
 
-  if (isError) {
-    return <p className="p-6 text-red-500">{error.message}</p>;
-  }
+if (isError) {
+  return (
+    <StatesHandler
+      type="error"
+      title="Couldn't load course details"
+      description={error?.message || "Something went wrong while loading this course."}
+      action={
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            onClick={() => refetch()}
+            className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
+          >
+            Try Again
+          </button>
+
+          <Link
+            href="/courses"
+            className="rounded-xl border border-violet-200 px-5 py-3 text-sm font-semibold text-violet-600 hover:bg-violet-50"
+          >
+            Back to Courses
+          </Link>
+        </div>
+      }
+    />
+  );
+}
+
+if (!courseData) {
+  return (
+    <StatesHandler
+      type="empty"
+      icon={FiBookOpen}
+      title="Course not found"
+      description="This course may have been removed or is no longer available."
+      action={
+        <Link
+          href="/courses"
+          className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700"
+        >
+          Browse Courses
+        </Link>
+      }
+    />
+  );
+}
 
   return (
     <div>

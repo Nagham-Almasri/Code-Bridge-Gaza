@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiBookOpen } from "react-icons/fi";
-import DashboardState from "../DashboardState/DashboardState";
+import { AvailableCoursesSkeleton } from "../DashboardSkeleton/DashboardSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 
 
@@ -52,16 +53,16 @@ const {
 <div className="px-8 py-7">
 
 {coursesPending ? (
-    <DashboardState type="loading" />
+  <AvailableCoursesSkeleton />
   ) : coursesError ? (
-    <DashboardState
+    <StatesHandler
       type="error"
       icon={FiBookOpen}
       title="Couldn't load recommended courses"
       description="Something went wrong while loading courses. Please try again later."
     />
   ) : !recommendCourse?.results?.length ? (
-    <DashboardState
+    <StatesHandler
       icon={FiBookOpen}
       title="No recommended courses yet"
       description="Explore our courses and find something new to learn."

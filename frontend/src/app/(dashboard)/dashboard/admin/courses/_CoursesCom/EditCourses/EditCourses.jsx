@@ -17,6 +17,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { editCourse } from "@/app/apis/courses/editCourse.action";
 import { uploadCourseImage } from "@/app/apis/courses/uploadCourseImg.action";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import { EditCourseSkeleton } from "../CoursesSkeleton/EditCourseSkeleton";
 
 
 export default function EditCourse({ id }) {
@@ -159,30 +161,28 @@ const onSubmit = (data) => {
 };
 
 const isSaving = isPending || isUploadingImage;
-if (isLoading) {
+if (isLoading || isError || !course) {
   return (
-    <div className="flex min-h-[400px] items-center justify-center">
-      <p className="text-lg font-medium text-slate-500">
-        Loading course details...
-      </p>
-    </div>
-  );
-}
-
-if (isError || !course) {
-  return (
-    <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
-      <p className="text-lg font-medium text-red-500">
-        Failed to load course details.
-      </p>
-
-      <button
-        onClick={() => router.back()}
-        className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white"
-      >
-        Go Back
-      </button>
-    </div>
+    <StatesHandler
+      type={
+        isLoading
+          ? "loading"
+          : isError || !course
+            ? "error"
+            : "empty"
+      }
+      title="Failed to load course"
+      description="We couldn't load this course. Please try again."
+      skeleton={<EditCourseSkeleton />}
+      action={
+        <button
+          onClick={() => router.back()}
+          className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700"
+        >
+          Go Back
+        </button>
+      }
+    />
   );
 }
   return (

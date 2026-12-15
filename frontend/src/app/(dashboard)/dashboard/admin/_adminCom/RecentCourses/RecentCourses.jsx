@@ -1,13 +1,17 @@
-'use client'
+
+"use client";
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FiBookOpen, FiArrowRight } from "react-icons/fi";
+import { RecentCoursesSkeleton } from "../AdminSkeleton/AdminSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+
 
 const categoryColors = {
   "artificial intelligence": "bg-purple-50 text-purple-600 border-purple-200",
-  "database": "bg-blue-50 text-blue-600 border-blue-200",
-  "programming": "bg-emerald-50 text-emerald-600 border-emerald-200",
+  database: "bg-blue-50 text-blue-600 border-blue-200",
+  programming: "bg-emerald-50 text-emerald-600 border-emerald-200",
   "web development": "bg-orange-50 text-orange-600 border-orange-200",
 };
 
@@ -30,7 +34,7 @@ export default function RecentCourses() {
     },
   });
 
-  const courses = recentCourses?.recent?.courses?.slice(0,5) ?? [];
+  const courses = recentCourses?.recent?.courses?.slice(0, 5) ?? [];
 
   return (
     <section>
@@ -54,26 +58,26 @@ export default function RecentCourses() {
         </Link>
       </div>
 
-      {isLoading && (
-        <p className="py-8 text-center text-sm text-slate-400">Loading courses...</p>
-      )}
-
-      {isError && (
-        <p className="py-8 text-center text-sm text-red-500">
-          Failed to load courses.
-        </p>
-      )}
-
-      {!isLoading && !isError && courses.length === 0 && (
-        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">
-          No courses found.
-        </p>
-      )}
+      <StatesHandler
+        type={
+          isLoading
+            ? "loading"
+            : isError
+              ? "error"
+              : courses.length === 0
+                ? "empty"
+                : "success"
+        }
+        title="No courses yet"
+        description="Added courses will appear here."
+        skeleton={<RecentCoursesSkeleton />}
+      />
 
       {!isLoading && !isError && courses.length > 0 && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {courses.map((course) => {
             const category = course.category?.toLowerCase();
+
             const colorClass =
               categoryColors[category] ??
               "bg-slate-50 text-slate-600 border-slate-200";

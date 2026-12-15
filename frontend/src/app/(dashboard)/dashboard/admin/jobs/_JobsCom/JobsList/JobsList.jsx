@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FiSearch, FiChevronDown } from "react-icons/fi";
 import JobCard from "../JobCard/JobCard";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import JobsListSkeleton from "../JobListSkeleton/JobListSkeleton";
 
 export default function JobsList() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -56,22 +58,16 @@ export default function JobsList() {
       previousId === id ? null : id
     );
   };
-
-  if (isLoading) {
-    return (
-      <div className="rounded-2xl bg-white px-5 py-16 text-center text-slate-500">
-        Loading jobs...
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="rounded-2xl bg-white px-5 py-16 text-center text-red-500">
-        {error.message || "Something went wrong"}
-      </div>
-    );
-  }
+if (isLoading || isError) {
+  return (
+    <StatesHandler
+      type={isLoading ? "loading" : "error"}
+      title="No jobs available"
+      description="Unable to load jobs. Please try again."
+      skeleton={<JobsListSkeleton />}
+    />
+  );
+}
 
   return (
     <div className="space-y-6">
