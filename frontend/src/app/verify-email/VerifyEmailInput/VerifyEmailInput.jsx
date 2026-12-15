@@ -45,10 +45,9 @@ export default function VerifyEmailInput() {
     onSuccess: (data) => {
       console.log("Email verified:", data);
 
-      sessionStorage.removeItem("verificationEmail");
+       sessionStorage.removeItem("verificationEmail");
 
-      // Navigate after successful verification
-     router.push("/login");
+  router.push("/login");
     },
   });
 // resend

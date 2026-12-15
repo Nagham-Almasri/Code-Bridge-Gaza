@@ -42,6 +42,9 @@ export default function LoginForm() {
      if (session.user.role === "ADMIN") {
      router.push("/dashboard/admin");
    } 
+     if (session.user.role === "COMPANY") {
+     router.push("/company");
+   } 
       setLoading(false)
     } else {
       setTimeout(() => {

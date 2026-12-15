@@ -13,10 +13,10 @@ export async function handleCompanySignup(formData) {
           "Content-Type": "application/json",
         }
   })
-   console.log(data, 'data signup');
+   console.log(data, 'data signup company');
   const payload = await data.json()
 
-   console.log(payload, 'payload signup');
+   console.log(payload, 'payload signup company');
    
     if(payload?.message === 'Company created and is waiting for admin approval'){
     return {

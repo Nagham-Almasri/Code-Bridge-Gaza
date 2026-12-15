@@ -37,31 +37,45 @@ export default function CompanySignUpForm() {
    confirmPassword:'',
     },
   });
-  async function handleSignUp(data){
-setIsLoading(true)
-const result = await handleCompanySignup(data)
-console.log(result);
 
-if (result.success) {
-  //  sessionStorage.setItem("verificationEmail", result.email);
-    setTimeout(()=>{
-     toast.success(result?.message , 
-      {position:'top-right' , style : {padding:'0.5rem'}})
-  },500)
-  router.push('/')
-  setIsLoading(false)
- 
-} 
-  else{
-      setTimeout(()=>{
-     toast.error('Company name or email already exists', {position:'top-right' , style : {padding:'0.5rem'}})
-  },500)
-   setIsLoading(false)
 
+
+  async function handleSignUp(data) {
+  setIsLoading(true);
+
+  try {
+    const result = await handleCompanySignup(data);
+
+    if (result.success) {
+  sessionStorage.setItem(
+    "verificationEmail",
+    result.email || data.email
+  );
+
+  toast.success(result.message, {
+    position: "top-right",
+    style: { padding: "0.5rem" },
+  });
+
+  router.push("/verify-email");
+} else {
+      toast.error(
+        result.message || "Company name or email already exists",
+        {
+          position: "top-right",
+          style: { padding: "0.5rem" },
+        }
+      );
+    }
+  } catch (error) {
+    toast.error("Something went wrong. Please try again.", {
+      position: "top-right",
+      style: { padding: "0.5rem" },
+    });
+  } finally {
+    setIsLoading(false);
   }
-
-
-  }
+}
 
 
   return (
