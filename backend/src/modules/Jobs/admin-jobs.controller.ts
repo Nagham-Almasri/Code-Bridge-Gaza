@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -29,6 +30,13 @@ export class AdminJobsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this._jobsService.adminFindOne(id);
+  }
+
+  // The admin does not add or edit jobs (companies do); they review them or delete them.
+  // Deleting also removes the applications sent to the job.
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this._jobsService.adminRemove(id);
   }
 
   @Patch(':id/approve')

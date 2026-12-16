@@ -17,3 +17,18 @@ export class ResetPasswordDto {
   @Match('newPassword', { message: 'Passwords do not match' })
   confirmPassword: string;
 }
+
+// Change the password while logged in: the current one proves it is the owner.
+export class ChangePasswordDto {
+  @IsString()
+  @MinLength(1, { message: 'currentPassword is required' })
+  currentPassword: string;
+
+  @IsString()
+  @MinLength(8)
+  newPassword: string;
+
+  @IsString()
+  @Match('newPassword', { message: 'Passwords do not match' })
+  confirmPassword: string;
+}

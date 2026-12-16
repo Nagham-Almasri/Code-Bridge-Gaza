@@ -8,6 +8,7 @@ import { JobModel } from '../../DB/models/job.model.js';
 import { UserModel } from '../../DB/models/user.model.js';
 import { AuthModule } from '../Auth/auth.module.js';
 import { JwtModule } from '@nestjs/jwt';
+import { MailModule } from '../mail/mail.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { JwtModule } from '@nestjs/jwt';
     AuthModule,
     JwtModule.register({}),
     UserModel,
+    MailModule,
   ],
   controllers: [ApplicationController],
   providers: [ApplicationService],

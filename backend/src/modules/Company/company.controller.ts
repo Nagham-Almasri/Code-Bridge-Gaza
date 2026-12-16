@@ -19,6 +19,7 @@ import { AuthGuard } from '../../common/guards/auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { AccountRole } from '../../common/enums/index.js';
+import { EmailThrottlerGuard } from '../../common/guards/email-throttler.guard.js';
 import { DeleteAccountDto } from './dto/delete-company.dto.js';
 import { SearchCompanyDto } from './dto/search-company.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -35,6 +36,7 @@ import {
 export class CompanyController {
   constructor(private readonly _companyService: CompanyService) {}
   @Post('add-company')
+  @UseGuards(EmailThrottlerGuard)
   addCompany(@Body() addCompanyDto: AddCompanyDto) {
     return this._companyService.addCompany(addCompanyDto);
   }
@@ -89,6 +91,14 @@ export class CompanyController {
   @Roles(AccountRole.COMPANY)
   deleteMyAccount(@Req() req: any, @Body() dto: DeleteAccountDto) {
     return this._companyService.deleteMyAccount(req.account._id, dto);
+  }
+
+  // Numbers for the company home page.
+  @Get('dashboard')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(AccountRole.COMPANY)
+  getDashboard(@Req() req: any) {
+    return this._companyService.getDashboard(req.account);
   }
 
   // ---- Jobs of the company (UC-14) ----
