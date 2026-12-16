@@ -5,12 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
 import { loginSchema } from "../schema/login.schema";
-import { signIn, useSession } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 export default function LoginForm() {
-  const { data: session, status } = useSession();
-  console.log(session);
   
   const {
     register,
@@ -35,18 +33,28 @@ export default function LoginForm() {
     });
 
     if (result?.ok) {
-      setTimeout(() => {
-        toast.success("login successfuly", { position: "top-right" });
-      }, 500);
-   if (session.user.role === "USER") {
-     router.push("/dashboard");
-   } 
-     else if(session.user.role === "ADMIN") {
-     router.push("/admin");
-   } 
-    else if(session.user.role === "COMPANY") {
-     router.push("/company");
-   } 
+     
+    const updatedSession = await getSession();
+
+    console.log("Login Session:", updatedSession);
+
+    const role = updatedSession?.user?.role;
+
+    const routes = {
+      USER: "/dashboard",
+      ADMIN: "/admin",
+      COMPANY: "/company",
+    };
+
+    if (role && routes[role]) {
+      toast.success("Login successfully", {
+        position: "top-right",
+      });
+
+      router.replace(routes[role]);
+    } else {
+      toast.error("Unable to retrieve user information.");
+    }
       setLoading(false)
     } else {
       setTimeout(() => {
@@ -162,20 +170,13 @@ export default function LoginForm() {
             Forgot Password?
           </Link>
         </div>
-        {isLoading ? <>
-    <button
-          type="submit"
-          disabled
-          className="my-5 h-14 w-full rounded-2xl bg-gradient-to-r from-blue-500 to-violet-600 text-base font-extrabold text-white shadow-lg shadow-violet-300/70 transition cursor-not-allowed opacity-50"
-        >
-         Login
-        </button></> :<>
-    <button
-          type="submit"
-          className="my-5 h-14 w-full rounded-2xl bg-gradient-to-r from-blue-500 to-violet-600 text-base font-extrabold text-white shadow-lg shadow-violet-300/70 transition hover:scale-[1.01]"
-        >
-         Login
-        </button></>}
+<button
+  type="submit"
+  disabled={isLoading}
+  className="my-5 h-14 w-full rounded-2xl bg-gradient-to-r from-blue-500 to-violet-600 text-base font-extrabold text-white shadow-lg shadow-violet-300/70 transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50"
+>
+  {isLoading ? "Logging in..." : "Login"}
+</button>
 
       
       </form>

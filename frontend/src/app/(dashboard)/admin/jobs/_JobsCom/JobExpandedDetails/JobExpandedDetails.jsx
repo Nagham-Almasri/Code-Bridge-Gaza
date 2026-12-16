@@ -60,6 +60,9 @@ const { mutate: approveMutate, isPending: isApproving } = useMutation({
     queryClient.invalidateQueries({
       queryKey: ["adminJobs"],
     });
+    queryClient.invalidateQueries({
+      queryKey: ["adminDashboard"],
+    });
 
     queryClient.invalidateQueries({
       queryKey: ["adminJobDetails", jobId],

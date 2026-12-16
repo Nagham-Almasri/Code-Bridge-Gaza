@@ -30,5 +30,7 @@ export const config = {
     "/cv-generator/:path*",
     "/ai-assistant/:path*",
     "/forgotpassword/:path*",
+    "/admin/:path*",
+    "/company/:path*",
   ],
 };

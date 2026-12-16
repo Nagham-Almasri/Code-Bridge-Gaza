@@ -18,7 +18,7 @@ export async function GET(request,{ params }){
 
    const data = await fetch(`${process.env.API}company/jobs/${id}` , {
     headers:{
-        Authorization:`ADMIN ${token.accessToken}`, 
+        Authorization:`COMPANY ${token.accessToken}`, 
     }
 })
 const payload = await data.json()

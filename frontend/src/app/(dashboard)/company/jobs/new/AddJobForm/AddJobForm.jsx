@@ -16,39 +16,22 @@ import {
   FiClock,
   FiMapPin,
 } from "react-icons/fi";
-import { FaRegBuilding } from "react-icons/fa";
 import { useForm } from "react-hook-form";
+import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { addJob } from "@/app/apis/company/addJob.action";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
-const JOB_TYPES = [
-  "Full-time",
-  "Part-time",
-  "Remote",
-  "Internship",
-  "Freelance",
-  "Contract",
-];
 
-const EXPERIENCE_LEVELS = [
-  "Entry Level",
-  "Junior",
-  "Mid Level",
-  "Senior",
-  "Not Specified",
-];
 
-const LABEL_CLASS =
-  "mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]";
-const ICON_CLASS = "text-[#7950D5]";
-const STAR_CLASS = "text-purple-600";
-
-const INPUT_CLASS =
-  "h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10";
 
 export default function AddJobForm() {
+  const router = useRouter()
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     defaultValues: {
       title: "",
@@ -63,8 +46,25 @@ export default function AddJobForm() {
     },
   });
 
+ const queryClient = useQueryClient();
+const { mutate, isPending } = useMutation({
+  mutationFn: addJob,
+
+  onSuccess: () => {
+    toast.success("Job added successfully");
+      queryClient.invalidateQueries({
+        queryKey: ["companyJobs", "adminJobs",'jobs'],
+      });
+
+    router.push("/company/jobs");
+  },
+
+  onError: (error) => {
+    toast.error(error.message || "An error occurred");
+  },
+});
   function handleAddJob(data) {
-    console.log(data);
+    mutate(data);
   }
   return (
     <div className="min-h-screen bg-[#F7F8FC] pb-12">
@@ -135,34 +135,36 @@ export default function AddJobForm() {
               />
 
               <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-                <div>
-                  <label htmlFor="jobTitle" className={LABEL_CLASS}>
-                    <FiBriefcase className={ICON_CLASS} />
+                {/* job title */}
+                 <div>
+                <label className="mb-2  text-[13px] font-semibold text-[#252941] flex items-center gap-3">
+                  <FiBriefcase className='text-[#7950D5]'/>
                     Job Title
-                    <span className={STAR_CLASS}>*</span>
-                  </label>
-                  <input
-                    id="jobTitle"
+                    </label>
+
+                <input
+                       id="jobTitle"
                     {...register("title", {
                       required: "Job title is required",
                     })}
                     type="text"
-                    required
+                    
                     placeholder="e.g. Frontend Developer"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                 {errors.title && <ErrorMessage msg={errors?.title?.message} />}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
+                />
 
+                {errors.title && (<ErrorMessage msg={errors?.title?.message} />                )}
+              </div>
+            {/* job type */}
                 <div>
-                  <label htmlFor="jobType" className={LABEL_CLASS}>
-                    <FiBriefcase className={ICON_CLASS} />
+                  <label htmlFor="jobType" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiBriefcase className='text-[#7950D5]' />
                     Job Type
-                    <span className={STAR_CLASS}>*</span>
+                    
                   </label>
                   <select
                     id="jobType"
-                    className={`${INPUT_CLASS} cursor-pointer`}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10 cursor-pointer" 
                     {...register("employmentType", {
                       required: "Job type is required",
                     })}
@@ -170,18 +172,20 @@ export default function AddJobForm() {
                     <option value="" disabled>
                       Select job type...
                     </option>
-                    {JOB_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
+                    <option value="contract">Contract</option>
+                    <option value="internship">Internship</option>
+                    <option value="remote">Remote</option>
+                    <option value="part-time">Part-time</option>
+                    <option value="full-time">Full-time</option>
+                  
                   </select>
+                    {errors.employmentType && <ErrorMessage msg={errors?.employmentType?.message} />}
                 </div>
-                 {errors.employmentType && <ErrorMessage msg={errors?.employmentType?.message} />}
-
+               
+                {/* salary */}
                 <div>
-                  <label htmlFor="salary" className={LABEL_CLASS}>
-                    <FiDollarSign className={ICON_CLASS} />
+                  <label htmlFor="salary" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiDollarSign className='text-[#7950D5]' />
                     Salary
                   </label>
                   <input
@@ -189,16 +193,16 @@ export default function AddJobForm() {
                     {...register("salaryRange")}
                     type="text"
                     placeholder="e.g. $3,000/month or Negotiable"
-                    className={INPUT_CLASS}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
                   />
+                   {errors.salaryRange && <ErrorMessage msg={errors?.salaryRange?.message} />}
                 </div>
-                 {errors.salaryRange && <ErrorMessage msg={errors?.salaryRange?.message} />}
-
+                
+                     {/* openings */}
                 <div>
-                  <label htmlFor="positions" className={LABEL_CLASS}>
-                    <FiUsers className={ICON_CLASS} />
+                  <label htmlFor="positions" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiUsers className={'text-[#7950D5]'} />
                     Number of Available Positions
-                    <span className={STAR_CLASS}>*</span>
                   </label>
                   <input
                     id="positions"
@@ -211,14 +215,15 @@ export default function AddJobForm() {
                       },
                     })}
                     placeholder="e.g. 3"
-                    className={INPUT_CLASS}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
                   />
+                  {errors.openings && <ErrorMessage msg={errors?.openings?.message} />}
                 </div>
-                 {errors.openings && <ErrorMessage msg={errors?.openings?.message} />}
-
+                 
+                      {/* location */}
                 <div>
-                  <label htmlFor="location" className={LABEL_CLASS}>
-                    <FiMapPin className={ICON_CLASS} />
+                  <label htmlFor="location" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiMapPin className={'text-[#7950D5]'} />
                     Work Location
                   </label>
                   <input
@@ -226,46 +231,50 @@ export default function AddJobForm() {
                     {...register("location")}
                     type="text"
                     placeholder="e.g. Gaza / Remote"
-                    className={INPUT_CLASS}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
                   />
+                  {errors.location && <ErrorMessage msg={errors?.location?.message} />}
                 </div>
-                 {errors.location && <ErrorMessage msg={errors?.location?.message} />}
-
+                 
+                  {/* experience level */}
                 <div>
-                  <label htmlFor="experienceLevel" className={LABEL_CLASS}>
-                    <FiClock className={ICON_CLASS} />
+                  <label htmlFor="experienceLevel" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiClock className={'text-[#7950D5]'} />
                     Experience Level
                   </label>
                   <select
                     id="experienceLevel"
                     {...register("experienceLevel")}
-                    className={`${INPUT_CLASS} cursor-pointer`}
-                  >
+className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10 cursor-pointer"                   >
                     <option value="" disabled>
                       Select experience level...
                     </option>
-                    {EXPERIENCE_LEVELS.map((level) => (
-                      <option key={level} value={level}>
-                        {level}
-                      </option>
-                    ))}
+                    <option value="entry">Entry Level</option>
+                    <option value="junior">Junior</option>
+                    <option value="mid">Mid Level</option>
+                    <option value="senior">Senior</option>
+                    <option value="lead">Leader</option>
                   </select>
+            {errors.experienceLevel && <ErrorMessage msg={errors?.experienceLevel?.message} />}
+
                 </div>
-                 {errors.experienceLevel && <ErrorMessage msg={errors?.experienceLevel?.message} />}
+
+                {/* deadline */}
                 <div>
-                  <label htmlFor="applicationDeadline" className={LABEL_CLASS}>
-                    <FiClock className={ICON_CLASS} />
+                  <label htmlFor="applicationDeadline" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiClock className={'text-[#7950D5]'} />
                     Application Deadline
                   </label>
 
                   <input
                     id="applicationDeadline"
                     type="date"
-                    className={INPUT_CLASS}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
                     {...register("applicationDeadline")}
                   />
+                  {errors.applicationDeadline && <ErrorMessage msg={errors?.applicationDeadline?.message} />}
                 </div>
-                 {errors.applicationDeadline && <ErrorMessage msg={errors?.applicationDeadline?.message} />}
+                 
               </div>
             </section>
 
@@ -279,11 +288,11 @@ export default function AddJobForm() {
               />
 
               <div className="space-y-5">
+                {/* skills */}
                 <div>
-                  <label htmlFor="requiredSkills" className={LABEL_CLASS}>
-                    <FiCode className={ICON_CLASS} />
+                  <label htmlFor="requiredSkills" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiCode className={'text-[#7950D5]'} />
                     Required Skills
-                    <span className={STAR_CLASS}>*</span>
                   </label>
                   <input
                     id="requiredSkills"
@@ -300,19 +309,19 @@ export default function AddJobForm() {
                     })}
                     type="text"
                     placeholder="e.g. React, TypeScript, Node.js, PostgreSQL"
-                    className={INPUT_CLASS}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
                   />
+                  {errors.requiredSkills && <ErrorMessage msg={errors?.requiredSkills?.message} />}
                   <p className="mt-2 text-xs text-slate-400">
                     Separate skills with commas.
                   </p>
                 </div>
-                 {errors.requiredSkills && <ErrorMessage msg={errors?.requiredSkills?.message} />}
-
+                 
+                  {/* description */}
                 <div>
-                  <label htmlFor="description" className={LABEL_CLASS}>
-                    <FiFileText className={ICON_CLASS} />
+                  <label htmlFor="description" className='mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]'>
+                    <FiFileText className={'text-[#7950D5]'} />
                     Job Description
-                    <span className={STAR_CLASS}>*</span>
                   </label>
                   <textarea
                     id="description"
@@ -321,14 +330,15 @@ export default function AddJobForm() {
                     })}
                     rows={7}
                     placeholder="Describe the role, responsibilities, requirements, and any additional information..."
-                    className={`${INPUT_CLASS} h-auto min-h-[170px] resize-y py-4 leading-7`}
+                    className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10 h-auto min-h-[170px] resize-y py-4 leading-7"
                   />
+                  {errors.description && <ErrorMessage msg={errors?.description?.message} />}
                   <p className="mt-2 text-xs text-slate-400">
                     Include responsibilities, qualifications, and what makes
                     this opportunity special.
                   </p>
                 </div>
-                 {errors.description && <ErrorMessage msg={errors?.description?.message} />}
+                 
               </div>
             </section>
           </div>
@@ -345,7 +355,7 @@ export default function AddJobForm() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isPending}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3479E8] to-[#753FE0] px-8 text-sm font-bold text-white shadow-lg shadow-purple-200/70 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FiSend size={17} />

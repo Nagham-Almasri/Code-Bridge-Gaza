@@ -5,7 +5,7 @@ import { FiPlus } from "react-icons/fi";
 
 export default function CompanyHeader() {
   return (
-    <header className="sticky top-0 z-20 flex min-h-[88px] items-center justify-between border-b border-gray-100 bg-white px-5 py-4 md:px-10">
+    <header className="hidden sticky top-0 z-20 md:flex min-h-[88px] items-center justify-between border-b border-gray-100 bg-white px-5 py-4 md:px-10">
       <div>
         <h1 className="text-xl font-bold text-[#111827]">
           Dashboard
