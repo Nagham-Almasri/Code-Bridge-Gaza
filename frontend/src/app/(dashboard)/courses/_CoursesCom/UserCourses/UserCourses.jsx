@@ -1,11 +1,12 @@
 'use client'
 
-import CourseCard from '@/app/_Components/CourseCard/CourseCard';
+
 import StatesHandler from '@/app/_Components/StatesHandler/StatesHandler';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import React from 'react'
 import CourseSkeleton from '../CourseSkeleton/CourseSkeleton';
+import CourseCard from '../CourseCard/CourseCard';
 
 export default function UserCourses() {
     const router = useRouter()

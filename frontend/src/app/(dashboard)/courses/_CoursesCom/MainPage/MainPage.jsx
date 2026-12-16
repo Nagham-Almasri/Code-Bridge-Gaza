@@ -9,9 +9,10 @@ import {
 } from "react-icons/fi";
 import { FiBookOpen } from "react-icons/fi";
 
-import CourseCard from "@/app/_Components/CourseCard/CourseCard";
+
 import CourseSkeleton from "../CourseSkeleton/CourseSkeleton";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
+import CourseCard from "../CourseCard/CourseCard";
 
 export default function MainPage() {
   const [category, setCategory] = useState("");

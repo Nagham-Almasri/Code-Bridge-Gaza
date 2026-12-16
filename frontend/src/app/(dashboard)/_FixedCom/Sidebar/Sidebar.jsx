@@ -35,11 +35,11 @@ const userLinks = [
 ];
 
 const adminLinks = [
-  { name: "Overview", href: "/dashboard/admin", icon: FiShield },
-  { name: "Users Management", href: "/dashboard/admin/users", icon: FiUsers },
-  { name: "Jobs Management", href: "/dashboard/admin/jobs", icon: FiBriefcase },
-  { name: "Courses Management", href: "/dashboard/admin/courses", icon: LuGraduationCap },
-  { name: "Reports", href: "/dashboard/admin/reports", icon: FiBarChart2 },
+  { name: "Overview", href: "/admin", icon: FiShield },
+  { name: "Users Management", href: "/admin/users", icon: FiUsers },
+  { name: "Jobs Management", href: "/admin/jobs", icon: FiBriefcase },
+  { name: "Courses Management", href: "/admin/courses", icon: LuGraduationCap },
+  { name: "Reports", href: "/admin/reports", icon: FiBarChart2 },
 ];
 
 export default function Sidebar() {
