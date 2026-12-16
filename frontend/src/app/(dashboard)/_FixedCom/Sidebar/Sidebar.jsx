@@ -22,6 +22,7 @@ import {
   FiUsers,
   FiLogOut,
   FiX,
+  FiHome,
 } from "react-icons/fi";
 
 const userLinks = [
@@ -41,6 +42,13 @@ const adminLinks = [
   { name: "Courses Management", href: "/admin/courses", icon: LuGraduationCap },
   { name: "Reports", href: "/admin/reports", icon: FiBarChart2 },
 ];
+const companyLinks = [
+  { name: "Dashboard", href: "/company", icon: FiGrid },
+  { name: "My Jobs", href: "/company/jobs", icon: FiBriefcase },
+  { name: "Applications", href: "/company/applications", icon: FiFileText },
+  { name: "Company Profile", href: "/company/profile", icon: FiHome },
+  { name: "Settings", href: "/company/settings", icon: FiSettings },
+];
 
 export default function Sidebar() {
   const { data: session } = useSession();
@@ -49,11 +57,18 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
 
   const role = session?.user?.role;
-  const isAdmin = role === "ADMIN";
+const isAdmin = role === "ADMIN";
+const isCompany = role === "COMPANY";
 
-  const links = isAdmin ? adminLinks : userLinks;
+const links = isAdmin
+  ? adminLinks
+  : isCompany
+    ? companyLinks
+    : userLinks;
 
-  const displayName = session?.user?.name || (isAdmin ? "System Admin" : "User");
+ const displayName =
+  session?.user?.name ||
+  (isAdmin ? "System Admin" : isCompany ? "Company" : "User");
 
   const initials = displayName
     .split(" ")
@@ -117,7 +132,11 @@ export default function Sidebar() {
         <div className="flex-1 overflow-y-auto px-4 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
           <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[2px] text-white/50">
-            {isAdmin ? "Administration" : "Main Menu"}
+           {isAdmin
+  ? "Administrator"
+  : isCompany
+    ? "Company Account"
+    : "CodeBridge Member"}
           </p>
 
           <nav className="space-y-1.5">
@@ -170,7 +189,11 @@ export default function Sidebar() {
                 {displayName}
               </p>
               <p className="mt-0.5 text-[10px] font-medium text-white/60">
-                {isAdmin ? "Administrator" : "CodeBridge Member"}
+{isAdmin
+  ? "Administrator"
+  : isCompany
+    ? "Company Account"
+    : "CodeBridge Member"}
               </p>
             </div>
 

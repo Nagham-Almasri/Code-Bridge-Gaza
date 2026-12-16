@@ -41,10 +41,10 @@ export default function LoginForm() {
    if (session.user.role === "USER") {
      router.push("/dashboard");
    } 
-     if (session.user.role === "ADMIN") {
+     else if(session.user.role === "ADMIN") {
      router.push("/admin");
    } 
-     if (session.user.role === "COMPANY") {
+    else if(session.user.role === "COMPANY") {
      router.push("/company");
    } 
       setLoading(false)

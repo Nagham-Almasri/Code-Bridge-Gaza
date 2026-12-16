@@ -1,0 +1,372 @@
+"use client";
+
+import Link from "next/link";
+import {
+  FiArrowLeft,
+  FiBriefcase,
+  FiUser,
+  FiMail,
+  FiPhone,
+  FiDollarSign,
+  FiUsers,
+  FiCode,
+  FiFileText,
+  FiSend,
+  FiX,
+  FiClock,
+  FiMapPin,
+} from "react-icons/fi";
+import { FaRegBuilding } from "react-icons/fa";
+import { useForm } from "react-hook-form";
+
+const JOB_TYPES = [
+  "Full-time",
+  "Part-time",
+  "Remote",
+  "Internship",
+  "Freelance",
+  "Contract",
+];
+
+const EXPERIENCE_LEVELS = [
+  "Entry Level",
+  "Junior",
+  "Mid Level",
+  "Senior",
+  "Not Specified",
+];
+
+const LABEL_CLASS =
+  "mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#252941]";
+const ICON_CLASS = "text-[#7950D5]";
+const STAR_CLASS = "text-purple-600";
+
+const INPUT_CLASS =
+  "h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10";
+
+export default function AddJobForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      title: "",
+      location: "",
+      employmentType: "",
+      experienceLevel: "",
+      salaryRange: "",
+      description: "",
+      requiredSkills: [],
+      applicationDeadline: "",
+      openings: 0,
+    },
+  });
+
+  function handleAddJob(data) {
+    console.log(data);
+  }
+  return (
+    <div className="min-h-screen bg-[#F7F8FC] pb-12">
+      {/* Hero */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#F0F1FF] via-[#F7F5FF] to-[#F8F5FF] px-5 py-12 sm:py-14">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-purple-200/20 blur-2xl" />
+        <div className="pointer-events-none absolute -left-16 bottom-0 h-52 w-52 rounded-full bg-blue-200/20 blur-2xl" />
+
+        <div className="relative mx-auto max-w-4xl text-center">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-purple-100 bg-white/80 px-4 py-2 text-xs font-semibold text-[#6345C5] shadow-sm">
+            <FiBriefcase size={15} />
+            COMPANY WORKSPACE
+          </span>
+
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#171B35] sm:text-4xl md:text-5xl">
+            Post a{" "}
+            <span className="bg-gradient-to-r from-[#3479E8] to-[#783CE0] bg-clip-text text-transparent">
+              Job Opportunity
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
+            Connect with talented developers in Gaza. Fill in the details below
+            and our team will review your listing within 1–2 business days.
+          </p>
+        </div>
+      </div>
+
+      {/* Form Container */}
+      <div className="mx-auto mt-8 w-full max-w-4xl px-4 sm:px-6">
+        <Link
+          href="/company/jobs"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#6045C5]"
+        >
+          <FiArrowLeft size={17} />
+          Back to My Jobs
+        </Link>
+
+        <form
+          onSubmit={handleSubmit(handleAddJob)}
+          className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_8px_35px_rgba(35,42,90,0.05)]"
+        >
+          {/* Form Header */}
+          <div className="flex items-center gap-4 border-b border-slate-100 px-5 py-6 sm:px-8">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3479E8] to-[#753FE0] text-white shadow-lg shadow-purple-200">
+              <FiBriefcase size={23} />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-bold text-[#191D36] sm:text-xl">
+                Job Details
+              </h2>
+              <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+                All fields marked with * are required
+              </p>
+            </div>
+          </div>
+
+          {/* Fields */}
+          <div className="space-y-8 p-5 sm:p-8">
+            <div className="h-px bg-slate-100" />
+
+            {/* Job Information */}
+            <section>
+              <SectionHeader
+                title="Job Information"
+                subtitle="Provide the main details about the opportunity."
+              />
+
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+                <div>
+                  <label htmlFor="jobTitle" className={LABEL_CLASS}>
+                    <FiBriefcase className={ICON_CLASS} />
+                    Job Title
+                    <span className={STAR_CLASS}>*</span>
+                  </label>
+                  <input
+                    id="jobTitle"
+                    {...register("title", {
+                      required: "Job title is required",
+                    })}
+                    type="text"
+                    required
+                    placeholder="e.g. Frontend Developer"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                 {errors.title && <ErrorMessage msg={errors?.title?.message} />}
+
+                <div>
+                  <label htmlFor="jobType" className={LABEL_CLASS}>
+                    <FiBriefcase className={ICON_CLASS} />
+                    Job Type
+                    <span className={STAR_CLASS}>*</span>
+                  </label>
+                  <select
+                    id="jobType"
+                    className={`${INPUT_CLASS} cursor-pointer`}
+                    {...register("employmentType", {
+                      required: "Job type is required",
+                    })}
+                  >
+                    <option value="" disabled>
+                      Select job type...
+                    </option>
+                    {JOB_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                 {errors.employmentType && <ErrorMessage msg={errors?.employmentType?.message} />}
+
+                <div>
+                  <label htmlFor="salary" className={LABEL_CLASS}>
+                    <FiDollarSign className={ICON_CLASS} />
+                    Salary
+                  </label>
+                  <input
+                    id="salary"
+                    {...register("salaryRange")}
+                    type="text"
+                    placeholder="e.g. $3,000/month or Negotiable"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                 {errors.salaryRange && <ErrorMessage msg={errors?.salaryRange?.message} />}
+
+                <div>
+                  <label htmlFor="positions" className={LABEL_CLASS}>
+                    <FiUsers className={ICON_CLASS} />
+                    Number of Available Positions
+                    <span className={STAR_CLASS}>*</span>
+                  </label>
+                  <input
+                    id="positions"
+                    {...register("openings", {
+                      required: "Number of positions is required",
+                      valueAsNumber: true,
+                      min: {
+                        value: 1,
+                        message: "At least one position is required",
+                      },
+                    })}
+                    placeholder="e.g. 3"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                 {errors.openings && <ErrorMessage msg={errors?.openings?.message} />}
+
+                <div>
+                  <label htmlFor="location" className={LABEL_CLASS}>
+                    <FiMapPin className={ICON_CLASS} />
+                    Work Location
+                  </label>
+                  <input
+                    id="location"
+                    {...register("location")}
+                    type="text"
+                    placeholder="e.g. Gaza / Remote"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                 {errors.location && <ErrorMessage msg={errors?.location?.message} />}
+
+                <div>
+                  <label htmlFor="experienceLevel" className={LABEL_CLASS}>
+                    <FiClock className={ICON_CLASS} />
+                    Experience Level
+                  </label>
+                  <select
+                    id="experienceLevel"
+                    {...register("experienceLevel")}
+                    className={`${INPUT_CLASS} cursor-pointer`}
+                  >
+                    <option value="" disabled>
+                      Select experience level...
+                    </option>
+                    {EXPERIENCE_LEVELS.map((level) => (
+                      <option key={level} value={level}>
+                        {level}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                 {errors.experienceLevel && <ErrorMessage msg={errors?.experienceLevel?.message} />}
+                <div>
+                  <label htmlFor="applicationDeadline" className={LABEL_CLASS}>
+                    <FiClock className={ICON_CLASS} />
+                    Application Deadline
+                  </label>
+
+                  <input
+                    id="applicationDeadline"
+                    type="date"
+                    className={INPUT_CLASS}
+                    {...register("applicationDeadline")}
+                  />
+                </div>
+                 {errors.applicationDeadline && <ErrorMessage msg={errors?.applicationDeadline?.message} />}
+              </div>
+            </section>
+
+            <div className="h-px bg-slate-100" />
+
+            {/* Requirements */}
+            <section>
+              <SectionHeader
+                title="Requirements & Description"
+                subtitle="Help candidates understand what you're looking for."
+              />
+
+              <div className="space-y-5">
+                <div>
+                  <label htmlFor="requiredSkills" className={LABEL_CLASS}>
+                    <FiCode className={ICON_CLASS} />
+                    Required Skills
+                    <span className={STAR_CLASS}>*</span>
+                  </label>
+                  <input
+                    id="requiredSkills"
+                    {...register("requiredSkills", {
+                      required: "At least one skill is required",
+                      setValueAs: (value) => {
+                        if (Array.isArray(value)) return value;
+
+                        return String(value || "")
+                          .split(",")
+                          .map((skill) => skill.trim())
+                          .filter(Boolean);
+                      },
+                    })}
+                    type="text"
+                    placeholder="e.g. React, TypeScript, Node.js, PostgreSQL"
+                    className={INPUT_CLASS}
+                  />
+                  <p className="mt-2 text-xs text-slate-400">
+                    Separate skills with commas.
+                  </p>
+                </div>
+                 {errors.requiredSkills && <ErrorMessage msg={errors?.requiredSkills?.message} />}
+
+                <div>
+                  <label htmlFor="description" className={LABEL_CLASS}>
+                    <FiFileText className={ICON_CLASS} />
+                    Job Description
+                    <span className={STAR_CLASS}>*</span>
+                  </label>
+                  <textarea
+                    id="description"
+                    {...register("description", {
+                      required: "Job description is required",
+                    })}
+                    rows={7}
+                    placeholder="Describe the role, responsibilities, requirements, and any additional information..."
+                    className={`${INPUT_CLASS} h-auto min-h-[170px] resize-y py-4 leading-7`}
+                  />
+                  <p className="mt-2 text-xs text-slate-400">
+                    Include responsibilities, qualifications, and what makes
+                    this opportunity special.
+                  </p>
+                </div>
+                 {errors.description && <ErrorMessage msg={errors?.description?.message} />}
+              </div>
+            </section>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-6 sm:flex-row sm:items-center sm:px-8">
+            <Link
+              href="/company/jobs"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#5846B5] bg-white px-7 text-sm font-semibold text-[#5846B5] transition-colors hover:bg-purple-50"
+            >
+              <FiX size={17} />
+              Cancel
+            </Link>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3479E8] to-[#753FE0] px-8 text-sm font-bold text-white shadow-lg shadow-purple-200/70 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <FiSend size={17} />
+              Submit Job
+            </button>
+          </div>
+        </form>
+
+        <p className="mt-5 text-center text-xs text-slate-400">
+          Your job listing will be reviewed by the CodeBridge Gaza team.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SectionHeader({ title, subtitle }) {
+  return (
+    <div className="mb-5">
+      <h3 className="text-sm font-bold text-[#242844]">{title}</h3>
+      <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+    </div>
+  );
+}
