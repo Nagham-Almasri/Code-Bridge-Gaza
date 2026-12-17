@@ -45,6 +45,7 @@ const adminLinks = [
 const companyLinks = [
   { name: "Dashboard", href: "/company", icon: FiGrid },
   { name: "My Jobs", href: "/company/jobs", icon: FiBriefcase },
+  { name: "Applications", href: "/company/applications", icon: FiFileText },
   { name: "Company Profile", href: "/company/profile", icon: FiHome },
   { name: "Settings", href: "/company/settings", icon: FiSettings },
 ];
@@ -55,35 +56,44 @@ export default function Sidebar() {
 
   const [open, setOpen] = useState(false);
 
-  const role = session?.user?.role;
-const isAdmin = role === "ADMIN";
-const isCompany = role === "COMPANY";
+  const role = session?.user?.role?.toUpperCase();
 
-const links = isAdmin
-  ? adminLinks
-  : isCompany
-    ? companyLinks
-    : userLinks;
+  const isAdmin = role === "ADMIN";
+  const isCompany = role === "COMPANY";
 
- const displayName =
-  session?.user?.name ||
-  (isAdmin ? "System Admin" : isCompany ? "Company" : "User");
+  const links = isAdmin
+    ? adminLinks
+    : isCompany
+      ? companyLinks
+      : userLinks;
 
-  const initials = displayName
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
+  const displayName =
+    session?.user?.name ||
+    (isAdmin ? "System Admin" : isCompany ? "Company" : "User");
 
-  function isActive(href) {
-    if (href === "/dashboard" || href === "/dashboard/admin") {
-      return pathname === href;
-    }
+    const initials = displayName
+  .split(" ")
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word[0])
+  .join("")
+  .toUpperCase();
 
-    return pathname === href || pathname.startsWith(`${href}/`);
+  
+ function isActive(href) {
+  const exactRoutes = [
+    "/dashboard",
+    "/admin",
+    "/dashboard/admin",
+    "/company",
+  ];
+
+  if (exactRoutes.includes(href)) {
+    return pathname === href;
   }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
   async function handleLogout() {
     await signOut({ callbackUrl: "/login" });

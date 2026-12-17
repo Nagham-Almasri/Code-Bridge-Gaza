@@ -17,22 +17,50 @@ const pageTitles = {
   "/cv-generator": "CV Generator",
   "/ai-assistant": "AI Assistant",
   "/settings": "Settings",
+
+  // Admin Pages
+  "/admin": "Admin Dashboard",
+  "/admin/users": "Users Management",
+  "/admin/jobs": "Jobs Management",
+  "/admin/courses": "Courses Management",
+  "/admin/reports": "Reports & Analytics",
+
+  // Previous Admin Routes
   "/dashboard/admin": "Admin Dashboard",
   "/dashboard/admin/users": "Users Management",
   "/dashboard/admin/jobs": "Jobs Management",
   "/dashboard/admin/courses": "Courses Management",
   "/dashboard/admin/reports": "Reports & Analytics",
-};
 
+  // Company Pages
+  "/company": "Dashboard",
+  "/company/jobs": "My Jobs",
+  "/company/jobs/new": "Post New Job",
+  "/company/applications": "Applications",
+  "/company/profile": "Company Profile",
+  "/company/settings": "Settings",
+};
 export default function Topbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
 
-  const isAdmin = pathname.startsWith("/dashboard/admin");
+const role = session?.user?.role?.toUpperCase();
 
-  const displayName =
-    session?.user?.name || (isAdmin ? "System Admin" : "User");
+const isAdmin = role === "ADMIN";
+const isCompany = role === "COMPANY";
+
+const accountLabel = isAdmin
+  ? "Administrator"
+  : isCompany
+    ? "Company Account"
+    : "Member";
+
+
+const displayName =
+  session?.user?.name ||
+  (isAdmin ? "System Admin" : isCompany ? "Company" : "User");
+
 
   const initials = displayName
     .split(" ")
@@ -42,13 +70,16 @@ export default function Topbar() {
     .join("")
     .toUpperCase();
 
-  const pageTitle = pageTitles[pathname] || "Dashboard";
+const pageTitle =
+  pageTitles[pathname] ||
+  (pathname.startsWith("/company/jobs/")
+    ? "Job Details"
+    : "Dashboard");
 
-  async function handleLogout() {
-    await signOut({ redirect: false });
-    router.push("/login");
-  }
-
+async function handleLogout() {
+  await signOut({ redirect: false });
+  router.push("/login");
+}
   return (
     <header className="sticky top-0 z-30 flex h-[76px] w-full items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-9">
 
@@ -58,7 +89,9 @@ export default function Topbar() {
           {pageTitle}
         </h1>
         <p className="hidden text-xs text-slate-400 sm:block">
-          Welcome back to CodeBridge
+         {isCompany
+  ? "Company workspace"
+  : "Welcome back to CodeBridge"}
         </p>
       </div>
 
@@ -82,7 +115,7 @@ export default function Topbar() {
               {displayName}
             </p>
             <p className="text-[11px] font-medium text-slate-400">
-              {isAdmin ? "Administrator" : "Member"}
+              {accountLabel}
             </p>
           </div>
         </div>
