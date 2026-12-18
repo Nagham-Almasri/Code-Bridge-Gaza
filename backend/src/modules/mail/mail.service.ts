@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { google } from 'googleapis';
 import ejs from 'ejs';
@@ -103,7 +103,10 @@ ${paragraphs}
 
       this.logger.error(`Failed to send email to ${email}: ${message}`);
 
-      throw error;
+      // A clear 503 for the website instead of a bare 500.
+      throw new ServiceUnavailableException(
+        'We could not send the email right now. Please try again in a few minutes.',
+      );
     }
   }
 

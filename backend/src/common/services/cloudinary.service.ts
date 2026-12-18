@@ -70,7 +70,9 @@ export class CloudinaryService {
   }
 
   async uploadPDF(pdfBuffer: Buffer, userId: string): Promise<UploadedFile> {
-    const publicId = `${randomUUID()}`;
+    // A raw file keeps the extension from its public id, so the link ends in
+    // .pdf and the browser opens it as a PDF instead of a file with no type.
+    const publicId = `${randomUUID()}.pdf`;
 
     const result = await new Promise<UploadApiResponse>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(

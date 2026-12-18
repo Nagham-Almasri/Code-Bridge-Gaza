@@ -10,6 +10,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Company, HCompanyDocument } from '../../DB/models/company.model.js';
 import { isValidObjectId, Model, SortOrder, Types } from 'mongoose';
 import { Job, JobDocument } from '../../DB/models/job.model.js';
+import { User, UserDocument } from '../../DB/models/user.model.js';
 import {
   Application,
   ApplicationDocument,
@@ -81,15 +82,18 @@ export class CompanyService {
     @InjectModel(Job.name) private readonly _jobModel: Model<JobDocument>,
     @InjectModel(Application.name)
     private readonly _applicationModel: Model<ApplicationDocument>,
+    @InjectModel(User.name) private readonly _userModel: Model<UserDocument>,
   ) {}
   async addCompany(addCompanyDto: AddCompanyDto) {
-    const existsCompany = await this._companyModel.findOne({
-      $or: [
-        { email: addCompanyDto.email },
-        { companyName: addCompanyDto.companyName },
-      ],
-    });
-    if (existsCompany)
+    const email = addCompanyDto.email.toLowerCase().trim();
+    const [existsCompany, userWithEmail] = await Promise.all([
+      this._companyModel.findOne({
+        $or: [{ email }, { companyName: addCompanyDto.companyName }],
+      }),
+      // One email signs in to one account, so it cannot belong to a user too.
+      this._userModel.exists({ email }),
+    ]);
+    if (existsCompany || userWithEmail)
       throw new ConflictException('Company name or email already exists');
     const { otp, hashedOtp, expiresAt } = await createOtp();
 
@@ -98,15 +102,17 @@ export class CompanyService {
       confirmEmailOtp: hashedOtp,
       emailOtpExpiresAt: expiresAt,
     });
-    newCompany.save();
+    await newCompany.save();
 
-    await this._mailService.sendVerficationOtp(
-      newCompany.email,
-      otp,
-      newCompany.companyName,
-    );
+    const emailSent = await this._mailService
+      .sendVerficationOtp(newCompany.email, otp, newCompany.companyName)
+      .then(() => true)
+      .catch(() => false);
     return {
-      message: 'Company created and is waiting for admin approval',
+      message: emailSent
+        ? 'Company created and is waiting for admin approval'
+        : 'Company created, but the verification email could not be sent. Use "resend code" to get a new one.',
+      emailSent,
       company: {
         id: newCompany._id,
         companyName: newCompany.companyName,
