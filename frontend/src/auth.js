@@ -49,6 +49,7 @@ const nextAuthConfig = {
       token: payload.accessToken,
       message: payload.message,
       role: payload.role,
+      name: payload.name,
     };
   } catch (error) {
     console.error("Authorize error:", error);

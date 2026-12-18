@@ -103,6 +103,8 @@ export class AuthService {
       message: 'Login successful',
       accessToken,
       role: account.role,
+      // Shown in the website header and welcome banners.
+      name: 'companyName' in account ? account.companyName : account.fullName,
     };
   }
 
