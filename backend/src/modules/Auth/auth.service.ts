@@ -45,11 +45,12 @@ export class AuthService {
 
   // Register
   async register(registerDto: RegisterDto) {
-    const existingUser = await this._userModel.findOne({
-      email: registerDto.email.toLowerCase(),
-    });
+    // Checks companies too: one email signs in to one account only.
+    const existingAccount = await this.findAccountByEmail(
+      registerDto.email.toLowerCase().trim(),
+    );
 
-    if (existingUser) {
+    if (existingAccount) {
       throw new ConflictException(
         'An account with this email address already exists',
       );
@@ -65,15 +66,18 @@ export class AuthService {
 
     const savedUser = await newUser.save();
 
-    await this._mailService.sendVerficationOtp(
-      savedUser.email,
-      otp,
-      savedUser.fullName,
-    );
+    // The account is saved either way; if the email fails the user can ask
+    // for a new code instead of getting an error for an account that exists.
+    const emailSent = await this._mailService
+      .sendVerficationOtp(savedUser.email, otp, savedUser.fullName)
+      .then(() => true)
+      .catch(() => false);
 
     return {
-      message:
-        'Account created. Please check your email for the verification code.',
+      message: emailSent
+        ? 'Account created. Please check your email for the verification code.'
+        : 'Account created, but the verification email could not be sent. Use "resend code" to get a new one.',
+      emailSent,
       user: {
         id: savedUser._id,
         fullName: savedUser.fullName,
@@ -103,6 +107,8 @@ export class AuthService {
       message: 'Login successful',
       accessToken,
       role: account.role,
+      // Shown in the website header and welcome banners.
+      name: 'companyName' in account ? account.companyName : account.fullName,
     };
   }
 
@@ -177,10 +183,9 @@ export class AuthService {
       accountName,
     );
 
-    return {
-      ...genericResponse,
-      role: account.role,
-    };
+    // Same answer as for an unknown email, so the reply never tells
+    // whether an address has an account.
+    return genericResponse;
   }
 
   // Reset Password
