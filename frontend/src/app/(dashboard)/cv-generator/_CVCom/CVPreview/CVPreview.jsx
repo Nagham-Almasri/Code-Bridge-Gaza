@@ -25,7 +25,7 @@ const {
 } = useQuery({
   queryKey: ["cv"],
   queryFn: async () => {
-    const response = await fetch("/api/cv");
+    const response = await fetch("/api/user/cv");
 
     if (!response.ok) {
       throw new Error("Failed to fetch CV data");

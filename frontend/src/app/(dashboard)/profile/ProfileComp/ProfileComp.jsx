@@ -68,11 +68,11 @@ if (isError) {
               {/* Avatar */}
 <div className="flex flex-col items-center">
   <ProfilePhotoCom
-    image={data?.results?.profileImage}
-    alt={`${data?.results?.fullName || "User"} profile`}
-    className="size-40 rounded-full border-[6px] border-violet-200 object-cover shadow-xl"
-    children="Change Photo"
-  />
+  image={data?.results?.profileImage}
+  uploadFn={uploadPhotoFn}
+  fieldName="photo"
+  className="size-40 rounded-full border-[6px] border-violet-200 object-cover shadow-xl"
+/>
 
   {/* Name */}
   <h2 className="mt-9 text-center text-2xl font-bold text-slate-950">

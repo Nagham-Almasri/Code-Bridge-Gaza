@@ -1,8 +1,9 @@
 
 import { FiArrowRight } from "react-icons/fi";
 import Link from "next/link";
-import EnrollmentButton from "../EnrollmentButton/EnrollmentButton";
+
 import Image from "next/image";
+import EnrollmentButton from "@/app/_Components/EnrollmentButton/EnrollmentButton";
 
 const levelStyles = {
   beginner: "border-emerald-200 bg-emerald-50 text-emerald-600",

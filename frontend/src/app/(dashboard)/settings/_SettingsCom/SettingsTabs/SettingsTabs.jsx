@@ -1,19 +1,18 @@
 "use client";
 
-import {
-  FiUser,
-  FiShield,
-} from "react-icons/fi";
+import { FiUser, FiLock } from "react-icons/fi";
 
 const tabs = [
   {
     name: "Profile",
+    label: "Edit Profile",
     icon: FiUser,
   },
   {
-    name: "Account",
-    icon: FiShield,
-  }
+    name: "Password",
+    label: "Change Password",
+    icon: FiLock,
+  },
 ];
 
 export default function SettingsTabs({
@@ -21,7 +20,8 @@ export default function SettingsTabs({
   onTabChange,
 }) {
   return (
-    <div className="flex flex-wrap  items-center gap-2 md:gap-4 border-b border-slate-200 p-3">
+    <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3 sm:gap-4">
+
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = activeTab === tab.name;
@@ -30,18 +30,22 @@ export default function SettingsTabs({
           <button
             key={tab.name}
             type="button"
+            aria-pressed={active}
             onClick={() => onTabChange(tab.name)}
-            className={`flex items-center gap-1 md:gap-3 cursor-pointer rounded-2xl px-3 md:px-5 py-3 text-[14px] font-semibold transition-all duration-200 ${
+            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-3 py-3 text-xs font-semibold transition-all sm:px-5 sm:text-sm ${
               active
                 ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md"
                 : "text-slate-500 hover:bg-slate-50 hover:text-violet-600"
             }`}
           >
-            <Icon className="text-[18px]" />
-            {tab.name}
+            <Icon className="shrink-0 text-[18px]" />
+
+            {tab.label}
+
           </button>
         );
       })}
+
     </div>
   );
 }

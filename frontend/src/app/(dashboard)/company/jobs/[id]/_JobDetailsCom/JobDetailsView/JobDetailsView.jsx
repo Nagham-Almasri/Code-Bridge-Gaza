@@ -18,6 +18,7 @@ import ApplicationCard from "../ApplicationCard/ApplicatinCard";
 import { useQuery } from "@tanstack/react-query";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import JobDetailsSkeleton, { ApplicationCardSkeleton } from "../JobDetailsSkeleton/JobDetailsSkeleton";
+import JobActions from "../JobActions/JobActions";
 
 
 
@@ -109,6 +110,12 @@ if (isError || !job) {
 }
 
  const approvalStatus = job.approvalStatus?.toLowerCase() || "pending";
+ const jobStatus = job.status?.toLowerCase();
+
+const jobStatusStyles = {
+  open: "bg-emerald-50 text-emerald-700",
+  closed: "bg-slate-100 text-slate-600",
+};
 
   return (
     <div className="min-h-full bg-[#F8FAFD] px-4 py-7 sm:px-6 lg:px-8">
@@ -129,14 +136,29 @@ if (isError || !job) {
                 {job.employmentType}
               </span>
 
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                  approvalStyles[approvalStatus] ||
-                  "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {approvalStatus}
-              </span>
+           <div className="flex flex-wrap items-center gap-2">
+  {/* Approval Status */}
+  <span
+    className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+      approvalStyles.approvalStatus ||
+      "bg-slate-100 text-slate-600"
+    }`}
+  >
+    {approvalStatus}
+  </span>
+
+  {/* Job Status */}
+  {jobStatus && (
+    <span
+      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+        jobStatusStyles[jobStatus] ||
+        "bg-slate-100 text-slate-600"
+      }`}
+    >
+      {jobStatus}
+    </span>
+  )}
+</div>
             </div>
 
             <h1 className="text-2xl font-bold capitalize text-slate-900 sm:text-3xl">
@@ -269,12 +291,12 @@ if (isError || !job) {
     />
   ) : (
     <div className="space-y-3">
-      {applications.map((application, index) => (
-        <ApplicationCard
-          key={application._id || index}
-          application={application}
-        />
-      ))}
+     {applications.map((application) => (
+  <ApplicationCard
+    key={application._id}
+    application={application}
+  />
+))}
     </div>
   )}
 </section>
@@ -283,6 +305,7 @@ if (isError || !job) {
 
         {/* Right Sidebar */}
         <aside className="space-y-5">
+          <JobActions id={id} job={job} />
           {/* Job Summary */}
           <section className="rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-sm">
             <h2 className="mb-5 font-bold text-slate-900">Job Overview</h2>
@@ -345,11 +368,13 @@ if (isError || !job) {
                 </h3>
 
                 <p className="mt-1 text-xs leading-5 text-slate-600">
-                  {approvalStatus === "approved"
-                    ? "Your job listing has been approved and is available to candidates."
-                    : approvalStatus === "pending"
-                      ? "Your job listing is waiting for admin review."
-                      : "Your job listing was not approved."}
+                { approvalStatus === "approved"
+  ? jobStatus === "closed"
+    ? "Your job listing is approved but currently closed."
+    : "Your job listing has been approved."
+  : approvalStatus === "pending"
+    ? "Your job listing is waiting for admin review."
+    : "Your job listing was not approved."}
                 </p>
               </div>
             </div>

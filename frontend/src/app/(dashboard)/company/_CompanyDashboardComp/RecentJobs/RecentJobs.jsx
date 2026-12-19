@@ -9,6 +9,7 @@ import {
   FiBriefcase,
   FiCalendar,
   FiDollarSign,
+  FiPlus,
 } from "react-icons/fi";
 import { LuBriefcaseBusiness } from "react-icons/lu";
 import RecentJobsSkeleton from "../CompanyDashboardSkeleton/CompanyDashboardSkeleton";

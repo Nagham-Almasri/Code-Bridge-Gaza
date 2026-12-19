@@ -45,7 +45,6 @@ const adminLinks = [
 const companyLinks = [
   { name: "Dashboard", href: "/company", icon: FiGrid },
   { name: "My Jobs", href: "/company/jobs", icon: FiBriefcase },
-  { name: "Applications", href: "/company/applications", icon: FiFileText },
   { name: "Company Profile", href: "/company/profile", icon: FiHome },
   { name: "Settings", href: "/company/settings", icon: FiSettings },
 ];
