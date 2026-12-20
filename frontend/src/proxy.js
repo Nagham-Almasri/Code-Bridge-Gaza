@@ -1,18 +1,37 @@
+
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 
-// Where each role lands after login.
-const homeByRole = {
-  USER: "/dashboard",
-  ADMIN: "/admin",
-  COMPANY: "/company",
+const roleRoutes = {
+  USER: [
+    "/profile",
+    "/dashboard",
+    "/jobs",
+    "/job",
+    "/courses",
+    "/course",
+    "/myEnrollment",
+    "/settings",
+    "/cv-generator",
+    "/ai-assistant",
+  ],
+
+  ADMIN: [
+    "/admin",
+  ],
+
+  COMPANY: [
+    "/company",
+  ],
 };
 
-// Areas that belong to a single role.
-const roleByArea = {
-  admin: "ADMIN",
-  company: "COMPANY",
-};
+function isAllowedRoute(pathname, routes) {
+  return routes.some(
+    (route) =>
+      pathname === route ||
+      pathname.startsWith(`${route}/`)
+  );
+}
 
 export async function proxy(req) {
   const token = await getToken({
@@ -20,17 +39,39 @@ export async function proxy(req) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
+  const { pathname } = req.nextUrl;
 
+  // Not logged in
   if (!token?.accessToken) {
-    return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.redirect(
+      new URL("/login", req.url)
+    );
   }
 
-  // Someone with another role goes back to their own home page.
-  const requiredRole = roleByArea[req.nextUrl.pathname.split("/")[1]];
+  const role = token.role;
 
-  if (requiredRole && token.role !== requiredRole) {
+  // Unknown role
+  if (!role || !roleRoutes[role]) {
     return NextResponse.redirect(
-      new URL(homeByRole[token.role] || "/", req.url)
+      new URL("/login", req.url)
+    );
+  }
+
+  // Check access
+  const allowed = isAllowedRoute(
+    pathname,
+    roleRoutes[role]
+  );
+
+  if (!allowed) {
+    const fallbackRoutes = {
+      USER: "/dashboard",
+      ADMIN: "/admin",
+      COMPANY: "/company",
+    };
+
+    return NextResponse.redirect(
+      new URL(fallbackRoutes[role], req.url)
     );
   }
 

@@ -33,7 +33,7 @@ const nextAuthConfig = {
     }
 
     const payload = await response.json();
-    
+ 
 
     if (!response.ok || !payload?.accessToken) {
       console.error("Login failed:", payload);

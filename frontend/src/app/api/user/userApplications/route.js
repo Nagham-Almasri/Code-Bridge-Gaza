@@ -27,6 +27,7 @@ export async function GET(request) {
 
     const payload = await response.json();
 
+  
 
     return NextResponse.json(payload, {
       status: response.status,

@@ -44,6 +44,7 @@ export async function GET(request, { params }) {
 
     const payload = await res.json().catch(() => null);
 
+ 
 
     if (!res.ok) {
       return NextResponse.json(

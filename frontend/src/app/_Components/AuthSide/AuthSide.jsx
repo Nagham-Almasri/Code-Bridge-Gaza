@@ -1,37 +1,49 @@
-
-import React from 'react'
-
 export default function AuthSide() {
   return (
-     <div className="relative hidden min-h-screen flex-1 items-center justify-center overflow-hidden bg-[#eef2ff] lg:flex">
-      <div className="absolute left-20 top-28 h-8 w-8 rounded-full bg-blue-400 shadow-xl shadow-blue-300/60" />
+    <aside className="relative hidden min-h-dvh min-w-0 items-center justify-center overflow-hidden bg-[#eef2ff] px-8 py-16 lg:flex xl:px-12">
 
-      <div className="absolute right-28 top-20 h-16 w-16 rotate-12 rounded-2xl border-[10px] border-blue-500 shadow-xl shadow-blue-300/60" />
+      {/* Decorative Shapes */}
 
-      <div className="absolute bottom-44 left-28 h-14 w-14 rotate-[-12deg] rounded-2xl border-[10px] border-violet-500 shadow-xl shadow-violet-300/60" />
+      <div className="pointer-events-none absolute left-[12%] top-[14%] size-6 rounded-full bg-blue-400 shadow-xl shadow-blue-300/60 xl:size-8" />
 
-      <div className="absolute right-20 top-[330px] h-24 w-24 rounded-full border-[9px] border-blue-400" />
+      <div className="pointer-events-none absolute right-[15%] top-[10%] size-12 rotate-12 rounded-2xl border-[7px] border-blue-500 shadow-xl shadow-blue-300/60 xl:size-16 xl:border-[10px]" />
 
-      <div className="absolute right-1/2 translate-x-1/2 top-60 h-72 w-72 rounded-full bg-gradient-to-br from-blue-500 to-violet-700 shadow-2xl shadow-violet-400/50">
-        <div className="flex h-full w-full items-center justify-center">
-          <div className="flex h-28 w-28 items-center justify-center rounded-full border-[10px] border-white">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border-[8px] border-white">
-              <div className="h-7 w-7 rounded-full bg-white" />
+      <div className="pointer-events-none absolute bottom-[18%] left-[12%] size-10 -rotate-12 rounded-xl border-[7px] border-violet-500 shadow-xl shadow-violet-300/60 xl:size-14 xl:rounded-2xl xl:border-[10px]" />
+
+      <div className="pointer-events-none absolute right-[8%] top-[43%] size-16 rounded-full border-[7px] border-blue-400 xl:size-24 xl:border-[9px]" />
+
+      {/* Main Content */}
+      <div className="relative z-10 flex w-full max-w-lg flex-col items-center gap-10 text-center xl:gap-14">
+
+        {/* Main Illustration */}
+        <div className="flex size-52 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-700 shadow-2xl shadow-violet-400/50 xl:size-64 2xl:size-72">
+
+          <div className="flex size-24 items-center justify-center rounded-full border-[8px] border-white xl:size-28 xl:border-[10px]">
+
+            <div className="flex size-14 items-center justify-center rounded-full border-[6px] border-white xl:size-16 xl:border-[8px]">
+
+              <div className="size-6 rounded-full bg-white xl:size-7" />
+
             </div>
+
           </div>
+
         </div>
-      </div>
 
-      <div className="absolute bottom-30 text-center">
-        <h2 className="text-3xl font-extrabold text-slate-900">
-          Welcome Back!
-        </h2>
+        {/* Text */}
+        <div className="max-w-md">
 
-        <p className="mt-4 text-lg font-medium text-slate-500">
-          Continue your career development journey
-        </p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 xl:text-3xl 2xl:text-4xl">
+            Welcome Back!
+          </h2>
+
+          <p className="mt-4 text-base font-medium leading-7 text-slate-500 xl:text-lg">
+            Continue your career development journey
+          </p>
+
+        </div>
+
       </div>
-    </div>
+    </aside>
   );
-  
 }
