@@ -116,7 +116,7 @@ const isBusy = isApproving || isRejecting || isDeleting;
 
 function handleDelete() {
   const confirmed = window.confirm(
-    `Are you sure you want to delete "${job.title}"? Its applications will be deleted too.`
+    `Are you sure you want to delete "${job?.title}"? Its applications will be deleted too.`
   );
 
   if (confirmed) deleteMutate();
