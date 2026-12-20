@@ -10,11 +10,11 @@ export default function HomeNavbar() {
 
   const navLinks = [
     { label: "Home", href: "/" },
-    { label: "Features", href: "#features" },
+    { label: "Features", href: "/#features" },
     { label: "Jobs", href: "/jobs" },
     { label: "Courses", href: "/courses" },
     { label: "AI Assistant", href: "/ai-assistant" },
-    { label: "Add Job", href: "/add-job" },
+    { label: "Add Job", href: "/company/jobs/new" },
   ];
 
   const closeMenu = () => {

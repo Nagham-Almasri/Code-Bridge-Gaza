@@ -7,7 +7,6 @@ import { getTokenFun } from "@/utilities/getTokenFun";
 export async function uploadPhotoFn(formData) {
     const token = await getTokenFun()
   try {
-    console.log('token', token);
     
 
     const data = await fetch(`${process.env.API}profile/me/photo`, {
@@ -23,7 +22,6 @@ export async function uploadPhotoFn(formData) {
     if (!data.ok) {
       throw new Error(payload.message || "Upload failed");
     }
-console.log('payload',payload);
 
     return payload;
 

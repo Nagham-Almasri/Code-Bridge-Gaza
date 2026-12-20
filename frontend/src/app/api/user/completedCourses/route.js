@@ -27,7 +27,6 @@ export async function GET(request) {
     );
 
     const payload = await response.json();
-    console.log('completed courses', payload);
     
 
     if (!response.ok) {

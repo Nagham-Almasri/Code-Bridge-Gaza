@@ -26,8 +26,6 @@ export async function GET(request) {
 
   const payload = await response.json();
 
-  console.log("cv resp:", response.status);
-  console.log("cv payload:", payload);
 
   if (!response.ok) {
     return NextResponse.json(payload, {

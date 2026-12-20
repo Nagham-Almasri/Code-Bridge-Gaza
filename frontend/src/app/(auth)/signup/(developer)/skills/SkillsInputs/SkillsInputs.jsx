@@ -86,7 +86,7 @@ updateSkills(data);
 } 
   else{
       setTimeout(()=>{
-     toast.error('This user already have an account', {position:'top-right' , style : {padding:'0.5rem'}})
+     toast.error(result?.message || 'Something went wrong. Please try again.', {position:'top-right' , style : {padding:'0.5rem'}})
   },500)
    setIsLoading(false)
 
@@ -151,11 +151,11 @@ updateSkills(data);
 
     <span>
       I agree to the{" "}
-      <a href="#" className="font-bold text-violet-600">
+      <a href="/terms" target="_blank" className="font-bold text-violet-600">
         Terms & Conditions
       </a>
       {" "}and{" "}
-      <a href="#" className="font-bold text-violet-600">
+      <a href="/privacy-policy" target="_blank" className="font-bold text-violet-600">
         Privacy Policy
       </a>.
     </span>

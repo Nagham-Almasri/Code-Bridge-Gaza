@@ -15,29 +15,6 @@ import Footer from "./_Components/Footer/Footer";
 export default function Home() {
 
   
-  const pagesLinks = [
-    { label: "Home", href: "/" },
-    { label: "Features", href: "#features" },
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "Jobs", href: "/jobs" },
-    { label: "Courses", href: "/courses" },
-  ];
-
-  const resourcesLinks = [
-    { label: "Career Assistant", href: "/ai-assistant" },
-    { label: "CV Generator", href: "/cv-generator" },
-    { label: "Career Tips", href: "/career-tips" },
-    { label: "Learning Paths", href: "/learning-paths" },
-    { label: "Support", href: "/support" },
-  ];
-
-  const companyLinks = [
-    { label: "About Us", href: "#about" },
-    { label: "Contact", href: "/contact" },
-    { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Terms & Conditions", href: "/terms" },
-  ];
-   
   const mainServices = [
   {
     title: "Skill Analysis",
@@ -327,7 +304,7 @@ const companyFeatures = [
 
               {/* Button */}
               <Link
-                href="/add-job"
+                href="/company/jobs/new"
                 className="mt-8 inline-flex h-13 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-8 text-sm font-extrabold text-white shadow-lg shadow-violet-300/70 transition hover:scale-[1.03]"
               >
                 Post a Job
@@ -402,10 +379,10 @@ const companyFeatures = [
             </Link>
 
             <Link
-              href="/contact"
+              href="/support"
               className="flex px-5 py-3 items-center justify-center rounded-2xl border-2 border-violet-100 bg-white px-10 text-md font-semibold text-slate-500 transition-all duration-200 hover:border-violet-300 hover:text-violet-600"
             >
-              Contact Us
+              Get Help
             </Link>
           </div>
         </div>

@@ -93,8 +93,6 @@ export default function AiAssistantView() {
 
       const payload = await res.json();
 
-      console.log("Messages Status:", res.status);
-      console.log("Messages Response:", payload);
 
       if (!res.ok) {
         throw new Error(
@@ -130,7 +128,6 @@ export default function AiAssistantView() {
     mutationFn: chatFn,
 
     onSuccess: async (payload, variables) => {
-      console.log("Chat Response:", payload);
 
       // Backend response:
       // payload.conversation.id

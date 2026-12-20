@@ -11,7 +11,6 @@ export async function getTokenFun(){
         secret:process.env.NEXTAUTH_SECRET,
         token:nextAuthToken
     })
-    console.log(decodedCookie);
     
    
 

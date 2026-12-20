@@ -1,30 +1,34 @@
 "use server";
 
-
 export async function handleSignup(formData) {
   try {
- 
-  const data = await fetch(`${process?.env?.API}auth/register`, {
-    method:'POST', 
-    body: JSON.stringify(formData), 
-    headers: {
-          "Content-Type": "application/json",
-        }
-  })
-  const payload = await data.json()
+    const response = await fetch(`${process.env.API}auth/register`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    });
 
-if(payload?.success === true){
+    const payload = await response.json();
+
+    if (!response.ok) {
+      const message = Array.isArray(payload?.message)
+      ? payload.message.join(", ")
+      : payload?.message;
+
+      return { success: false, message };
+    }
+
     return {
-        success: true,
-        email: payload?.results.user.email,
-        message : payload?.results?.message
-      };
-    }
-    else if (payload?.statusCode == 409){
-        return false;
-    }
-
-  } catch (error) {
-  toast.error(error?.message)
+      success: true,
+      email: payload?.results?.user?.email,
+      message: payload?.results?.message,
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Something went wrong. Please try again.",
+    };
   }
 }
