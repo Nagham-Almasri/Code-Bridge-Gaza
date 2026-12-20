@@ -88,7 +88,7 @@ export default function LatestCourses() {
 
               {/* View */}
               <Link
-                href={`/courses/${enrollment?.course?._id}`}
+                href={`/myEnrollment/${enrollment?.course?._id}`}
                 className="shrink-0 rounded-xl bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-600 transition hover:bg-violet-100"
               >
                 View

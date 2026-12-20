@@ -53,17 +53,6 @@ export default function UserActions({ id, user }) {
             : oldUser
       );
 
-      // Update Users List Cache
-      queryClient.setQueryData(
-        ["adminRecentUsers"],
-        (oldUsers) =>
-          oldUsers?.map((item) =>
-            item._id === id
-              ? { ...item, status: variables.status }
-              : item
-          )
-      );
-
       // Refresh Queries
       await Promise.all([
         queryClient.invalidateQueries({
@@ -71,7 +60,11 @@ export default function UserActions({ id, user }) {
         }),
 
         queryClient.invalidateQueries({
-          queryKey: ["adminRecentUsers"],
+          queryKey: ["adminUsers"],
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: ["adminDashboard"],
         }),
       ]);
     },
@@ -98,18 +91,12 @@ export default function UserActions({ id, user }) {
         queryKey: ["adminUserDetails", id],
       });
 
-      // Remove User From List Cache
-      queryClient.setQueryData(
-        ["adminRecentUsers"],
-        (oldUsers) =>
-          oldUsers?.filter((item) => item._id !== id)
-      );
-
       router.replace("/admin/users");
 
-      await queryClient.invalidateQueries({
-        queryKey: ["adminRecentUsers"],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["adminUsers"] }),
+        queryClient.invalidateQueries({ queryKey: ["adminDashboard"] }),
+      ]);
     },
 
     onError: (error) => {

@@ -52,9 +52,7 @@ const { mutate, isPending } = useMutation({
 
   onSuccess: () => {
     toast.success("Job added successfully");
-      queryClient.invalidateQueries({
-        queryKey: ["companyJobs", "adminJobs",'jobs'],
-      });
+    queryClient.invalidateQueries({ queryKey: ["companyJobs"] });
 
     router.push("/company/jobs");
   },

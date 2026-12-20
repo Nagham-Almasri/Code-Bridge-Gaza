@@ -140,7 +140,7 @@ const jobStatusStyles = {
   {/* Approval Status */}
   <span
     className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-      approvalStyles.approvalStatus ||
+      approvalStyles[approvalStatus] ||
       "bg-slate-100 text-slate-600"
     }`}
   >
