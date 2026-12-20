@@ -7,25 +7,31 @@ import { toast } from 'react-toastify';
 export default function DeleteCourseBtn({children , id , cls}) {
 const queryClient = useQueryClient();
 
-const { mutate: deleteCourseMutation, isPending } = useMutation({
-  mutationFn: deleteCourse,
+const { mutate, isPending } = useMutation({
+  mutationFn: async (id) => {
+    const response = await deleteCourse(id);
 
-  onSuccess: () => {
-    queryClient.invalidateQueries(["adminCourses",'recommend courses','enrollmentsCourses']);
+    if (!response.success) {
+      throw new Error(response.message);
+    }
 
-    queryClient.invalidateQueries({
-      queryKey: ["courseDetails", id],
+    return response;
+  },
+
+  onSuccess: async (response) => {
+    toast.success(response.message);
+
+    await queryClient.invalidateQueries({
+      queryKey: ["adminCourses",'recommend courses','enrollmentsCourses'],
     });
-
-    toast.success("Course deleted successfully");
   },
 
   onError: (error) => {
-    toast.error(error.message || "Failed to delete course");
+    toast.error(error.message);
   },
 });
   return (
-    <div  onClick={() => !isPending && deleteCourseMutation(id)}
+    <div  onClick={() => !isPending && mutate(id)}
     className={`${cls} ${isPending ? "opacity-50 pointer-events-none" : ""}`}>{children}</div>
   )
 }
