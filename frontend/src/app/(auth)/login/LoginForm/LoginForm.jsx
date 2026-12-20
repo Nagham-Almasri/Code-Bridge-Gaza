@@ -36,7 +36,7 @@ export default function LoginForm() {
      
     const updatedSession = await getSession();
 
-    console.log("Login Session:", updatedSession);
+   
 
     const role = updatedSession?.user?.role;
 
