@@ -2,7 +2,10 @@
 "use client";
 
 import { handleCVData } from "@/app/apis/cv/cvData.action";
-import { useQuery } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useRef } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -10,7 +13,8 @@ import { FiBookOpen, FiPlus, FiBriefcase, FiTrash2 } from "react-icons/fi";
 import { toast } from "react-toastify";
 
 export default function CVDataInputs() {
-  const router = useRouter()
+  const router = useRouter();
+  const queryClient = useQueryClient();
   // previous data
 const {
   data: cvResponse,
@@ -19,16 +23,26 @@ const {
   error,
 } = useQuery({
   queryKey: ["cv"],
+
   queryFn: async () => {
-    const response = await fetch("/api/user/cv");
+    const response = await fetch("/api/user/cv", {
+      cache: "no-store",
+    });
+
+    const payload = await response.json();
 
     if (!response.ok) {
-      throw new Error("Failed to fetch CV data");
+      throw new Error(
+        payload?.message || "Failed to fetch CV data"
+      );
     }
 
-    return response.json();
+    return payload;
   },
+
+  refetchOnMount: "always",
 });
+
 const cv = cvResponse?.results;
 
 
@@ -71,7 +85,7 @@ const cv = cvResponse?.results;
 const hasReset = useRef(false);
 
 useEffect(() => {
-  if (!cvResponse?.success || hasReset.current) return;
+  if (!cvResponse?.results || hasReset.current) return;
 
   const cv = cvResponse.results;
 
@@ -153,17 +167,36 @@ useEffect(() => {
 async function handleData(data) {
   try {
     const payload = await handleCVData(data);
-    setTimeout(()=>{
-  
-  toast.success(payload?.message, {position:'top-right'})
-  router.push("/cv-generator/cv-preview");
 
-    },500)
+    if (payload?.success === false) {
+      throw new Error(
+        payload?.message || "Failed to save CV"
+      );
+    }
+
+    await queryClient.invalidateQueries({
+      queryKey: ["cv"],
+    });
+
+    await queryClient.invalidateQueries({
+      queryKey: ["userProfile"],
+    });
+
+    toast.success(
+      payload?.message || "CV saved successfully",
+      {
+        position: "top-right",
+      }
+    );
+
+    router.push("/cv-generator/cv-preview");
+
   } catch (error) {
-    toast.error(error.message);
+    toast.error(
+      error?.message || "Failed to save CV"
+    );
   }
 }
-
   const inputClass =
     "h-13 w-full rounded-xl border border-slate-200 px-5 text-[14px] text-slate-900 outline-none transition focus:border-violet-400";
 

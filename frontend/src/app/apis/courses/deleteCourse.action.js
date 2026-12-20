@@ -49,7 +49,7 @@ export async function deleteCourse(id) {
     };
 
   } catch (error) {
-    console.error("Delete Course Error:", error);
+    
 
     return {
       success: false,
