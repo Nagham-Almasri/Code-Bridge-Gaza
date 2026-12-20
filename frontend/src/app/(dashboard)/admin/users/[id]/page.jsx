@@ -1,4 +1,4 @@
-import UserDetailsView from "./_UserDetailsComp/UserDetailsView/UserDetailsView";
+import UserDetailsView from "./_UsersDetailsComp/UserDetailsView/UserDetailsView";
 
 export default async function page({ params }) {
   const { id } = await params;

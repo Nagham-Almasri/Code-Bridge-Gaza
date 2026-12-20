@@ -6,6 +6,7 @@ import {  useQuery } from '@tanstack/react-query';
 import ProfilePhotoCom from '@/app/_Components/ProfilePhotoCom/ProfilePhotoCom';
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import ProfileSkeleton from "./ProfileSkeleton";
+import { uploadPhotoFn } from "@/app/apis/user/actions/uploadphoto.action";
 
 
 
@@ -204,55 +205,75 @@ if (isError) {
                   
                
 {/* Experience */}
-<div className="rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm">
+<div className="min-w-0 rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm">
 
   <div className="mb-6 flex items-center gap-4">
+
     <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
       <FiBriefcase className="text-2xl" />
     </div>
 
-    <div>
-      <h3 className="text-lg font-semibold text-slate-950">
-        Experience
-      </h3>
+    <h3 className="text-lg font-semibold text-slate-950">
+      Experience
+    </h3>
 
-      
-    </div>
   </div>
 
   {data?.results?.experience?.length > 0 ? (
-    <div className="space-y-6">
+
+    <div className="min-w-0 space-y-6">
+
       {data.results.experience.map((item, index) => (
+
         <div
-          key={index}
-          className="border-l-2 border-blue-200 pl-5"
+          key={item._id || index}
+          className="min-w-0 border-l-2 border-blue-200 pl-4"
         >
-          <h4 className="text-base font-bold text-slate-900">
+
+          <h4 className="wrap-anywhere text-base font-bold text-slate-900">
             {item.jobTitle}
           </h4>
 
-          <p className="mt-1 text-sm font-semibold text-blue-600">
+          <p className="mt-1 wrap-anywhere text-sm font-semibold text-blue-600">
             {item.company}
           </p>
 
-          <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
-            {item.duration && <span>{item.duration}</span>}
-            {item.location && <span>• {item.location}</span>}
+          <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
+
+            {item.duration && (
+              <span className="wrap-anywhere">
+                {item.duration}
+              </span>
+            )}
+
+            {item.location && (
+              <span className="wrap-anywhere">
+                • {item.location}
+              </span>
+            )}
+
           </div>
 
           {item.description && (
-            <p className="mt-3 text-sm leading-6 text-slate-500">
+            <p className="mt-3 whitespace-pre-wrap wrap-anywhere text-sm leading-6 text-slate-500">
               {item.description}
             </p>
           )}
+
         </div>
+
       ))}
+
     </div>
+
   ) : (
+
     <p className="py-5 text-center text-sm text-slate-400">
       No work experience added yet.
     </p>
+
   )}
+
 </div>
 
             

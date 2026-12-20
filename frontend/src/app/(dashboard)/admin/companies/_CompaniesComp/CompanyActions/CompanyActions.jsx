@@ -13,9 +13,9 @@ import {
 
 import { toast } from "react-toastify";
 
-import { updateCompanyStatus } from "@/app/apis/admin/updateCompanyStatus.action";
-import { verifyCompany } from "@/app/apis/admin/verifyCompany.action";
-import { deleteCompany } from "@/app/apis/admin/deleteCompany.action";
+import { updateCompanyStatus } from "@/app/apis/adminCompaniesManage/updateCompanyStatus.action";
+import { verifyCompany } from "@/app/apis/adminCompaniesManage/verifyCompany.action";
+import { deleteCompany } from "@/app/apis/adminCompaniesManage/deleteCompany.action";
 
 export default function CompanyActions({
   company,

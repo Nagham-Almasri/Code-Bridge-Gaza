@@ -18,11 +18,19 @@ export async function GET(request) {
 
     const { searchParams } = new URL(request.url);
 
+    // Get query parameters
+    const search = searchParams.get("search") || "";
+    const status = searchParams.get("status") || "";
+    const major = searchParams.get("major") || "";
     const sort = searchParams.get("sort") || "newest";
     const page = searchParams.get("page") || "1";
     const limit = searchParams.get("limit") || "10";
 
+    // Build backend query
     const query = new URLSearchParams({
+      search,
+      status,
+      major,
       sort,
       page,
       limit,
@@ -31,6 +39,7 @@ export async function GET(request) {
     const response = await fetch(
       `${process.env.API}admin/users?${query.toString()}`,
       {
+        method: "GET",
         headers: {
           Authorization: `ADMIN ${token.accessToken}`,
         },
@@ -47,11 +56,12 @@ export async function GET(request) {
     }
 
     return NextResponse.json(payload);
+
   } catch (error) {
     console.error("Admin users API error:", error);
 
     return NextResponse.json(
-      { message: "Something went wrong" },
+      { message: error.message || "Something went wrong" },
       { status: 500 }
     );
   }

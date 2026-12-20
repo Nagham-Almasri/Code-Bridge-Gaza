@@ -49,8 +49,7 @@ export default function ChatMessages({
 
           <ChatMessagesSkeleton />
 
-        ) : isError ? (
-
+        ) : isError && messages.length === 0 && !pendingMessage ? (
           <StatesHandler
             type="error"
             title="Unable to load messages"
@@ -77,30 +76,29 @@ export default function ChatMessages({
 
         ) : (
 
-          <>
-            {messages.map((message, index) => (
-              <MessageBubble
-                key={message._id || index}
-                message={message}
-              />
-            ))}
+<>
+  {messages.map((message, index) => (
+    <MessageBubble
+      key={message.id || message._id || index}
+      message={message}
+    />
+  ))}
 
-            {/* Temporary User Message */}
-            {pendingMessage &&
-              messages[messages.length - 1]?.content !==
-                pendingMessage && (
-                <MessageBubble
-                  message={{
-                    role: "user",
-                    content: pendingMessage,
-                  }}
-                />
-              )}
+  {/* Temporary User Message */}
+  {pendingMessage && (
+    <MessageBubble
+      message={{
+        role: "user",
+        content: pendingMessage,
+      }}
+    />
+  )}
 
-            {/* AI Thinking */}
-            {isSending && <ThinkingIndicator />}
-
-          </>
+  {/* AI Thinking */}
+  {isSending && pendingMessage && (
+    <ThinkingIndicator />
+  )}
+</>
 
         )}
 
@@ -115,7 +113,6 @@ export default function ChatMessages({
 
 // ========================================
 // Message Bubble
-// ========================================
 
 function MessageBubble({ message }) {
   const [isCopied, setIsCopied] = useState(false);

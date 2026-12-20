@@ -6,12 +6,15 @@ import {
   FiShare2,
   FiEdit,
   FiDownload,
+  FiLoader,
 } from "react-icons/fi";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { pdf } from "@react-pdf/renderer";
 import CVDocument from "../CVDocument/CVDocument";
 import { uploadCV } from "@/app/apis/cv/uploadcv.action";
 import { toast } from "react-toastify";
+import CVPreviewSkeleton from "../CVPreviewSkeleton/CVPreviewSkeleton";
+import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 export default function CVPreview() {
   const [copied, setCopied] = useState(false);
@@ -20,22 +23,28 @@ export default function CVPreview() {
 const {
   data: cvResponse,
   isLoading,
+  isFetching,
   isError,
   error,
+  refetch,
 } = useQuery({
   queryKey: ["cv"],
+
   queryFn: async () => {
     const response = await fetch("/api/user/cv");
+    const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error("Failed to fetch CV data");
+    if (!response.ok || data.success === false) {
+      throw new Error(
+        data.message || "Failed to fetch CV data"
+      );
     }
 
-    return response.json();
+    return data;
   },
 });
-const cv = cvResponse?.results;
 
+const cv = cvResponse?.results;
 
 //   mutate cv
 const uploadMutation = useMutation({
@@ -87,26 +96,68 @@ const handleDownload = async () => {
     setIsGenerating(false);
   }
 };
-// loading
-if (isLoading) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <p className="text-sm font-medium text-gray-600">
-        Loading your CV...
-      </p>
-    </div>
-  );
-}
 
-if (isError || !cvResponse?.success || !cv) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <p className="text-sm font-medium text-red-500">
-        {error?.message || "Failed to load CV"}
-      </p>
-    </div>
-  );
-}
+  // Loading State
+  if (isLoading) {
+    return (
+      <StatesHandler
+        type="loading"
+        skeleton={<CVPreviewSkeleton />}
+      />
+    );
+  }
+
+  // Error State
+  if (isError) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center px-4">
+
+        <StatesHandler
+          type="error"
+          title="Couldn't load your CV"
+          description={
+            error?.message ||
+            "Something went wrong while loading your CV."
+          }
+          action={
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-50"
+            >
+              {isFetching ? "Retrying..." : "Try Again"}
+            </button>
+          }
+        />
+
+      </div>
+    );
+  }
+
+  // Empty State
+  if (!cv) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center px-4">
+
+        <StatesHandler
+          type="empty"
+          icon={FiFileText}
+          title="No CV created yet"
+          description="Create your professional CV to preview and download it."
+          action={
+            <Link
+              href="/cv-generator"
+              className="inline-flex rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
+            >
+              Create Your CV
+            </Link>
+          }
+        />
+
+      </div>
+    );
+  }
 
 
 const cvData = {
@@ -182,15 +233,21 @@ const cvData = {
   type="button"
   onClick={handleDownload}
   disabled={isGenerating || uploadMutation.isPending}
-  className="flex h-11 items-center gap-2 rounded-lg bg-[#263F91] px-5 text-sm font-semibold text-white transition hover:bg-[#1e3275] disabled:opacity-60"
+  className="flex h-11 items-center gap-2 rounded-lg bg-[#263F91] px-5 text-sm font-semibold text-white transition hover:bg-[#1e3275] disabled:cursor-not-allowed disabled:opacity-60"
 >
-  <FiDownload />
-  {isGenerating
-    ? "Preparing PDF..."
-    : uploadMutation.isPending
-      ? "Uploading CV..."
+  {isGenerating || uploadMutation.isPending ? (
+    <FiLoader className="animate-spin" />
+  ) : (
+    <FiDownload />
+  )}
+
+  {uploadMutation.isPending
+    ? "Uploading CV..."
+    : isGenerating
+      ? "Preparing PDF..."
       : "Download PDF"}
 </button>
+
       </div>
 
       {/* CV Paper */}

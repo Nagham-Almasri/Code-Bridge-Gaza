@@ -3,32 +3,46 @@ import { getToken } from "next-auth/jwt";
 
 export async function GET(request) {
   try {
-     const token = await getToken({ 
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,})
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET,
+    });
 
-    const { searchParams } = new URL(request.url);
+    if (!token?.accessToken) {
+      return NextResponse.json(
+        { message: "Please login first" },
+        { status: 401 }
+      );
+    }
+
+    const searchParams = request.nextUrl.searchParams;
 
     const params = new URLSearchParams();
 
-   
-const search = searchParams.get("search");
-const category = searchParams.get("category");
-const level = searchParams.get("level");
-const status = searchParams.get("status");
+    const search = searchParams.get("search");
+    const category = searchParams.get("category");
+    const level = searchParams.get("level");
 
-if (search) params.append("search", search);
-if (category) params.append("category", category);
-if (level) params.append("level", level);
-if (status) params.append("status", status);
+    if (search?.trim()) {
+      params.set("search", search.trim());
+    }
 
+    if (category) {
+      params.set("category", category);
+    }
+
+    if (level) {
+      params.set("level", level);
+    }
+
+    const query = params.toString();
 
     const response = await fetch(
-      `${process.env.API}courses?${params.toString()}`,
+      `${process.env.API}courses${query ? `?${query}` : ""}`,
       {
         method: "GET",
         headers: {
-          Authorization: `USER ${token?.accessToken}`,
+          Authorization: `USER ${token.accessToken}`,
         },
         cache: "no-store",
       }
@@ -45,10 +59,12 @@ if (status) params.append("status", status);
     return NextResponse.json(payload);
 
   } catch (error) {
+    console.error("Courses API error:", error);
+
     return NextResponse.json(
       {
         success: false,
-        message: error.message || "Server error",
+        message: "Failed to fetch courses",
       },
       { status: 500 }
     );

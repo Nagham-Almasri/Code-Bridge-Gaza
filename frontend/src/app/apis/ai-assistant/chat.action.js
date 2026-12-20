@@ -35,6 +35,9 @@ export async function chatFn({ message, conversationId }) {
 
   const payload = await res.json().catch(() => null);
 
+console.log("Chat API Status:", res.status);
+console.log("Chat API Response:", JSON.stringify(payload, null, 2));
+
   if (!res.ok) {
     throw new Error(
       payload?.message || "Failed to send message"

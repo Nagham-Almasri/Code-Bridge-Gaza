@@ -9,16 +9,7 @@ import { MdOutlinePalette } from "react-icons/md";
 export default function CoursesHero() {
   return (
     <section>
-      {/* Page Title */}
-      <div className="mb-10">
-        <h1 className="text-[28px] font-extrabold tracking-tight text-slate-950">
-          Learning Courses
-        </h1>
 
-        <p className="mt-1 text-[14px] font-medium text-slate-500">
-          Personalized recommendations to boost your skills
-        </p>
-      </div>
 
       {/* Hero */}
       <div className="relative overflow-hidden rounded-[23px] bg-gradient-to-r from-[#294CA5] via-[#4545B7] to-[#6732B6] px-8 py-8 text-white">

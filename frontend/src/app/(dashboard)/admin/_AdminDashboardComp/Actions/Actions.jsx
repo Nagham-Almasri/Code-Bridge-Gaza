@@ -6,7 +6,7 @@ import {
   FiBarChart2,
   FiSettings,
 } from "react-icons/fi";
-
+import { FiHome } from "react-icons/fi";
 const actions = [
   {
     title: "Add Course",
@@ -24,6 +24,11 @@ const actions = [
     href: "/admin/reports",
     icon: FiBarChart2,
   },
+  {
+  title: "Manage Companies",
+  href: "/admin/companies",
+  icon: FiHome,
+},
 ];
 
 export default function Actions() {

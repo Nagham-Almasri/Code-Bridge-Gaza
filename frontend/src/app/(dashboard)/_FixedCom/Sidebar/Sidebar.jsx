@@ -8,8 +8,7 @@ import { signOut, useSession } from "next-auth/react";
 import Logo from "../../../_Components/Logo/Logo";
 
 import { FiBarChart2 } from "react-icons/fi";
-import { LuGraduationCap } from "react-icons/lu";
-
+import { LuGraduationCap, LuBuilding2 } from "react-icons/lu";
 import {
   FiGrid,
   FiUser,
@@ -38,6 +37,7 @@ const userLinks = [
 const adminLinks = [
   { name: "Overview", href: "/admin", icon: FiShield },
   { name: "Users Management", href: "/admin/users", icon: FiUsers },
+  { name: "Companies Management", href: "/admin/companies", icon: LuBuilding2 },
   { name: "Jobs Management", href: "/admin/jobs", icon: FiBriefcase },
   { name: "Courses Management", href: "/admin/courses", icon: LuGraduationCap },
   { name: "Reports", href: "/admin/reports", icon: FiBarChart2 },

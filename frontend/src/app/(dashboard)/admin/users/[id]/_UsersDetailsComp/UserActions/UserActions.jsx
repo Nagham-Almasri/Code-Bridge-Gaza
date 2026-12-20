@@ -17,8 +17,8 @@ import {
 
 import { toast } from "react-toastify";
 
-import { updateUserStatus } from "@/app/apis/admin/updateUserStatus.action";
-import { deleteUser } from "@/app/apis/admin/deleteUser.action";
+import { updateUserStatus } from "@/app/apis/adminUsersManage/updateUserStatus.action";
+import { deleteUser } from "@/app/apis/adminUsersManage/deleteUser.action";
 
 export default function UserActions({ id, user }) {
   const router = useRouter();

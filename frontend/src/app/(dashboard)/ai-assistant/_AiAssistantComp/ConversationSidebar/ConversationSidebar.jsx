@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -28,10 +29,11 @@ import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 import { renameConversation } from "@/app/apis/ai-assistant/renameConversation.action";
 import { deleteConversation } from "@/app/apis/ai-assistant/deleteConversation.action";
+
 import ConversationSidebarSkeleton from "../ConversationSidebarSkeleton/ConversationSidebarSkeleton";
 
 export default function ConversationSidebar({
-  conversations,
+  conversations = [],
   activeConversationId,
   isLoading,
   isError,
@@ -44,6 +46,7 @@ export default function ConversationSidebar({
 }) {
   const [search, setSearch] = useState("");
 
+  // Search Conversations
   const filteredConversations = conversations.filter(
     (conversation) =>
       (conversation.title || "New Conversation")
@@ -106,7 +109,7 @@ export default function ConversationSidebar({
 
       </div>
 
-      {/* Conversations */}
+      {/* Conversations List */}
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
 
         <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -114,14 +117,15 @@ export default function ConversationSidebar({
         </p>
 
         {isLoading ? (
-  <ConversationSidebarSkeleton />
 
+          <ConversationSidebarSkeleton />
 
         ) : isError ? (
 
           <StatesHandler
             type="error"
             title="Unable to load chats"
+            description="Something went wrong while loading conversations."
             action={
               <button
                 type="button"
@@ -155,16 +159,18 @@ export default function ConversationSidebar({
           <div className="space-y-1">
 
             {filteredConversations.map((conversation) => (
+
               <ConversationItem
-                key={conversation._id}
+                key={conversation.id}
                 conversation={conversation}
                 isActive={
-                  activeConversationId === conversation._id
+                  activeConversationId === conversation.id
                 }
                 onSelect={onSelect}
                 onDeleted={onDeleted}
                 disabled={disabled}
               />
+
             ))}
 
           </div>
@@ -216,11 +222,13 @@ function ConversationItem({
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+
   const [title, setTitle] = useState(
     conversation.title || ""
   );
 
-  const id = conversation._id;
+  // IMPORTANT: API returns id, not _id
+  const id = conversation.id;
 
   // Rename Conversation
   const {
@@ -232,16 +240,17 @@ function ConversationItem({
     onSuccess: async () => {
       toast.success("Conversation renamed");
 
+      setIsEditing(false);
+      setIsMenuOpen(false);
+
       await queryClient.invalidateQueries({
         queryKey: ["aiConversations"],
       });
-
-      setIsEditing(false);
     },
 
     onError: (error) => {
       toast.error(
-        error.message || "Failed to rename conversation"
+        error?.message || "Failed to rename conversation"
       );
     },
   });
@@ -250,7 +259,6 @@ function ConversationItem({
   const {
     mutate: removeChat,
     isPending: isDeleting,
-    isSuccess: isDeleted,
   } = useMutation({
     mutationFn: deleteConversation,
 
@@ -274,16 +282,17 @@ function ConversationItem({
 
     onError: (error) => {
       toast.error(
-        error.message || "Failed to delete conversation"
+        error?.message || "Failed to delete conversation"
       );
     },
   });
 
   const isPending =
-    disabled || isRenaming || isDeleting || isDeleted;
+    disabled || isRenaming || isDeleting;
 
+  // Rename
   function handleRename() {
-    if (!title.trim() || isPending) return;
+    if (!title.trim() || isPending || !id) return;
 
     renameChat({
       conversationId: id,
@@ -291,12 +300,14 @@ function ConversationItem({
     });
   }
 
+  // Delete
   function handleDelete() {
-    if (isPending) return;
+    if (isPending || !id) return;
 
     removeChat(id);
   }
 
+  // Start Editing
   function startEditing() {
     setTitle(conversation.title || "");
     setIsEditing(true);
@@ -393,6 +404,7 @@ function ConversationItem({
             }
             className="shrink-0 rounded-lg p-1.5 transition hover:bg-violet-100 disabled:opacity-50"
           >
+
             {isDeleting ? (
               <FiLoader
                 size={17}
@@ -401,6 +413,7 @@ function ConversationItem({
             ) : (
               <FiMoreHorizontal size={17} />
             )}
+
           </button>
 
         </div>
@@ -428,6 +441,7 @@ function ConversationItem({
             onClick={handleDelete}
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
           >
+
             {isDeleting ? (
               <FiLoader
                 size={14}

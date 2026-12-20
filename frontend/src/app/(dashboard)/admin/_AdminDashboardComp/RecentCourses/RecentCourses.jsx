@@ -87,9 +87,19 @@ export default function RecentCourses() {
                 key={course._id}
                 className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_10px_35px_rgba(30,50,100,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
-                <div className="flex h-[100px] items-center justify-center bg-gradient-to-r from-blue-500 to-violet-600 text-white">
-                  <FiBookOpen className="text-3xl" />
-                </div>
+                <div className="h-[140px] overflow-hidden bg-slate-100">
+  {course.imageUrl ? (
+    <img
+      src={course.imageUrl}
+      alt={course.title}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <div className="flex h-full items-center justify-center bg-gradient-to-r from-blue-500 to-violet-600 text-white">
+      <FiBookOpen className="text-3xl" />
+    </div>
+  )}
+</div>
 
                 <div className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">

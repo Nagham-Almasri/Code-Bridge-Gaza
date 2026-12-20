@@ -14,6 +14,13 @@ export async function GET(request, { params }) {
       );
     }
 
+    if (!id) {
+      return NextResponse.json(
+        { message: "Conversation ID is required" },
+        { status: 400 }
+      );
+    }
+
     const searchParams = request.nextUrl.searchParams;
 
     const page = searchParams.get("page") || "1";
@@ -27,6 +34,7 @@ export async function GET(request, { params }) {
     const res = await fetch(
       `${process.env.API}ai-assistant/conversations/${id}/messages?${queryParams}`,
       {
+        method: "GET",
         headers: {
           Authorization: `USER ${token}`,
         },
@@ -36,12 +44,18 @@ export async function GET(request, { params }) {
 
     const payload = await res.json().catch(() => null);
 
+    console.log("Conversation ID:", id);
+    console.log("Messages API Status:", res.status);
+    console.log(
+      "Messages API Response:",
+      JSON.stringify(payload, null, 2)
+    );
+
     if (!res.ok) {
       return NextResponse.json(
         {
           message:
-            payload?.message ||
-            "Failed to fetch messages",
+            payload?.message || "Failed to fetch messages",
         },
         { status: res.status }
       );
@@ -56,7 +70,9 @@ export async function GET(request, { params }) {
 
     return NextResponse.json(payload);
 
-  } catch {
+  } catch (error) {
+    console.error("Get Messages Error:", error);
+
     return NextResponse.json(
       { message: "Failed to fetch messages" },
       { status: 500 }

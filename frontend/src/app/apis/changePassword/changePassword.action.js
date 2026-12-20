@@ -9,6 +9,12 @@ export async function changePassword(data) {
     throw new Error("Unauthorized");
   }
 
+  const body = {
+    currentPassword: data.oldPassword,
+    newPassword: data.newPassword,
+    confirmPassword: data.confirmPassword,
+  };
+
   const res = await fetch(
     `${process.env.API}auth/change-password`,
     {
@@ -17,15 +23,20 @@ export async function changePassword(data) {
         Authorization: `USER ${token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify(body),
+      cache: "no-store",
     }
   );
 
   const payload = await res.json().catch(() => null);
 
   if (!res.ok) {
+    const errorMessage = Array.isArray(payload?.message)
+      ? payload.message.join(", ")
+      : payload?.message;
+
     throw new Error(
-      payload?.message || "Failed to change password"
+      errorMessage || "Failed to change password"
     );
   }
 

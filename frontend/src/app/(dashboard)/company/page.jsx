@@ -10,9 +10,9 @@ export default function CompanyDashboardPage() {
       <CompanyHeader />
 
       <main className="mx-auto w-full max-w-[1600px] space-y-10 px-5 py-8 md:px-8 lg:px-10">
-        <WelcomeBanner companyName="Shahed" />
+        <WelcomeBanner />
 
-        <RecentJobs jobs={[]} />
+        <RecentJobs />
 
 
         <QuickActions />

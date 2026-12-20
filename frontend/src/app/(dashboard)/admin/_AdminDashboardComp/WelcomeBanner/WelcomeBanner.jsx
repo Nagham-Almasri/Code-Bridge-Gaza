@@ -1,4 +1,5 @@
-
+'use client'
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import {
   FiUsers,
@@ -6,8 +7,9 @@ import {
   FiBookOpen,
   FiArrowRight,
 } from "react-icons/fi";
-
+import { FiHome } from "react-icons/fi";
 const cards = [
+
   {
     title: "Users Management",
     description: "View and manage registered users and their accounts.",
@@ -25,23 +27,29 @@ const cards = [
     description: "Add, edit, and manage courses available on the platform.",
     href: "/admin/courses",
     icon: FiBookOpen,
-  },
+  },  {
+  title: "Companies Management",
+  description: "Review and manage registered companies and their accounts.",
+  href: "/admin/companies",
+  icon: FiHome,
+}
 ];
 
 export default function WelcomeBanner() {
+    const { data: session } = useSession();
+
+  const adminName = session?.user?.name ;
   return (
     <>
     {/* welcome */}
       <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#294A98] to-[#6334A8] px-7 py-7 text-white shadow-lg shadow-indigo-200/40 sm:px-10">
 
       <div className="relative z-10">
-        <p className="text-sm font-semibold text-indigo-200">
-          Good morning, Admin 👋
-        </p>
+       
 
-        <h1 className="mt-2 text-xl font-extrabold sm:text-2xl">
-          Admin Dashboard
-        </h1>
+        <h3 className="mt-2 text-lg font-extrabold sm:text-xl">
+         Welcome Back , {adminName} 👋
+        </h3>
 
         <p className="mt-2 text-base font-medium text-indigo-100 sm:text-md">
           Manage the CodeBridge Gaza platform from one place.
@@ -59,7 +67,7 @@ export default function WelcomeBanner() {
         Platform Management
       </h2>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
 

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -28,10 +29,14 @@ export default function AiAssistantView() {
   const [pendingMessage, setPendingMessage] = useState("");
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] =
     useState(true);
 
+  // ========================================
   // Get Conversations
+  // ========================================
+
   const {
     data: conversationsData,
     isLoading: isConversationsLoading,
@@ -42,7 +47,7 @@ export default function AiAssistantView() {
 
     queryFn: async ({ signal }) => {
       const res = await fetch(
-        "/api/ai-assistant/conversations?page=1&limit=20",
+        "/api/user/ai-assistant/conversations?page=1&limit=20",
         { signal }
       );
 
@@ -50,7 +55,7 @@ export default function AiAssistantView() {
 
       if (!res.ok) {
         throw new Error(
-          payload.message || "Failed to fetch conversations"
+          payload?.message || "Failed to fetch conversations"
         );
       }
 
@@ -58,10 +63,15 @@ export default function AiAssistantView() {
     },
   });
 
-  const conversations =
-    conversationsData?.results || [];
+  // API returns items, not results
+  const conversations = Array.isArray(conversationsData?.items)
+    ? conversationsData.items
+    : [];
 
+  // ========================================
   // Get Conversation Messages
+  // ========================================
+
   const {
     data: messages = [],
     isLoading: isMessagesLoading,
@@ -77,23 +87,42 @@ export default function AiAssistantView() {
 
     queryFn: async ({ signal }) => {
       const res = await fetch(
-        `/api/ai-assistant/conversations/${activeConversationId}/messages?page=1&limit=50`,
+        `/api/user/ai-assistant/conversations/${activeConversationId}/messages?page=1&limit=50`,
         { signal }
       );
 
       const payload = await res.json();
 
+      console.log("Messages Status:", res.status);
+      console.log("Messages Response:", payload);
+
       if (!res.ok) {
         throw new Error(
-          payload.message || "Failed to fetch messages"
+          payload?.message || "Failed to fetch messages"
         );
       }
 
-      return payload.results || [];
+      // Support possible response structures
+      if (Array.isArray(payload?.items)) {
+        return payload.items;
+      }
+
+      if (Array.isArray(payload?.results)) {
+        return payload.results;
+      }
+
+      if (Array.isArray(payload?.messages)) {
+        return payload.messages;
+      }
+
+      return [];
     },
   });
 
+  // ========================================
   // Send Message
+  // ========================================
+
   const {
     mutate: sendMessage,
     isPending: isSending,
@@ -101,37 +130,73 @@ export default function AiAssistantView() {
     mutationFn: chatFn,
 
     onSuccess: async (payload, variables) => {
+      console.log("Chat Response:", payload);
+
+      // Backend response:
+      // payload.conversation.id
+      // payload.reply
+
       const conversationId =
-        payload.conversationId ||
+        payload?.conversation?.id ||
+        payload?.conversationId ||
         variables.conversationId;
+
+      const assistantReply = payload?.reply;
 
       if (!conversationId) {
         toast.error("Conversation ID was not returned");
+        setMessage(variables.message);
         setPendingMessage("");
         return;
       }
 
+      if (!assistantReply) {
+        toast.error("Assistant reply was not returned");
+        setPendingMessage("");
+        return;
+      }
+
+      const messagesQueryKey = [
+        "aiConversationMessages",
+        conversationId,
+      ];
+
+      // Add messages immediately to cache
+      queryClient.setQueryData(
+        messagesQueryKey,
+        (oldMessages) => {
+          const previousMessages = Array.isArray(oldMessages)
+            ? oldMessages
+            : [];
+
+          const userMessage = {
+            id: `temp-${Date.now()}`,
+            role: "user",
+            content: variables.message,
+            createdAt: new Date().toISOString(),
+          };
+
+          return [
+            ...previousMessages,
+            userMessage,
+            assistantReply,
+          ];
+        }
+      );
+
+      // Activate conversation
       setActiveConversationId(conversationId);
-
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["aiConversations"],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: [
-            "aiConversationMessages",
-            conversationId,
-          ],
-        }),
-      ]);
-
       setPendingMessage("");
+
+      // Refresh conversations list
+      await queryClient.invalidateQueries({
+        queryKey: ["aiConversations"],
+      });
     },
 
     onError: (error, variables) => {
       toast.error(
-        error.message || "Failed to send message"
+        error?.message || "Failed to send message"
       );
 
       setMessage(variables.message);
@@ -139,7 +204,10 @@ export default function AiAssistantView() {
     },
   });
 
+  // ========================================
   // Send Chat
+  // ========================================
+
   function handleSendMessage() {
     const trimmedMessage = message.trim();
 
@@ -148,13 +216,21 @@ export default function AiAssistantView() {
     setPendingMessage(trimmedMessage);
     setMessage("");
 
-    sendMessage({
+    const chatData = {
       message: trimmedMessage,
-      conversationId: activeConversationId,
-    });
+    };
+
+    if (activeConversationId) {
+      chatData.conversationId = activeConversationId;
+    }
+
+    sendMessage(chatData);
   }
 
-  // Start New Chat
+  // ========================================
+  // New Chat
+  // ========================================
+
   function handleNewChat() {
     if (isSending) return;
 
@@ -164,9 +240,12 @@ export default function AiAssistantView() {
     setIsSidebarOpen(false);
   }
 
+  // ========================================
   // Select Conversation
+  // ========================================
+
   function handleSelectConversation(id) {
-    if (isSending) return;
+    if (isSending || !id) return;
 
     setActiveConversationId(id);
     setMessage("");
@@ -174,20 +253,34 @@ export default function AiAssistantView() {
     setIsSidebarOpen(false);
   }
 
-  // Delete Active Conversation
+  // ========================================
+  // Delete Conversation
+  // ========================================
+
   function handleConversationDeleted(id) {
     if (activeConversationId === id) {
       handleNewChat();
     }
+
+    queryClient.invalidateQueries({
+      queryKey: ["aiConversations"],
+    });
   }
 
+  // ========================================
+  // Active Conversation
+  // ========================================
+
   const activeConversation = conversations.find(
-    (conversation) =>
-      conversation._id === activeConversationId
+    (conversation) => conversation.id === activeConversationId
   );
 
   const showWelcome =
     !activeConversationId && !pendingMessage;
+
+  // ========================================
+  // Sidebar Props
+  // ========================================
 
   const sidebarProps = {
     conversations,
@@ -201,20 +294,22 @@ export default function AiAssistantView() {
     disabled: isSending,
   };
 
+  // ========================================
+  // UI
+  // ========================================
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col bg-[#F8FAFD] p-3 sm:p-5">
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-        {/* Desktop Conversations Sidebar */}
+        {/* Desktop Sidebar */}
         {isDesktopSidebarOpen && (
           <aside className="hidden w-[270px] shrink-0 border-r border-slate-200 lg:block xl:w-[290px]">
 
             <ConversationSidebar
               {...sidebarProps}
-              onClose={() =>
-                setIsDesktopSidebarOpen(false)
-              }
+              onClose={() => setIsDesktopSidebarOpen(false)}
             />
 
           </aside>
@@ -230,7 +325,7 @@ export default function AiAssistantView() {
           />
         )}
 
-        {/* Mobile Conversations Sidebar */}
+        {/* Mobile Sidebar */}
         {isSidebarOpen && (
           <aside className="absolute inset-y-0 left-0 z-40 w-[280px] max-w-[85%] bg-white shadow-xl lg:hidden">
 
@@ -245,7 +340,7 @@ export default function AiAssistantView() {
         {/* Main Chat */}
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
 
-          {/* Chat Header */}
+          {/* Header */}
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6">
 
             <div className="flex min-w-0 items-center gap-3">
@@ -263,9 +358,7 @@ export default function AiAssistantView() {
                 <button
                   type="button"
                   aria-label="Open conversations"
-                  onClick={() =>
-                    setIsDesktopSidebarOpen(true)
-                  }
+                  onClick={() => setIsDesktopSidebarOpen(true)}
                   className="hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:block"
                 >
                   <FiMenu size={21} />
@@ -273,9 +366,7 @@ export default function AiAssistantView() {
               )}
 
               <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3479E8] to-[#753FE0] text-white shadow-sm">
-
                 <LuSparkles size={23} />
-
               </div>
 
               <div className="min-w-0">
@@ -333,7 +424,7 @@ export default function AiAssistantView() {
 
           )}
 
-          {/* Message Input */}
+          {/* Chat Input */}
           <ChatInput
             message={message}
             setMessage={setMessage}
