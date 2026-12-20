@@ -22,29 +22,33 @@ export default function CVPreview() {
 // get cv data
 const {
   data: cvResponse,
-  isLoading,
-  isFetching,
+  isPending,
   isError,
-  error,
   refetch,
 } = useQuery({
   queryKey: ["cv"],
 
   queryFn: async () => {
-    const response = await fetch("/api/user/cv");
-    const data = await response.json();
+    const res = await fetch("/api/user/cv", {
+      cache: "no-store",
+    });
 
-    if (!response.ok || data.success === false) {
+    const payload = await res.json();
+
+    if (!res.ok) {
       throw new Error(
-        data.message || "Failed to fetch CV data"
+        payload?.message || "Failed to fetch CV"
       );
     }
 
-    return data;
+    return payload;
   },
+
+  refetchOnMount: "always",
 });
 
 const cv = cvResponse?.results;
+
 
 //   mutate cv
 const uploadMutation = useMutation({
@@ -98,7 +102,7 @@ const handleDownload = async () => {
 };
 
   // Loading State
-  if (isLoading) {
+  if (isPending) {
     return (
       <StatesHandler
         type="loading"
