@@ -129,7 +129,6 @@ export default function UsersList() {
 
   const totalUsers = pagination?.total ?? 0;
   const totalPages = Math.max(1, pagination?.pages ?? 1);
-console.log(users);
 
   // =========================
   // Handle Invalid Page
