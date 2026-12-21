@@ -35,11 +35,6 @@ export async function GET(request) {
     );
 
     const payload = await res.json().catch(() => null);
-    console.log("Conversations Status:", res.status);
-console.log(
-  "Conversations Response:",
- payload
-);
 
     if (!res.ok) {
       return NextResponse.json(

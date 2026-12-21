@@ -44,12 +44,7 @@ export async function GET(request, { params }) {
 
     const payload = await res.json().catch(() => null);
 
-    console.log("Conversation ID:", id);
-    console.log("Messages API Status:", res.status);
-    console.log(
-      "Messages API Response:",
-      JSON.stringify(payload, null, 2)
-    );
+ 
 
     if (!res.ok) {
       return NextResponse.json(

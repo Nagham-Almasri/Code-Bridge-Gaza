@@ -27,8 +27,7 @@ export async function GET(request) {
 
     const payload = await response.json();
 
-    console.log("Backend status:", response.status);
-    console.log("Backend payload:", payload);
+  
 
     return NextResponse.json(payload, {
       status: response.status,

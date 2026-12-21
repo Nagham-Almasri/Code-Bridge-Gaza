@@ -27,8 +27,7 @@ export async function GET(request) {
 
   const payload = await response.json();
 
-  console.log("Recommended jobs status:", response.status);
-  console.log("Recommended jobs payload:", payload);
+  
 
   if (!response.ok) {
     return NextResponse.json(payload, {
