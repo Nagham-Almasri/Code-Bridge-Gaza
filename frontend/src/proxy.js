@@ -29,7 +29,7 @@ export const config = {
     "/settings/:path*",
     "/cv-generator/:path*",
     "/ai-assistant/:path*",
-    "/forgotpassword/:path*",
+   
     "/admin/:path*",
     "/company/:path*",
   ],
