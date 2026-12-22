@@ -41,60 +41,70 @@ const {
   },
 });
 
-async function handleSkillsData(data){
-  setIsLoading(true)
+async function handleSkillsData(data) {
+  setIsLoading(true);
 
-updateSkills(data);
+  try {
+    updateSkills(data);
 
-  const formData = {
-    ...signupData,
-    skills: {
-      ...signupData.skills,
-      ...data,
-    },
-  };
+    const formData = {
+      ...signupData,
+      skills: {
+        ...signupData.skills,
+        ...data,
+      },
+    };
 
-  //  json body
-
-     const sentData = {
-      fullName: formData.personal.fullName,
-      email: formData.personal.email,
-      password: formData.personal.password,
-      confirmPassword: formData.personal.confirmPassword,
-      major: formData.career.major,
-      experienceLevel: formData.career.experienceLevel,
-      skills: formData.skills.skills ,
+    const sentData = {
+      fullName: formData.personal?.fullName,
+      email: formData.personal?.email,
+      password: formData.personal?.password,
+      confirmPassword: formData.personal?.confirmPassword,
+      major: formData.career?.major,
+      experienceLevel: formData.career?.experienceLevel,
+      skills: formData.skills.skills,
       acceptTerms: formData.skills.acceptTerms,
     };
-    
-  if(Object.values(sentData).includes(undefined)){
-    router.push('/signup/personal'); 
-    return;
+
+    if (
+      Object.values(sentData).some(
+        (value) =>
+          value === undefined ||
+          value === null ||
+          value === ""
+      )
+    ) {
+      toast.error("Please complete all required fields");
+      router.push("/signup/personal");
+      return;
+    }
+
+    const result = await handleSignup(sentData);
+
+    if (result.success) {
+      sessionStorage.setItem(
+        "verificationEmail",
+        result.email
+      );
+
+      toast.success(result.message, {
+        position: "top-right",
+        style: { padding: "0.5rem" },
+      });
+
+      router.push("/verify-email");
+    } else {
+      toast.error(result.message || "Registration failed", {
+        position: "top-right",
+        style: { padding: "0.5rem" },
+      });
+    }
+  } catch (error) {
+    toast.error("Something went wrong. Please try again.");
+  } finally {
+    setIsLoading(false);
   }
-
-  
-  const result = await handleSignup(sentData);
- if (result.success) {
-   sessionStorage.setItem("verificationEmail", result.email);
-    setTimeout(()=>{
-     toast.success(result?.message , 
-      {position:'top-right' , style : {padding:'0.5rem'}})
-     router.push('/verify-email')
-  },500)
-  setIsLoading(false)
- 
-} 
-  else{
-      setTimeout(()=>{
-     toast.error('This user already have an account', {position:'top-right' , style : {padding:'0.5rem'}})
-  },500)
-   setIsLoading(false)
-
-  }
-
-};
-
-
+}
 
 
   return (

@@ -51,14 +51,22 @@ export default function VerifyEmailInput() {
     },
   });
 // resend
-  const {
+const {
   mutate: resendCode,
   isPending: isResending,
   isSuccess: isResent,
   isError: isResendError,
   error: resendError,
 } = useMutation({
-  mutationFn: () => resendCodeFn(email),
+  mutationFn: async () => {
+    const result = await resendCodeFn(email);
+
+    if (!result.success) {
+      throw new Error(result.message);
+    }
+
+    return result;
+  },
 });
 
   function handleVerifiedMail(data) {
