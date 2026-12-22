@@ -161,11 +161,11 @@ async function handleSkillsData(data) {
 
     <span>
       I agree to the{" "}
-      <a href="#" className="font-bold text-violet-600">
+      <a href="/terms" target="_blank" className="font-bold text-violet-600">
         Terms & Conditions
       </a>
       {" "}and{" "}
-      <a href="#" className="font-bold text-violet-600">
+      <a href="/privacy-policy" target="_blank" className="font-bold text-violet-600">
         Privacy Policy
       </a>.
     </span>
