@@ -40,7 +40,15 @@ export default function VerifyEmailInput() {
     isError,
     error,
   } = useMutation({
-    mutationFn: verifyEmailFn,
+    mutationFn: async (data) => {
+      const result = await verifyEmailFn(data);
+
+      if (!result.success) {
+        throw new Error(result.message);
+      }
+
+      return result;
+    },
 
     onSuccess: (data) => {
 
