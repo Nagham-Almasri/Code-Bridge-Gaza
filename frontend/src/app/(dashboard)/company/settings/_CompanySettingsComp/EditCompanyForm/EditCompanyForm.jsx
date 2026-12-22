@@ -5,6 +5,7 @@ import { FiLoader, FiSave, FiX } from "react-icons/fi";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { editCompanyProfile } from "@/app/apis/company/editProfile.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { useForm } from "react-hook-form";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import EditCompanyFormSkeleton from "../EditCompanyFormSkeleton/EditCompanyFormSkeleton";
@@ -81,7 +82,7 @@ export default function EditCompanyForm() {
     error: updateError,
     isSuccess: isUpdateSuccess,
   } = useMutation({
-    mutationFn: editCompanyProfile,
+    mutationFn: unwrapAction(editCompanyProfile),
 
     onSuccess: async (_, variables) => {
       reset(variables);

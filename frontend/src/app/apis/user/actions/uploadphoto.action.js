@@ -1,10 +1,11 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
 
-export async function uploadPhotoFn(formData) {
+async function uploadPhotoFnImpl(formData) {
     const token = await getTokenFun()
   try {
     
@@ -27,5 +28,14 @@ export async function uploadPhotoFn(formData) {
 
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function uploadPhotoFn(...args) {
+  try {
+    return await uploadPhotoFnImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

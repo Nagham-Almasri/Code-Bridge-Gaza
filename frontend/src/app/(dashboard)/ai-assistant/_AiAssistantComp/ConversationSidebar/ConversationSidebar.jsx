@@ -28,6 +28,7 @@ import { toast } from "react-toastify";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 import { renameConversation } from "@/app/apis/ai-assistant/renameConversation.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { deleteConversation } from "@/app/apis/ai-assistant/deleteConversation.action";
 
 import ConversationSidebarSkeleton from "../ConversationSidebarSkeleton/ConversationSidebarSkeleton";
@@ -235,7 +236,7 @@ function ConversationItem({
     mutate: renameChat,
     isPending: isRenaming,
   } = useMutation({
-    mutationFn: renameConversation,
+    mutationFn: unwrapAction(renameConversation),
 
     onSuccess: async () => {
       toast.success("Conversation renamed");
@@ -260,7 +261,7 @@ function ConversationItem({
     mutate: removeChat,
     isPending: isDeleting,
   } = useMutation({
-    mutationFn: deleteConversation,
+    mutationFn: unwrapAction(deleteConversation),
 
     onSuccess: async () => {
       toast.success("Conversation deleted");

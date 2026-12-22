@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 
 import { deleteCompanyAccountFn } from "@/app/apis/company/deleteCompanyAccount.action";
+import { unwrapAction } from "@/utilities/actionResult";
 
 export default function DeleteCompanyAccount() {
   const dialogRef = useRef(null);
@@ -44,7 +45,7 @@ export default function DeleteCompanyAccount() {
     error,
     reset: resetMutation,
   } = useMutation({
-    mutationFn: deleteCompanyAccountFn,
+    mutationFn: unwrapAction(deleteCompanyAccountFn),
 
     onSuccess: async () => {
       reset();

@@ -1,9 +1,10 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function updateCourseStatus(id, status) {
+async function updateCourseStatusImpl(id, status) {
   const token = await getTokenFun();
 
   if (!token) {
@@ -31,4 +32,13 @@ export async function updateCourseStatus(id, status) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function updateCourseStatus(...args) {
+  try {
+    return await updateCourseStatusImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

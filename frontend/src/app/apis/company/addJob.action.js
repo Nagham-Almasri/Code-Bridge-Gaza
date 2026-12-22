@@ -1,9 +1,10 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function addJob(formData) {
+async function addJobImpl(formData) {
   try {
     const token = await getTokenFun();
 
@@ -38,5 +39,14 @@ export async function addJob(formData) {
 
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function addJob(...args) {
+  try {
+    return await addJobImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

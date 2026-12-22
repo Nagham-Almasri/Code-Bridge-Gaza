@@ -15,6 +15,7 @@ import {
 } from "react-icons/fi";
 
 import { updateJobStatus } from "@/app/apis/company/updateJobStatus.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { deleteJob } from "@/app/apis/company/deleteJob.action";
 
 export default function JobActions({ id, job }) {
@@ -48,7 +49,7 @@ export default function JobActions({ id, job }) {
     isPending: isUpdating,
     variables,
   } = useMutation({
-    mutationFn: updateJobStatus,
+    mutationFn: unwrapAction(updateJobStatus),
 
     onSuccess: async (_, variables) => {
       if (variables.status === "closed") {
@@ -75,7 +76,7 @@ export default function JobActions({ id, job }) {
     isPending: isDeleting,
     isSuccess: isDeleted,
   } = useMutation({
-    mutationFn: deleteJob,
+    mutationFn: unwrapAction(deleteJob),
 
     onSuccess: async () => {
       toast.success("Job deleted successfully");

@@ -6,6 +6,7 @@ import { FiArrowLeft, FiMail, FiKey } from "react-icons/fi";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { handleForgetPassword } from "@/app/apis/forgetPassword/forgetPass.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
@@ -16,7 +17,7 @@ export default function ForgetPassForm() {
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: handleForgetPassword,
+    mutationFn: unwrapAction(handleForgetPassword),
     onSuccess: (_,variables) => {
       toast.success("Code Sent To Your Mail Successfully");
       sessionStorage.setItem("resetEmail", variables.email);

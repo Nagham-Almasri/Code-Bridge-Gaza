@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { FiArchive, FiRefreshCw } from "react-icons/fi";
 import { updateCourseStatus } from "@/app/apis/courses/updateCourseStatus.action";
+import { unwrapAction } from "@/utilities/actionResult";
 
 export default function CourseStatusBtn({ id, status }) {
   const queryClient = useQueryClient();
@@ -12,7 +13,7 @@ export default function CourseStatusBtn({ id, status }) {
   const newStatus = status === "active" ? "archived" : "active";
 
   const { mutate, isPending } = useMutation({
-    mutationFn: () => updateCourseStatus(id, newStatus),
+    mutationFn: () => unwrapAction(updateCourseStatus)(id, newStatus),
 
     onSuccess: () => {
       toast.success(

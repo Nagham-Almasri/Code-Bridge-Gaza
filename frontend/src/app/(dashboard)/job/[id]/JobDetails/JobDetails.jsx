@@ -27,6 +27,7 @@ import {
 } from "@tanstack/react-query";
 
 import { applyJobFn } from "@/app/apis/applyJob/applyJob.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { toast } from "react-toastify";
 
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
@@ -69,7 +70,7 @@ export default function JobDetails({ id }) {
     isPending,
     isSuccess,
   } = useMutation({
-    mutationFn: applyJobFn,
+    mutationFn: unwrapAction(applyJobFn),
 
     onSuccess: async (data) => {
       toast.success(

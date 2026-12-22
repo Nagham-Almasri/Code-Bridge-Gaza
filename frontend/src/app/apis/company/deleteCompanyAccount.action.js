@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function deleteCompanyAccountFn(formData) {
+async function deleteCompanyAccountFnImpl(formData) {
   const token = await getTokenFun();
 
   const res = await fetch(`${process.env.API}company/me`, {
@@ -30,4 +31,13 @@ export async function deleteCompanyAccountFn(formData) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function deleteCompanyAccountFn(...args) {
+  try {
+    return await deleteCompanyAccountFnImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

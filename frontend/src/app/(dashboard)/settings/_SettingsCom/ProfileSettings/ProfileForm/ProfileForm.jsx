@@ -16,6 +16,7 @@ import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
 import profileSchema from "../../../schema/profile.schema";
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { editProfileData } from "@/app/apis/user/actions/editProfile.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { toast } from "react-toastify";
 import ProfilePhotoCom from "@/app/_Components/ProfilePhotoCom/ProfilePhotoCom";
 
@@ -38,7 +39,7 @@ export default function ProfileForm() {
 
  
 const { mutate, data: editProfilePayload, isPending: isSaving } = useMutation({
-  mutationFn: editProfileData,
+  mutationFn: unwrapAction(editProfileData),
 
   onSuccess: () => {
     toast.success("Profile Updated Successfully", {

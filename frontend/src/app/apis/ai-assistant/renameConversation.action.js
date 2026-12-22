@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function renameConversation({
+async function renameConversationImpl({
   conversationId,
   title,
 }) {
@@ -39,4 +40,13 @@ export async function renameConversation({
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function renameConversation(...args) {
+  try {
+    return await renameConversationImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

@@ -1,10 +1,11 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
 
-export async function editCompanyProfile(formData) {
+async function editCompanyProfileImpl(formData) {
     const token = await getTokenFun()
   try {
 
@@ -30,5 +31,14 @@ export async function editCompanyProfile(formData) {
 
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function editCompanyProfile(...args) {
+  try {
+    return await editCompanyProfileImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

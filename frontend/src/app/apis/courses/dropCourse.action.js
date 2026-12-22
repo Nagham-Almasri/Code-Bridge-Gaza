@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function dropCourse(id) {
+async function dropCourseImpl(id) {
   try {
      const token = await getTokenFun();
     
@@ -27,5 +28,14 @@ export async function dropCourse(id) {
     return payload;
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function dropCourse(...args) {
+  try {
+    return await dropCourseImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

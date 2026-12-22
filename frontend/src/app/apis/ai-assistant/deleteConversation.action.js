@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function deleteConversation(conversationId) {
+async function deleteConversationImpl(conversationId) {
   const token = await getTokenFun();
 
   if (!token) {
@@ -28,4 +29,13 @@ export async function deleteConversation(conversationId) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function deleteConversation(...args) {
+  try {
+    return await deleteConversationImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

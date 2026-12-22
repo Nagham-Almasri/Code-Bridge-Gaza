@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function deleteJob(id) {
+async function deleteJobImpl(id) {
   const token = await getTokenFun();
 
   const res = await fetch(
@@ -24,4 +25,13 @@ export async function deleteJob(id) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function deleteJob(...args) {
+  try {
+    return await deleteJobImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

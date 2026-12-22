@@ -20,6 +20,7 @@ import {
 
 import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
 import { changePassword } from "@/app/apis/changePassword/changePassword.action";
+import { unwrapAction } from "@/utilities/actionResult";
 
 const settingsRoutes = {
   USER: "/settings",
@@ -80,7 +81,7 @@ export default function ChangePasswordForm() {
 
   // Change Password Mutation
   const { mutate, isPending } = useMutation({
-    mutationFn: changePassword,
+    mutationFn: unwrapAction(changePassword),
 
     onSuccess: () => {
       toast.success("Password changed successfully");

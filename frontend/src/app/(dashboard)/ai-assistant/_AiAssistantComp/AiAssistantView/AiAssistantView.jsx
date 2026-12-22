@@ -13,6 +13,7 @@ import { LuSparkles } from "react-icons/lu";
 import { toast } from "react-toastify";
 
 import { chatFn } from "@/app/apis/ai-assistant/chat.action";
+import { unwrapAction } from "@/utilities/actionResult";
 
 import ConversationSidebar from "../ConversationSidebar/ConversationSidebar";
 import ChatMessages from "../ChatMessages/ChatMessages";
@@ -125,7 +126,7 @@ export default function AiAssistantView() {
     mutate: sendMessage,
     isPending: isSending,
   } = useMutation({
-    mutationFn: chatFn,
+    mutationFn: unwrapAction(chatFn),
 
     onSuccess: async (payload, variables) => {
 

@@ -32,6 +32,7 @@ import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 
 import { editJob } from "@/app/apis/company/editJob.action";
+import { unwrapAction } from "@/utilities/actionResult";
 
 export default function EditJobForm({ id }) {
   const router = useRouter();
@@ -117,7 +118,7 @@ export default function EditJobForm({ id }) {
     mutate: updateJob,
     isPending: isUpdating,
   } = useMutation({
-    mutationFn: editJob,
+    mutationFn: unwrapAction(editJob),
 
     onSuccess: async () => {
       toast.success("Job updated successfully");

@@ -16,6 +16,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { editCourse } from "@/app/apis/courses/editCourse.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { uploadCourseImage } from "@/app/apis/courses/uploadCourseImg.action";
 import { EditCourseSkeleton } from "../CoursesSkeleton/EditCourseSkeleton";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
@@ -86,7 +87,7 @@ useEffect(() => {
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (data) => editCourse(id, data),
+    mutationFn: (data) => unwrapAction(editCourse)(id, data),
 
     onSuccess: () => {
       toast.success("Course updated successfully!");
@@ -108,7 +109,7 @@ useEffect(() => {
   });
   const { mutate: uploadImage, isPending: isUploadingImage } =
   useMutation({
-    mutationFn: (image) => uploadCourseImage(id, image),
+    mutationFn: (image) => unwrapAction(uploadCourseImage)(id, image),
 
     onSuccess: () => {
       toast.success("Course image uploaded successfully!");

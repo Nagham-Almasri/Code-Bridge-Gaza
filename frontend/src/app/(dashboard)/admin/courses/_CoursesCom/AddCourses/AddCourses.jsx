@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
 import { addCourse } from "@/app/apis/courses/addCourse.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { toast } from "react-toastify";
 
 export default function AddCourse() {
@@ -52,7 +53,7 @@ export default function AddCourse() {
   };
     const queryClient = useQueryClient();
 const { mutate, isPending } = useMutation({
-  mutationFn: addCourse,
+  mutationFn: unwrapAction(addCourse),
 
   onSuccess: () => {
     toast.success("Course added successfully");

@@ -18,6 +18,7 @@ import {
 import { toast } from "react-toastify";
 
 import { updateUserStatus } from "@/app/apis/adminUsersManage/updateUserStatus.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { deleteUser } from "@/app/apis/adminUsersManage/deleteUser.action";
 
 export default function UserActions({ id, user }) {
@@ -35,7 +36,7 @@ export default function UserActions({ id, user }) {
     isPending: isUpdating,
     variables,
   } = useMutation({
-    mutationFn: updateUserStatus,
+    mutationFn: unwrapAction(updateUserStatus),
 
     onSuccess: async (_, variables) => {
       toast.success(
@@ -82,7 +83,7 @@ export default function UserActions({ id, user }) {
     isPending: isDeleting,
     isSuccess: isDeleted,
   } = useMutation({
-    mutationFn: deleteUser,
+    mutationFn: unwrapAction(deleteUser),
 
     onSuccess: async () => {
       toast.success("User deleted successfully");

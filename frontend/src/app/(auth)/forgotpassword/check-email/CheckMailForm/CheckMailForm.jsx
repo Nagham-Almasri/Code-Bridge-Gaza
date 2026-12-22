@@ -1,6 +1,7 @@
 "use client";
 
 import { handleResetPassword } from "@/app/apis/forgetPassword/resetPass.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,7 +40,7 @@ export default function CheckMailForm() {
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: handleResetPassword,
+    mutationFn: unwrapAction(handleResetPassword),
     onSuccess: () => {
       toast.success("Password reset successfully");
       sessionStorage.removeItem("resetEmail");

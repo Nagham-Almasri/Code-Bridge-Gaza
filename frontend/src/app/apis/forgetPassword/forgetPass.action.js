@@ -1,7 +1,8 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
-export async function handleForgetPassword(formData) {
+async function handleForgetPasswordImpl(formData) {
   try {
     const response = await fetch(
       `${process.env.API}auth/forget-password`,
@@ -29,5 +30,14 @@ export async function handleForgetPassword(formData) {
     return payload;
   } catch (error) {
     throw new Error(error.message || "Failed to send reset code");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function handleForgetPassword(...args) {
+  try {
+    return await handleForgetPasswordImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

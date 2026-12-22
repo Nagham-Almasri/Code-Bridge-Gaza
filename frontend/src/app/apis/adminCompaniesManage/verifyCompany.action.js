@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function verifyCompany(companyId) {
+async function verifyCompanyImpl(companyId) {
   const token = await getTokenFun();
 
   const res = await fetch(
@@ -28,4 +29,13 @@ export async function verifyCompany(companyId) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function verifyCompany(...args) {
+  try {
+    return await verifyCompanyImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

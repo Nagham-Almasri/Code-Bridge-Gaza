@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function updateUserStatus({ userId, status }) {
+async function updateUserStatusImpl({ userId, status }) {
   const token = await getTokenFun();
 
   const res = await fetch(
@@ -26,4 +27,13 @@ export async function updateUserStatus({ userId, status }) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function updateUserStatus(...args) {
+  try {
+    return await updateUserStatusImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

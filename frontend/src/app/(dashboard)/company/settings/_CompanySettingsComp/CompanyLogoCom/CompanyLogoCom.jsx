@@ -6,6 +6,7 @@ import { FiCamera, FiTrash2, FiLoader } from "react-icons/fi";
 import { LuBuilding2 } from "react-icons/lu";
 
 import { uploadCompanyLogoFn } from "@/app/apis/company/uploadCompanyLogo.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { deleteCompanyLogoFn } from "@/app/apis/company/deleteCompanyLogo.action";
 
 export default function CompanyLogoCom({
@@ -34,7 +35,7 @@ export default function CompanyLogoCom({
     error: uploadError,
     reset: resetUpload,
   } = useMutation({
-    mutationFn: uploadCompanyLogoFn,
+    mutationFn: unwrapAction(uploadCompanyLogoFn),
 
     onSuccess: async (response) => {
       if (response?.logo) {
@@ -75,7 +76,7 @@ export default function CompanyLogoCom({
     error: deleteError,
     reset: resetDelete,
   } = useMutation({
-    mutationFn: deleteCompanyLogoFn,
+    mutationFn: unwrapAction(deleteCompanyLogoFn),
 
     onSuccess: async () => {
       queryClient.setQueryData(

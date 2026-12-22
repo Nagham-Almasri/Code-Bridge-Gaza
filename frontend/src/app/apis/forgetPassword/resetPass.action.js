@@ -1,7 +1,8 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
-export async function handleResetPassword(formData) {
+async function handleResetPasswordImpl(formData) {
   try {
     const response = await fetch(
       `${process.env.API}auth/reset-password`,
@@ -27,5 +28,14 @@ export async function handleResetPassword(formData) {
     return payload;
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function handleResetPassword(...args) {
+  try {
+    return await handleResetPasswordImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

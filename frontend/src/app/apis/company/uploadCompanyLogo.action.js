@@ -1,10 +1,11 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
 
-export async function uploadCompanyLogoFn(formData) {
+async function uploadCompanyLogoFnImpl(formData) {
     const token = await getTokenFun()
   try {
     
@@ -27,5 +28,14 @@ export async function uploadCompanyLogoFn(formData) {
 
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function uploadCompanyLogoFn(...args) {
+  try {
+    return await uploadCompanyLogoFnImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

@@ -1,5 +1,6 @@
 'use client'
 import { enrollCourse } from '@/app/apis/courses/enrollCourse.action'
+import { unwrapAction } from "@/utilities/actionResult";
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import React from 'react'
 import { toast } from 'react-toastify'
@@ -9,7 +10,7 @@ export default function EnrollmentButton({children , id , cls}) {
 
     const {mutate , data , isPending} = useMutation({
         mutationKey:['enroll',id], 
-        mutationFn: enrollCourse, 
+        mutationFn: unwrapAction(enrollCourse), 
        onSuccess: (data) => {
       toast.success(data?.message || "Enrolled successfully!");
       

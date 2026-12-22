@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiCamera, FiUser } from "react-icons/fi";
 import { uploadPhotoFn } from "@/app/apis/user/actions/uploadphoto.action";
+import { unwrapAction } from "@/utilities/actionResult";
 
 
 export default function ProfilePhotoCom({
@@ -17,7 +18,7 @@ export default function ProfilePhotoCom({
   const [preview, setPreview] = useState(null);
 
   const { mutate: uploadPhoto, isPending } = useMutation({
-    mutationFn: uploadPhotoFn,
+    mutationFn: unwrapAction(uploadPhotoFn),
 
     onSuccess: (response) => {
       const updatedImage = response?.results?.profileImage;

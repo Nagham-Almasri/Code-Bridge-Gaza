@@ -1,9 +1,10 @@
 
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function handleCVData(formData) {
+async function handleCVDataImpl(formData) {
   try {
     const token = await getTokenFun();
 
@@ -34,5 +35,14 @@ export async function handleCVData(formData) {
 
   } catch (error) {
     throw new Error(error.message || "Something went wrong");
+  }
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function handleCVData(...args) {
+  try {
+    return await handleCVDataImpl(...args);
+  } catch (error) {
+    return toActionError(error);
   }
 }

@@ -2,6 +2,7 @@
 "use client";
 
 import { handleCVData } from "@/app/apis/cv/cvData.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import {
   useQuery,
   useQueryClient,
@@ -166,7 +167,7 @@ useEffect(() => {
 
 async function handleData(data) {
   try {
-    const payload = await handleCVData(data);
+    const payload = await unwrapAction(handleCVData)(data);
 
     if (payload?.success === false) {
       throw new Error(

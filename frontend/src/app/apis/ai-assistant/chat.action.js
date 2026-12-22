@@ -1,8 +1,9 @@
 "use server";
+import { toActionError } from "@/utilities/actionResult";
 
 import { getTokenFun } from "@/utilities/getTokenFun";
 
-export async function chatFn({ message, conversationId }) {
+async function chatFnImpl({ message, conversationId }) {
   const token = await getTokenFun();
 
   if (!token) {
@@ -43,4 +44,13 @@ export async function chatFn({ message, conversationId }) {
   }
 
   return payload;
+}
+
+// Returns the error instead of throwing it: production hides thrown messages.
+export async function chatFn(...args) {
+  try {
+    return await chatFnImpl(...args);
+  } catch (error) {
+    return toActionError(error);
+  }
 }

@@ -14,6 +14,7 @@ import {
 import { toast } from "react-toastify";
 
 import { updateCompanyStatus } from "@/app/apis/adminCompaniesManage/updateCompanyStatus.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { verifyCompany } from "@/app/apis/adminCompaniesManage/verifyCompany.action";
 import { deleteCompany } from "@/app/apis/adminCompaniesManage/deleteCompany.action";
 
@@ -52,7 +53,7 @@ export default function CompanyActions({
     isPending: isUpdating,
     variables,
   } = useMutation({
-    mutationFn: updateCompanyStatus,
+    mutationFn: unwrapAction(updateCompanyStatus),
 
     onSuccess: async (_, variables) => {
       toast.success(
@@ -76,7 +77,7 @@ export default function CompanyActions({
     mutate: approveCompany,
     isPending: isVerifying,
   } = useMutation({
-    mutationFn: verifyCompany,
+    mutationFn: unwrapAction(verifyCompany),
 
     onSuccess: async () => {
       toast.success("Company verified successfully");
@@ -97,7 +98,7 @@ export default function CompanyActions({
     isPending: isDeleting,
     isSuccess: isDeleted,
   } = useMutation({
-    mutationFn: deleteCompany,
+    mutationFn: unwrapAction(deleteCompany),
 
     onSuccess: async () => {
       toast.success("Company deleted successfully");

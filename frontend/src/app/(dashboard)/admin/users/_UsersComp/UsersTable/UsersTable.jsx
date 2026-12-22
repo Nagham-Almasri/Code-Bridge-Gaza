@@ -29,6 +29,7 @@ import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import UsersListSkeleton from "../UsersListSkeleton/UsersListSkeleton";
 
 import { updateUserStatus } from "@/app/apis/adminUsersManage/updateUserStatus.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { deleteUser } from "@/app/apis/adminUsersManage/deleteUser.action";
 
 const LIMIT = 10;
@@ -491,7 +492,7 @@ function UserRow({ user }) {
     isPending: isUpdating,
     variables,
   } = useMutation({
-    mutationFn: updateUserStatus,
+    mutationFn: unwrapAction(updateUserStatus),
 
     onSuccess: async (_, variables) => {
       toast.success(
@@ -554,7 +555,7 @@ function UserRow({ user }) {
     mutate: removeUser,
     isPending: isDeleting,
   } = useMutation({
-    mutationFn: deleteUser,
+    mutationFn: unwrapAction(deleteUser),
 
     onSuccess: async () => {
       toast.success("User deleted successfully");

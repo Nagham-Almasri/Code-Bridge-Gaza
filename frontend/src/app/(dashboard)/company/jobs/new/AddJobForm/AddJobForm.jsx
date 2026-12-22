@@ -20,6 +20,7 @@ import { useForm } from "react-hook-form";
 import ErrorMessage from "@/app/_Components/ErrorMessage/ErrorMessage";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addJob } from "@/app/apis/company/addJob.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
@@ -48,7 +49,7 @@ export default function AddJobForm() {
 
  const queryClient = useQueryClient();
 const { mutate, isPending } = useMutation({
-  mutationFn: addJob,
+  mutationFn: unwrapAction(addJob),
 
   onSuccess: () => {
     toast.success("Job added successfully");

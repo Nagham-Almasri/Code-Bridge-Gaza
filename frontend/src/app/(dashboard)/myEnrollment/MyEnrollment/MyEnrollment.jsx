@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { editCourseProgress } from "@/app/apis/courses/editCourseProgress.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { dropCourse } from "@/app/apis/courses/dropCourse.action";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
@@ -57,7 +58,7 @@ const {
   isPending: isUpdatingProgress,
 } = useMutation({
   mutationFn: ({ courseId, progress }) =>
-    editCourseProgress(courseId, { progress }),
+    unwrapAction(editCourseProgress)(courseId, { progress }),
 
   onSuccess: (response) => {
     toast.success(response.message || "Progress updated successfully");
@@ -82,7 +83,7 @@ const {
   mutate: dropCourseMutate,
   isPending: isDropping,
 } = useMutation({
-  mutationFn: dropCourse,
+  mutationFn: unwrapAction(dropCourse),
 
   onSuccess: (response) => {
     toast.success(response.message || "Course dropped successfully");

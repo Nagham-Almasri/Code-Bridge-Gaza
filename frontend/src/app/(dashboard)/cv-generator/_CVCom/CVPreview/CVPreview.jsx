@@ -12,6 +12,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { pdf } from "@react-pdf/renderer";
 import CVDocument from "../CVDocument/CVDocument";
 import { uploadCV } from "@/app/apis/cv/uploadcv.action";
+import { unwrapAction } from "@/utilities/actionResult";
 import { toast } from "react-toastify";
 import CVPreviewSkeleton from "../CVPreviewSkeleton/CVPreviewSkeleton";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
@@ -52,7 +53,7 @@ const cv = cvResponse?.results;
 
 //   mutate cv
 const uploadMutation = useMutation({
-  mutationFn: uploadCV,
+  mutationFn: unwrapAction(uploadCV),
 
 
   onError: (error) => {
