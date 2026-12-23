@@ -2,17 +2,12 @@
 
 export async function resendCodeFn(email) {
   try {
-    const baseUrl = process.env.API?.replace(/\/+$/, "");
 
-    if (!baseUrl) {
-      return {
-        success: false,
-        message: "API configuration is missing",
-      };
-    }
+
+
 
     const response = await fetch(
-      `${baseUrl}/auth/resend-otp`,
+      `${process.env.API}auth/resend-otp`,
       {
         method: "POST",
         headers: {
@@ -24,7 +19,6 @@ export async function resendCodeFn(email) {
 
     const payload = await response.json();
 
-    console.log("Resend OTP status:", response.status);
 
     if (!response.ok || payload?.success === false) {
       const message = Array.isArray(payload?.message)
@@ -43,8 +37,6 @@ export async function resendCodeFn(email) {
     };
 
   } catch (error) {
-    console.error("Resend OTP Error:", error);
-
     return {
       success: false,
       message: "Something went wrong. Please try again.",
