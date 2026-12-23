@@ -117,6 +117,12 @@ const completedLessons = Math.round(
   (progress / 100) * lessons.length
 );
 const progressPercentage = Math.min(100, Math.max(0, progress));
+const lessonUrl = (lesson) =>
+  typeof lesson === "string" ? lesson : lesson?.url;
+// The first lesson not done yet (or the last one when the course is finished).
+const nextLessonUrl = lessonUrl(
+  lessons[Math.min(completedLessons, lessons.length - 1)]
+);
 if (isPending) {
   return <MyEnrollmentSkeleton />;
 }
@@ -257,12 +263,17 @@ if (!data) {
             <FiArrowRight />
           </EnrollmentButton>
 ) : (
-  <button className="inline-flex h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg"
->
+  <a
+    href={nextLessonUrl || undefined}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-disabled={!nextLessonUrl}
+    className={`inline-flex h-12 shrink-0 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg ${nextLessonUrl ? "" : "pointer-events-none opacity-50"}`}
+  >
     <FiPlay />
     Continue Learning
     <FiArrowRight />
-  </button>
+  </a>
 )}
 {data?.status === "enrolled" && (
   <button
@@ -322,7 +333,9 @@ if (!data) {
               <p className="mt-1 text-xs text-slate-500">
                 {isCompleted
                   ? "You've completed this lesson"
-                  : `${lessonProgress}% course progress`}
+                  : index === completedLessons
+                    ? `Up next: finish it to reach ${lessonProgress}%`
+                    : "Not started yet"}
               </p>
             </div>
           </div>
@@ -350,7 +363,7 @@ if (!data) {
 
             {/* Open Lesson */}
             <a
-              href={lesson}
+              href={lessonUrl(lesson)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 items-center gap-2 rounded-xl bg-violet-50 px-3 text-xs font-bold text-violet-600 transition hover:bg-violet-100"

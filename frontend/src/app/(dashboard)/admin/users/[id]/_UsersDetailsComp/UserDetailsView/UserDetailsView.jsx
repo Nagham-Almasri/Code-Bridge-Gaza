@@ -1,5 +1,6 @@
 
 "use client";
+import { formatMajor, formatExperience } from "@/utilities/labels";
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -182,7 +183,7 @@ export default function UserDetailsView({ id }) {
                   </h2>
 
                   <p className="mt-1.5 text-sm font-medium capitalize text-slate-500">
-                    {user.major || "Major not specified"}
+                    {formatMajor(user.major) || "Major not specified"}
                   </p>
 
                   <p className="mt-1 break-all text-xs text-slate-400">
@@ -256,8 +257,8 @@ export default function UserDetailsView({ id }) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <InfoItem icon={FiUser} label="Full Name" value={user.fullName} />
                 <InfoItem icon={FiMail} label="Email Address" value={user.email} />
-                <InfoItem icon={FiCode} label="Major" value={user.major} capitalize />
-                <InfoItem icon={FiBriefcase} label="Experience Level" value={user.experienceLevel} capitalize />
+                <InfoItem icon={FiCode} label="Major" value={formatMajor(user.major)} />
+                <InfoItem icon={FiBriefcase} label="Experience Level" value={formatExperience(user.experienceLevel)} />
                 <InfoItem icon={FiCalendar} label="Joined Date" value={formatDate(user.createdAt)} />
                 <InfoItem icon={FiClock} label="Last Updated" value={formatDate(user.updatedAt)} />
               </div>

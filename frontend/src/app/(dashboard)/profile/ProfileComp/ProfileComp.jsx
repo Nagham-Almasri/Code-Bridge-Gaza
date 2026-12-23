@@ -1,4 +1,5 @@
 'use client'
+import { formatMajor } from "@/utilities/labels";
 import { FiBookOpen, FiBriefcase, FiEdit3, FiMail} from "react-icons/fi";
 import Link from "next/link";
 import {  useQuery } from '@tanstack/react-query';
@@ -82,7 +83,7 @@ if (isError) {
 
   {/* Major */}
   <p className="mt-2 text-center text-md font-semibold text-slate-500">
-    {data?.results?.major}
+    {formatMajor(data?.results?.major)}
   </p>
 </div>
          
@@ -155,7 +156,7 @@ if (isError) {
           
                 {/* Job Title */}
                 <p className="mt-4 bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-xl font-bold text-transparent ">
-                    {data?.results?.major}
+                    {formatMajor(data?.results?.major)}
                 </p>
           
                 {/* Description */}

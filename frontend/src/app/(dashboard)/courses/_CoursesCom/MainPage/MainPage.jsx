@@ -35,6 +35,29 @@ export default function MainPage() {
     category || level || search.trim()
   );
 
+  // The user's courses (same query as "Your Courses", so it is fetched once),
+  // used to show "Continue Learning" instead of "Enroll" on joined courses.
+  const { data: enrollmentsData } = useQuery({
+    queryKey: ["enrollmentsCourses"],
+
+    queryFn: async () => {
+      const response = await fetch("/api/user/userCourses");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to load your courses");
+      }
+
+      return data;
+    },
+  });
+
+  const enrolledCourseIds = new Set(
+    (Array.isArray(enrollmentsData?.results) ? enrollmentsData.results : [])
+      .filter((item) => item?.course?._id && item.status !== "dropped")
+      .map((item) => item.course._id)
+  );
+
   // Get Categories
   const {
     data: courseCateg,
@@ -463,6 +486,7 @@ export default function MainPage() {
                 key={course._id}
                 course={course}
                 href={`/course/${course._id}`}
+                enrolled={enrolledCourseIds.has(course._id)}
               />
             ))}
 

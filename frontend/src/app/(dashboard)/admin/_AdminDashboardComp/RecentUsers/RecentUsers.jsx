@@ -1,5 +1,6 @@
 'use client'
 
+import { formatMajor } from "@/utilities/labels";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -81,7 +82,7 @@ export default function RecentUsers() {
           {user.fullName}
         </h3>
         <p className="truncate text-xs font-medium text-slate-500">
-          {user.major}
+          {formatMajor(user.major)}
         </p>
       </div>
 

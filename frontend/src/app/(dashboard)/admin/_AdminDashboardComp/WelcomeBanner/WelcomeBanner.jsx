@@ -48,7 +48,7 @@ export default function WelcomeBanner() {
        
 
         <h3 className="mt-2 text-lg font-extrabold sm:text-xl">
-         Welcome Back , {adminName} 👋
+         Welcome Back, {adminName} 👋
         </h3>
 
         <p className="mt-2 text-base font-medium text-indigo-100 sm:text-md">

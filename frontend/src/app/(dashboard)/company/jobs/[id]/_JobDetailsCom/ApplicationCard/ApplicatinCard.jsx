@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMajor, formatExperience } from "@/utilities/labels";
 import Link from "next/link";
 import {
   FiUser,
@@ -171,14 +172,14 @@ export default function ApplicationCard({ application }) {
               {applicant.major && (
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] font-medium capitalize text-violet-700">
                   <FiCode size={13} />
-                  {applicant.major}
+                  {formatMajor(applicant.major)}
                 </span>
               )}
 
               {applicant.experienceLevel && (
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium capitalize text-slate-600">
                   <FiBriefcase size={12} />
-                  {applicant.experienceLevel}
+                  {formatExperience(applicant.experienceLevel)}
                 </span>
               )}
 

@@ -63,23 +63,30 @@ const uploadMutation = useMutation({
 });
 const [isGenerating, setIsGenerating] = useState(false);
 
+// Builds the PDF of the CV as it is now.
+async function buildPdfFile() {
+  const blob = await pdf(<CVDocument cvData={cvData} />).toBlob();
+  return new File([blob], `${cvData.fullName || "My"}-CV.pdf`, {
+    type: "application/pdf",
+  });
+}
+
+// Uploads the PDF and returns its public link.
+async function uploadPdf(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await uploadMutation.mutateAsync(formData);
+  return response?.results?.pdfUrl;
+}
+
 const handleDownload = async () => {
   try {
     setIsGenerating(true);
 
-    // Generate PDF
-    const blob = await pdf(
-      <CVDocument cvData={cvData} />
-    ).toBlob();
-
-    const file = new File(
-      [blob],
-      `${cvData.fullName || "My"}-CV.pdf`,
-      { type: "application/pdf" }
-    );
+    const file = await buildPdfFile();
 
     // Download
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(file);
     const link = document.createElement("a");
 
     link.href = url;
@@ -88,11 +95,7 @@ const handleDownload = async () => {
 
     URL.revokeObjectURL(url);
 
-    // Upload
-    const formData = new FormData();
-    formData.append("file", file);
-
-    await uploadMutation.mutateAsync(formData);
+    await uploadPdf(file);
 
   } catch (error) {
     toast.error(error?.message || "Something went wrong");
@@ -198,13 +201,36 @@ const cvData = {
 
   languages: cv.languages || [],
 };
+  // Shares a public link to the PDF of the CV. The page link itself is
+  // private (it needs a login and shows the viewer their own CV).
   const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      setIsGenerating(true);
+
+      const pdfUrl = await uploadPdf(await buildPdfFile());
+
+      if (!pdfUrl) {
+        toast.error("Unable to create a link to your CV");
+        return;
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "My CV", url: pdfUrl });
+          return;
+        } catch (error) {
+          if (error?.name === "AbortError") return;
+        }
+      }
+
+      await navigator.clipboard.writeText(pdfUrl);
       setCopied(true);
+      toast.success("Link to your CV copied");
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      toast.error("Unable to copy link");
+      toast.error(error?.message || "Unable to share your CV");
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -220,7 +246,8 @@ const cvData = {
         <button
           type="button"
           onClick={handleShare}
-          className="flex h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+          disabled={isGenerating || uploadMutation.isPending}
+          className="flex h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <FiShare2 />
           {copied ? "Copied!" : "Share"}

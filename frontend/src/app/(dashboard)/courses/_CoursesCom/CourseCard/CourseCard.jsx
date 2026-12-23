@@ -11,17 +11,22 @@ const levelStyles = {
   advanced: "border-violet-200 bg-violet-50 text-violet-600",
 };
 
-export default function CourseCard({ course, href }) {
+// enrolled: the user already joined this course (used in the "All Courses" list).
+export default function CourseCard({ course, href, enrolled = false }) {
   const isEnrollment = Boolean(course?.course);
 
   const courseData = isEnrollment ? course.course : course;
+  const showContinue = isEnrollment || enrolled;
 
   const progress = Math.min(
     100,
     Math.max(0, Number(course?.progress) || 0)
   );
 
-  const courseHref = href || `/course/${courseData?._id}`;
+  const courseHref =
+    enrolled && !isEnrollment
+      ? `/myEnrollment/${courseData?._id}`
+      : href || `/course/${courseData?._id}`;
 
   if (!courseData) return null;
 
@@ -121,11 +126,11 @@ export default function CourseCard({ course, href }) {
                 : "border border-violet-600 bg-white text-violet-600 hover:bg-violet-50"
             }`}
           >
-            {isEnrollment ? "Continue Learning" : "View Course"}
+            {showContinue ? "Continue Learning" : "View Course"}
             <FiArrowRight className="text-[18px]" />
           </Link>
 
-          {courseData.status === "active" && !isEnrollment && (
+          {courseData.status === "active" && !showContinue && (
             <EnrollmentButton
               id={courseData._id}
               cls="h-11 w-full rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 text-[13px] font-bold text-white transition hover:shadow-md"

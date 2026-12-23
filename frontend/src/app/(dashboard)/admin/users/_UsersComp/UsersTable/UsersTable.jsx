@@ -1,5 +1,6 @@
 
 "use client";
+import { formatMajor } from "@/utilities/labels";
 
 import { useEffect, useState } from "react";
 import {
@@ -249,7 +250,7 @@ export default function UsersList() {
 
               {majorsData.map((major) => (
                 <option key={major} value={major}>
-                  {major}
+                  {formatMajor(major)}
                 </option>
               ))}
             </select>
@@ -702,7 +703,7 @@ function UserRow({ user }) {
         </span>
 
         <span className="min-w-0 break-words text-right text-sm font-medium capitalize text-slate-700 xl:block xl:text-left">
-          {user.major || "—"}
+          {formatMajor(user.major) || "—"}
         </span>
 
       </div>
