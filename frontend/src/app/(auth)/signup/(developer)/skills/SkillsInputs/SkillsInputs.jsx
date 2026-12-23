@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FiChevronLeft } from "react-icons/fi";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useSignup } from "@/app/(auth)/signup/_context/SignupContext";
 import { handleSignup } from "../../../action/signup.action";import { toast } from "react-toastify";
 import { useState } from "react";
@@ -33,15 +33,57 @@ const skillsList = [
 const {
   register,
   handleSubmit,
+  control,
+  setError,
   formState: { errors },
 } = useForm({
   defaultValues: {
     skills: [],
+    otherEnabled: false,
+    otherSkills: "",
     acceptTerms: false,
   },
 });
 
-async function handleSkillsData(data) {
+const otherEnabled = useWatch({ control, name: "otherEnabled" });
+
+// "Go, Docker , Go" -> ["Go", "Docker"]
+function parseOtherSkills(text) {
+  const seen = new Set();
+  return (text || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => {
+      const key = s.toLowerCase();
+      if (!s || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+async function handleSkillsData(formValues) {
+  const checked = Array.isArray(formValues.skills)
+    ? formValues.skills
+    : formValues.skills
+      ? [formValues.skills]
+      : [];
+  const typed = formValues.otherEnabled
+    ? parseOtherSkills(formValues.otherSkills)
+    : [];
+  const skills = [
+    ...checked,
+    ...typed.filter(
+      (s) => !checked.some((c) => c.toLowerCase() === s.toLowerCase())
+    ),
+  ];
+
+  if (skills.length === 0) {
+    setError("skills", { message: "Select at least one skill" });
+    return;
+  }
+
+  const data = { skills, acceptTerms: formValues.acceptTerms };
+
   setIsLoading(true);
 
   try {
@@ -126,9 +168,7 @@ async function handleSkillsData(data) {
           <input
             type="checkbox"
             value={skill}
-            {...register("skills", {
-              required: "Select at least one skill",
-            })}
+            {...register("skills")}
             className="h-4 w-4 accent-violet-600"
           />
 
@@ -137,7 +177,48 @@ async function handleSkillsData(data) {
           </span>
         </label>
       ))}
+
+      <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-violet-400">
+        <input
+          type="checkbox"
+          {...register("otherEnabled")}
+          className="h-4 w-4 accent-violet-600"
+        />
+
+        <span className="text-sm font-medium text-slate-600">
+          Other
+        </span>
+      </label>
     </div>
+
+    {otherEnabled && (
+      <div>
+        <input
+          type="text"
+          placeholder="e.g. Docker, Flutter, Java"
+          {...register("otherSkills", {
+            validate: (value) => {
+              const list = parseOtherSkills(value);
+              if (list.length === 0) return "Type at least one skill";
+              if (list.length > 10) return "Add up to 10 skills here";
+              if (list.some((s) => s.length > 50))
+                return "Each skill must be 50 characters or less";
+              return true;
+            },
+          })}
+          className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-violet-500"
+        />
+        <p className="mt-1 text-xs text-slate-400">
+          Separate skills with commas.
+        </p>
+
+        {errors.otherSkills && (
+          <p className="mt-1 text-sm text-red-500">
+            {errors.otherSkills.message}
+          </p>
+        )}
+      </div>
+    )}
 
     {errors.skills && (
       <p className="text-sm text-red-500">
