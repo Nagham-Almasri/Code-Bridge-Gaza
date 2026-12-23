@@ -181,7 +181,7 @@ onSubmit={handleSubmit(handleEdit)}
     </p>
 
     <p className="mt-1 text-xs text-white/60">
-      Image files up to 5MB.
+      Image files up to 2MB.
     </p>
   </div>
 </div>

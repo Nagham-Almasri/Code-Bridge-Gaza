@@ -157,6 +157,8 @@ export default function JobOpportunities() {
               <option value="full-time">Full-time</option>
               <option value="part-time">Part-time</option>
               <option value="internship">Internship</option>
+              <option value="contract">Contract</option>
+              <option value="remote">Remote</option>
             </select>
 
             {/* Location */}

@@ -48,6 +48,15 @@ export default function LoginForm() {
         redirect: false,
       });
 
+      if (result?.error === "EMAIL_NOT_VERIFIED") {
+        sessionStorage.setItem("verificationEmail", data.email.trim().toLowerCase());
+        toast.info("Please verify your email first. Enter the code we sent you.", {
+          position: "top-right",
+        });
+        router.push("/verify-email");
+        return;
+      }
+
       if (!result?.ok || result?.error) {
         toast.error("Invalid email or password", {
           position: "top-right",

@@ -37,6 +37,13 @@ const nextAuthConfig = {
 
     if (!response.ok || !payload?.accessToken) {
       console.error("Login failed:", payload);
+
+      // Right password but the email was never confirmed: tell the login
+      // page so it can send the person to the verify page.
+      if (response.status === 403 && /confirm your email/i.test(payload?.message || "")) {
+        throw new Error("EMAIL_NOT_VERIFIED");
+      }
+
       return null;
     }
 

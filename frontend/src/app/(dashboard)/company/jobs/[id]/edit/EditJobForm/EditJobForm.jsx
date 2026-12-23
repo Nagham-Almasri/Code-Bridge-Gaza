@@ -153,8 +153,14 @@ export default function EditJobForm({ id }) {
   function handleEditJob(data) {
     if (isUpdating) return;
 
+    // Leave out optional fields left empty (experience level, deadline):
+    // the server rejects an empty string for them.
+    const filledData = Object.fromEntries(
+      Object.entries(data).filter(([, value]) => value !== "")
+    );
+
     const updatedData = {
-      ...data,
+      ...filledData,
 
       requiredSkills: data.requiredSkills
         .split(",")
@@ -448,7 +454,11 @@ export default function EditJobForm({ id }) {
                   <input
                     id="location"
                     type="text"
-                    {...register("location")}
+                    {...register("location", {
+                      required: "Work location is required",
+                      validate: (value) =>
+                        (value || "").trim().length > 0 || "Work location is required",
+                    })}
                     placeholder="e.g. Gaza / Remote"
                     className={inputClasses}
                   />
@@ -504,7 +514,13 @@ export default function EditJobForm({ id }) {
                   <input
                     id="applicationDeadline"
                     type="date"
-                    {...register("applicationDeadline")}
+                    {...register("applicationDeadline", {
+                      // Optional, but it can't already be over.
+                      validate: (value) =>
+                        !value ||
+                        value >= new Date().toLocaleDateString("en-CA") ||
+                        "The deadline can't be in the past",
+                    })}
                     className={inputClasses}
                   />
 
@@ -588,6 +604,9 @@ export default function EditJobForm({ id }) {
                     rows={7}
                     {...register("description", {
                       required: "Job description is required",
+                      validate: (value) =>
+                        (value || "").trim().length >= 20 ||
+                        "Write at least 20 characters",
                     })}
                     placeholder="Describe the role, responsibilities and requirements..."
                     className={`${inputClasses} h-auto min-h-[170px] resize-y py-4 leading-7`}

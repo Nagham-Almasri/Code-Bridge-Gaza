@@ -343,7 +343,7 @@ const jobStatusStyles = {
 
               <OverviewItem
                 icon={FiCalendar}
-                label="Published Date"
+                label="Submitted On"
                 value={formatDate(job.createdAt)}
               />
             </div>

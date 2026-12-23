@@ -3,12 +3,31 @@
 
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { FiPlus, FiArrowRight } from "react-icons/fi";
+import { useQuery } from "@tanstack/react-query";
+import { FiPlus, FiArrowRight, FiClock } from "react-icons/fi";
 
 export default function WelcomeBanner() {
   const { data: session } = useSession();
 
+  // Same query as the company profile page, so the data is shared.
+  const { data: profile } = useQuery({
+    queryKey: ["companyProfile"],
+    queryFn: async () => {
+      const res = await fetch("/api/company/dashboard");
+      const payload = await res.json();
+
+      if (!res.ok) {
+        throw new Error(
+          payload.message || "Failed to fetch company profile"
+        );
+      }
+
+      return payload;
+    },
+  });
+
   const companyName = session?.user?.name || "Your Company";
+  const awaitingApproval = profile?.approvedByAdmin === false;
 
   return (
     <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[#254495] via-[#4939A1] to-[#6230A0] px-6 py-9 text-white shadow-xl shadow-indigo-100/50 sm:px-10 md:py-12">
@@ -31,6 +50,14 @@ export default function WelcomeBanner() {
           Manage your job opportunities, track applications,
           and connect with talented developers.
         </p>
+
+        {awaitingApproval && (
+          <p className="mt-4 flex max-w-xl items-start gap-2 rounded-xl border border-amber-200/40 bg-amber-300/15 px-4 py-3 text-sm leading-6 text-amber-50">
+            <FiClock size={18} className="mt-0.5 shrink-0" />
+            Your company is waiting for admin approval. You can post jobs
+            now; each job is also reviewed before developers can see it.
+          </p>
+        )}
 
         <div className="mt-7 flex flex-wrap gap-3">
 

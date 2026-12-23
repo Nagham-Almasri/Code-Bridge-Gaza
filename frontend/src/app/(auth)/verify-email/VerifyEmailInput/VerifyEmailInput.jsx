@@ -4,16 +4,19 @@
 import { verifyEmailFn } from "@/app/apis/verifyMail/verifyemail.action";
 import { useMutation } from "@tanstack/react-query";
 import React, { useSyncExternalStore } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { FiMail, } from "react-icons/fi";
 import { resendCodeFn } from "@/app/apis/verifyMail/resendCode.action";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function VerifyEmailInput() {
   const router = useRouter();
 
-  // The address saved at sign-up (empty while rendering on the server).
-  const email = useSyncExternalStore(
+  // The address saved at sign-up. It is empty while rendering on the server,
+  // and when the person comes back later (e.g. from the login page).
+  const savedEmail = useSyncExternalStore(
     () => () => {},
     () => sessionStorage.getItem("verificationEmail") || "",
     () => ""
@@ -22,12 +25,19 @@ export default function VerifyEmailInput() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm({
     defaultValues: {
+      email: "",
       otp: "",
     },
   });
+
+  // Without a saved address, the person types the email they signed up with.
+  const typedEmail = useWatch({ control, name: "email" });
+  const email = savedEmail || (typedEmail || "").trim().toLowerCase();
+  const isValidEmail = EMAIL_PATTERN.test(email);
 
   // Verify Email Mutation
   const {
@@ -74,7 +84,7 @@ const {
 });
 
   function handleVerifiedMail(data) {
-    if (!email) return;
+    if (!isValidEmail) return;
 
     verifyEmail({
       email,
@@ -84,7 +94,7 @@ const {
 
 
   function handleResendCode() {
-  if (!email || isResending) return;
+  if (!isValidEmail || isResending) return;
 
   resendCode();
 }
@@ -102,18 +112,59 @@ const {
         Verify Your Email
       </h1>
 
-      <p className="text-center text-slate-500 mt-3">
-        Enter the verification code sent to:
-      </p>
+      {savedEmail ? (
+        <>
+          <p className="text-center text-slate-500 mt-3">
+            Enter the verification code sent to:
+          </p>
 
-      <p className="text-center text-violet-600 font-semibold mt-2 break-all">
-        {email || "Loading email..."}
-      </p>
+          <p className="text-center text-violet-600 font-semibold mt-2 break-all">
+            {savedEmail}
+          </p>
+        </>
+      ) : (
+        <p className="text-center text-slate-500 mt-3">
+          Enter the email you signed up with and the code we sent to it.
+          No code? Use Resend Code below.
+        </p>
+      )}
 
       <form
         onSubmit={handleSubmit(handleVerifiedMail)}
         className="mt-8"
       >
+        {!savedEmail && (
+          <div className="mb-5">
+            <label className="mb-2 block text-sm font-semibold text-slate-900">
+              Email
+            </label>
+
+            <div className="flex h-14 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 focus-within:border-violet-500">
+              <FiMail className="text-xl text-slate-400" />
+
+              <input
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: EMAIL_PATTERN,
+                    message: "Enter a valid email",
+                  },
+                })}
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="h-full flex-1 bg-transparent text-sm outline-none"
+              />
+            </div>
+
+            {errors.email && (
+              <p className="mt-2 text-sm text-red-500">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+        )}
+
         <label className="mb-2 block text-sm font-semibold text-slate-900">
           Verification Code
         </label>
@@ -151,7 +202,7 @@ const {
 
         <button
           type="submit"
-          disabled={isPending || !email}
+          disabled={isPending}
           className="h-14 w-full mt-7 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 text-base font-bold text-white disabled:opacity-50"
         >
           {isPending ? "Verifying..." : "Verify Email"}
@@ -164,7 +215,7 @@ const {
   <button
     type="button"
     onClick={handleResendCode}
-    disabled={!email || isResending}
+    disabled={!isValidEmail || isResending}
     className="text-violet-600 hover:underline cursor-pointer disabled:opacity-50"
   >
     {isResending ? "Sending..." : "Resend Code"}

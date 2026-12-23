@@ -63,7 +63,12 @@ const { mutate, isPending } = useMutation({
   },
 });
   function handleAddJob(data) {
-    mutate(data);
+    // Leave out optional fields left empty (experience level, deadline):
+    // the server rejects an empty string for them.
+    const jobData = Object.fromEntries(
+      Object.entries(data).filter(([, value]) => value !== "")
+    );
+    mutate(jobData);
   }
   return (
     <div className="min-h-screen bg-[#F7F8FC] pb-12">
@@ -227,7 +232,11 @@ const { mutate, isPending } = useMutation({
                   </label>
                   <input
                     id="location"
-                    {...register("location")}
+                    {...register("location", {
+                      required: "Work location is required",
+                      validate: (value) =>
+                        (value || "").trim().length > 0 || "Work location is required",
+                    })}
                     type="text"
                     placeholder="e.g. Gaza / Remote"
                     className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
@@ -269,7 +278,13 @@ className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white p
                     id="applicationDeadline"
                     type="date"
                     className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white px-[15px] text-[13px] text-[#20243d] outline-none transition-colors placeholder:text-[#a1a9b8] focus:border-[#7860d6] focus:ring-[3px] focus:ring-[#7860d6]/10"
-                    {...register("applicationDeadline")}
+                    {...register("applicationDeadline", {
+                      // Optional, but it can't already be over.
+                      validate: (value) =>
+                        !value ||
+                        value >= new Date().toLocaleDateString("en-CA") ||
+                        "The deadline can't be in the past",
+                    })}
                   />
                   {errors.applicationDeadline && <ErrorMessage msg={errors?.applicationDeadline?.message} />}
                 </div>
@@ -326,6 +341,9 @@ className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white p
                     id="description"
                     {...register("description", {
                       required: "Job description is required",
+                      validate: (value) =>
+                        (value || "").trim().length >= 20 ||
+                        "Write at least 20 characters",
                     })}
                     rows={7}
                     placeholder="Describe the role, responsibilities, requirements, and any additional information..."
@@ -333,7 +351,7 @@ className="h-[49px] w-full min-w-0 rounded-xl border border-[#e2e6ee] bg-white p
                   />
                   {errors.description && <ErrorMessage msg={errors?.description?.message} />}
                   <p className="mt-2 text-xs text-slate-400">
-                    Include responsibilities, qualifications, and what makes
+                    At least 20 characters. Include responsibilities, qualifications, and what makes
                     this opportunity special.
                   </p>
                 </div>

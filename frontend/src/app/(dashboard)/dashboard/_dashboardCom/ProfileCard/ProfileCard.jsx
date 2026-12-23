@@ -9,6 +9,7 @@ import {
   FiCheckCircle,
 } from "react-icons/fi";
 import { ProfileCardSkeleton } from "../DashboardSkeleton/DashboardSkeleton";
+import { formatMajor } from "@/utilities/labels";
 
 export default function ProfileCard() {
   const { data, isPending, isError } = useQuery({
@@ -82,8 +83,8 @@ if (isError || !profile) {
               {profile.fullName}
             </h2>
 
-            <p className="mt-1 text-sm font-medium text-white/90 capitalize">
-              {profile.major || "No major specified"}
+            <p className="mt-1 text-sm font-medium text-white/90">
+              {formatMajor(profile.major) || "No major specified"}
             </p>
 
             {/* Contact */}

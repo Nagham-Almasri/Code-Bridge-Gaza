@@ -210,7 +210,7 @@ export default function CompanyProfileView() {
             About Company
           </p>
 
-          <p className="mt-8 max-w-3xl capitalize whitespace-pre-wrap break-words text-[17px] font-medium leading-8 text-slate-500">
+          <p className="mt-8 max-w-3xl whitespace-pre-wrap break-words text-[17px] font-medium leading-8 text-slate-500">
             {data.description ||
               "No company description added yet."}
           </p>

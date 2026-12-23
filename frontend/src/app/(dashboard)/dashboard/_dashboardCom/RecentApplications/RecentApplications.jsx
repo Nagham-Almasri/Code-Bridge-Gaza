@@ -84,7 +84,12 @@ export default function RecentApplications() {
         ) : (
           applications.slice(0, 3).map((application, index) => {
             const job = application.job || application.jobId || {};
-            const status = application.status || "Pending";
+            // The API sends lowercase statuses ("pending"); show "Pending".
+            const rawStatus = String(application.status || "pending");
+            const status =
+              rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase();
+            const companyName =
+              application.company?.companyName || job.companyName;
 
             return (
               <div
@@ -103,7 +108,7 @@ export default function RecentApplications() {
                   </h3>
 
                   <p className="mt-1 text-xs font-medium text-slate-500">
-                    {job.company || "Company unavailable"}
+                    {companyName || "Company unavailable"}
                   </p>
                 </div>
 
@@ -111,7 +116,6 @@ export default function RecentApplications() {
                 <span
                   className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
                     statusStyles[status] ||
-                    statusStyles[status.toLowerCase()] ||
                     "border-slate-300 bg-slate-50 text-slate-600"
                   }`}
                 >

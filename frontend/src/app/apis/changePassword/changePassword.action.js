@@ -1,10 +1,12 @@
 "use server";
 import { toActionError } from "@/utilities/actionResult";
 
-import { getTokenFun } from "@/utilities/getTokenFun";
+import { getRoleFun, getTokenFun } from "@/utilities/getTokenFun";
 
 async function changePasswordImpl(data) {
   const token = await getTokenFun();
+  // Users, companies and admins share this endpoint; the prefix picks the secret.
+  const role = (await getRoleFun()) || "USER";
 
   if (!token) {
     throw new Error("Unauthorized");
@@ -21,7 +23,7 @@ async function changePasswordImpl(data) {
     {
       method: "PATCH",
       headers: {
-        Authorization: `USER ${token}`,
+        Authorization: `${role} ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
