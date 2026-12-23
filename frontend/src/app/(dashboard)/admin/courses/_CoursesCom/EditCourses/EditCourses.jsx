@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -46,29 +46,41 @@ export default function EditCourse({ id }) {
       enabled: !!id,
     });
 
-const {
-  register,
-  control,
-  handleSubmit,
-  reset,
-  formState: { errors },
-} = useForm();
-useEffect(() => {
-  if (course) {
-    reset({
+// The saved course, in the shape the form uses. Passing it as `values`
+// fills every field once the course has loaded.
+const courseValues = course
+  ? {
       title: course.title || "",
       category: course.category || "",
-      level: course.level || "",
+      level: course.level || "beginner",
       technology: course.technology || "",
       courseLinks: course.courseLinks?.length
-        ? course.courseLinks
+        ? course.courseLinks.map((link) => ({ url: link.url || "" }))
         : [{ url: "" }],
       description: course.description || "",
       durationHours: course.durationHours ?? "",
       provider: course.provider || "",
-    });
-  }
-}, [course, reset]);
+    }
+  : undefined;
+
+const {
+  register,
+  control,
+  handleSubmit,
+  formState: { errors },
+} = useForm({
+  defaultValues: {
+    title: "",
+    category: "",
+    level: "beginner",
+    technology: "",
+    courseLinks: [{ url: "" }],
+    description: "",
+    durationHours: "",
+    provider: "",
+  },
+  values: courseValues,
+});
 
   const { fields, append, remove } = useFieldArray({
     control,
