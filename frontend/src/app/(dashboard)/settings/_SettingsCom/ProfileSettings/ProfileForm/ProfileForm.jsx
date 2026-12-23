@@ -25,7 +25,7 @@ export default function ProfileForm() {
 
  const {data:profileData , isPending}= useQuery({queryKey:['userProfile'], 
  queryFn:async ()=>{
-    const data = await fetch(`/api/userProfile`)
+    const data = await fetch(`/api/user/userProfile`)
     const payload = await data.json();
 
     if (!data.ok) {
@@ -148,7 +148,6 @@ const { mutate, data: editProfilePayload, isPending: isSaving } = useMutation({
        careerInterests: data.careerInterests || [],
      skills: data.skills.map((skill) => skill.value.trim()),
     };
-      console.log("body", body);
 
    mutate(body);
 

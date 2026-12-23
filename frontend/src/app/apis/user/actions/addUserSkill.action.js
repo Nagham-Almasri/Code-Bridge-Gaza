@@ -19,7 +19,6 @@ export async function addProfileSkill(skill) {
     if (!response.ok) {
       throw new Error(payload.message || "Failed to add skill");
     }
-    console.log('add skill payload', payload);
     
 
     return payload;

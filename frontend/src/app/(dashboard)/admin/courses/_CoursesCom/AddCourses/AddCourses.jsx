@@ -56,9 +56,8 @@ const { mutate, isPending } = useMutation({
 
   onSuccess: () => {
     toast.success("Course added successfully");
-      queryClient.invalidateQueries({
-        queryKey: ["adminCourses", "recommend courses"],
-      });
+    queryClient.invalidateQueries({ queryKey: ["adminCourses"] });
+    queryClient.invalidateQueries({ queryKey: ["adminDashboard"] });
 
     router.push("/admin/courses");
   },

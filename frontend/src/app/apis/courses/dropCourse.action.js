@@ -23,7 +23,7 @@ export async function dropCourse(id) {
     if (!response.ok) {
       throw new Error(payload.message || "Failed to drop course");
     }
-
+    
 
     return payload;
   } catch (error) {

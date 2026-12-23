@@ -43,7 +43,6 @@ export default function VerifyEmailInput() {
     mutationFn: verifyEmailFn,
 
     onSuccess: (data) => {
-      console.log("Email verified:", data);
 
        sessionStorage.removeItem("verificationEmail");
 

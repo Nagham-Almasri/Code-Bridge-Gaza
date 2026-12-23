@@ -1,35 +1,33 @@
 "use server";
 
-import { success } from "zod";
-
-
 export async function handleCompanySignup(formData) {
   try {
- 
-  const data = await fetch(`${process?.env?.API}company/add-company`, {
-    method:'POST', 
-    body: JSON.stringify(formData), 
-    headers: {
-          "Content-Type": "application/json",
-        }
-  })
-   console.log(data, 'data signup company');
-  const payload = await data.json()
+    const response = await fetch(`${process.env.API}company/add-company`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    });
 
-   console.log(payload, 'payload signup company');
-   
-    if(payload?.message === 'Company created and is waiting for admin approval'){
+    const payload = await response.json();
+    const message = Array.isArray(payload?.message)
+      ? payload.message.join(", ")
+      : payload?.message;
+
+    if (!response.ok) {
+      return { success: false, message };
+    }
+
     return {
-        success: true,
-        email: payload?.company.email,
-        message : payload?.message
-      };
-    }
-    else if (!data.ok){
-        return {success :false ,message : payload?.message} ;
-    }
-
-  } catch (error) {
-  toast.error(error?.message)
+      success: true,
+      email: payload?.company?.email,
+      message,
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Something went wrong. Please try again.",
+    };
   }
 }

@@ -35,7 +35,7 @@ export default function Footer() {
 
   const pagesLinks = [
     { label: "Home", href: "/" },
-    { label: "Features", href: "#features" },
+    { label: "Features", href: "/#features" },
     { label: "Dashboard", href: "/dashboard" },
     { label: "Jobs", href: "/jobs" },
     { label: "Courses", href: "/courses" },
@@ -44,14 +44,11 @@ export default function Footer() {
   const resourcesLinks = [
     { label: "Career Assistant", href: "/ai-assistant" },
     { label: "CV Generator", href: "/cv-generator" },
-    { label: "Career Tips", href: "/career-tips" },
-    { label: "Learning Paths", href: "/learning-paths" },
     { label: "Support", href: "/support" },
   ];
 
   const companyLinks = [
-    { label: "About Us", href: "#about" },
-    { label: "Contact", href: "/contact" },
+    { label: "About Us", href: "/#about" },
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms & Conditions", href: "/terms" },
   ];

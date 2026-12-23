@@ -93,7 +93,7 @@ export default function AiAssistantView() {
 
       const payload = await res.json();
 
-   
+
       if (!res.ok) {
         throw new Error(
           payload?.message || "Failed to fetch messages"

@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import {
   FiUser,
   FiCalendar,
   FiArrowUpRight,
   FiFileText,
   FiCheckCircle,
+  FiXCircle,
   FiLoader,
   FiCode,
   FiBriefcase,
@@ -41,19 +43,38 @@ export default function ApplicationCard({ application }) {
   const isPending = status === "pending";
   const isAccepted = status === "accepted";
 
-  // Accept Application Mutation
-  const {
-    mutate: acceptApplication,
-    isPending: isAccepting,
-  } = useMutation({
-    mutationFn: updateApplicationStatus,
+  const isRejected = status === "rejected";
 
-    onSuccess: async () => {
-      toast.success("Application accepted successfully");
+  // The job is an id on the job page and an object on the applications page
+  const jobId = application.job?._id || application.job;
+  const jobTitle = application.job?.title;
+
+  // Accept / Reject Application Mutation
+  const {
+    mutate: changeStatus,
+    isPending: isUpdating,
+    variables,
+  } = useMutation({
+    mutationFn: async (data) => {
+      const result = await updateApplicationStatus(data);
+
+      if (!result.success) {
+        throw new Error(result.message);
+      }
+
+      return result;
+    },
+
+    onSuccess: async (_, variables) => {
+      toast.success(
+        variables.status === "accepted"
+          ? "Application accepted successfully"
+          : "Application rejected"
+      );
 
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["jobApplications", application.job],
+          queryKey: ["jobApplications", jobId],
         }),
 
         queryClient.invalidateQueries({
@@ -64,18 +85,37 @@ export default function ApplicationCard({ application }) {
 
     onError: (error) => {
       toast.error(
-        error.message || "Failed to accept application"
+        error.message || "Failed to update application"
       );
     },
   });
 
+  const isAccepting = isUpdating && variables?.status === "accepted";
+  const isRejecting = isUpdating && variables?.status === "rejected";
+
   // Accept Application
   function handleAccept() {
-    if (isAccepting || !isPending) return;
+    if (isUpdating || !isPending) return;
 
-    acceptApplication({
+    changeStatus({
       applicationId: application._id,
       status: "accepted",
+    });
+  }
+
+  // Reject Application
+  function handleReject() {
+    if (isUpdating || !isPending) return;
+
+    const confirmed = window.confirm(
+      `Reject the application from ${name}? They will be notified by email.`
+    );
+
+    if (!confirmed) return;
+
+    changeStatus({
+      applicationId: application._id,
+      status: "rejected",
     });
   }
 
@@ -112,6 +152,18 @@ export default function ApplicationCard({ application }) {
             <p className="mt-1 break-all text-xs text-slate-500">
               {email}
             </p>
+
+            {jobTitle && (
+              <p className="mt-1 text-xs text-slate-500">
+                Applied for{" "}
+                <Link
+                  href={`/company/jobs/${jobId}`}
+                  className="font-semibold capitalize text-violet-700 hover:underline"
+                >
+                  {jobTitle}
+                </Link>
+              </p>
+            )}
 
             {/* Major & Experience Level */}
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -178,31 +230,37 @@ export default function ApplicationCard({ application }) {
           </a>
         )}
 
-        {/* Accept Button */}
+        {/* Reject / Accept Buttons */}
         {isPending && (
-          <button
-            type="button"
-            disabled={isAccepting}
-            onClick={handleAccept}
-            className="ml-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={handleReject}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-2.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isRejecting ? (
+                <FiLoader size={16} className="animate-spin" />
+              ) : (
+                <FiXCircle size={16} />
+              )}
+              {isRejecting ? "Rejecting..." : "Reject"}
+            </button>
 
-            {isAccepting ? (
-              <>
-                <FiLoader
-                  size={16}
-                  className="animate-spin"
-                />
-                Accepting...
-              </>
-            ) : (
-              <>
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={handleAccept}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isAccepting ? (
+                <FiLoader size={16} className="animate-spin" />
+              ) : (
                 <FiCheckCircle size={16} />
-                Accept
-              </>
-            )}
-
-          </button>
+              )}
+              {isAccepting ? "Accepting..." : "Accept"}
+            </button>
+          </div>
         )}
 
         {/* Already Accepted */}
@@ -210,6 +268,14 @@ export default function ApplicationCard({ application }) {
           <div className="ml-auto inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700">
             <FiCheckCircle size={16} />
             Accepted
+          </div>
+        )}
+
+        {/* Already Rejected */}
+        {isRejected && (
+          <div className="ml-auto inline-flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-600">
+            <FiXCircle size={16} />
+            Rejected
           </div>
         )}
 

@@ -407,10 +407,10 @@ export default function Home() {
               </Link>
 
               <Link
-                href="/contact"
+                href="/support"
                 className="flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-violet-100 bg-white px-7 py-3 text-sm font-semibold text-slate-500 transition hover:border-violet-300 hover:text-violet-600 sm:w-auto sm:px-10"
               >
-                Contact Us
+                Get Help
               </Link>
 
             </div>

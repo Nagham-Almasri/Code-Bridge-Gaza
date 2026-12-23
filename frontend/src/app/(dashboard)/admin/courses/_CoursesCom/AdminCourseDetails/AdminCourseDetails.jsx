@@ -162,6 +162,7 @@ export default function AdminCourseDetails({ id }) {
 
           <DeleteCourseBtn
             id={id}
+            redirectTo="/admin/courses"
             cls="flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
           >
             <FiTrash2 />

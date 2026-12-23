@@ -32,7 +32,6 @@ export async function addJob(formData) {
           : payload.message || "Failed to add Job"
       );
     }
-    console.log(payload,'job payload');
     
   
     return payload;
