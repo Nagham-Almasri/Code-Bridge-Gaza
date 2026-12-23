@@ -116,6 +116,12 @@ export default function CompanyLogoCom({
       return;
     }
 
+    if (file.size > 2 * 1024 * 1024) {
+      setValidationError("Image size must not exceed 2MB.");
+      e.target.value = "";
+      return;
+    }
+
    
 
     const previewUrl = URL.createObjectURL(file);

@@ -4,6 +4,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiCamera, FiUser } from "react-icons/fi";
+import { toast } from "react-toastify";
 import { uploadPhotoFn } from "@/app/apis/user/actions/uploadphoto.action";
 import { unwrapAction } from "@/utilities/actionResult";
 
@@ -37,6 +38,14 @@ export default function ProfilePhotoCom({
 
       setPreview(null);
       if (inputRef.current) inputRef.current.value = "";
+      toast.success("Profile photo updated");
+    },
+
+    // Without this a failed upload kept showing the new photo as if it saved.
+    onError: (error) => {
+      setPreview(null);
+      if (inputRef.current) inputRef.current.value = "";
+      toast.error(error?.message || "Failed to upload photo");
     },
   });
 
@@ -50,8 +59,8 @@ export default function ProfilePhotoCom({
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Image size must not exceed 5MB.");
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Image size must not exceed 2MB.");
       e.target.value = "";
       return;
     }

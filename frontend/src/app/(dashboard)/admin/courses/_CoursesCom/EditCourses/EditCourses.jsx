@@ -126,6 +126,12 @@ useEffect(() => {
 
     if (!file) return;
 
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image size must not exceed 2MB.");
+      e.target.value = "";
+      return;
+    }
+
     setThumbnail(file);
   };
 
