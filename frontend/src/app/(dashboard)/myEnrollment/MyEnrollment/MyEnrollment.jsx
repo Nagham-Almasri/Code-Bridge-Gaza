@@ -249,7 +249,7 @@ if (!data) {
             </div>
 
             <p className="mt-3 text-xs font-semibold text-violet-600">
-              Keep learning. You're making progress!
+              Keep learning. You&apos;re making progress!
             </p>
 
           </div>
@@ -392,7 +392,7 @@ if (!data) {
           </h3>
 
           <p className="mt-1 text-sm text-slate-600">
-            You're {progress}% through this course. Great progress!
+            You&apos;re {progress}% through this course. Great progress!
           </p>
         </div>
 

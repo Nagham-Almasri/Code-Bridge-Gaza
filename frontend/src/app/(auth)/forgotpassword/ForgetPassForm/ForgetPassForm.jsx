@@ -44,7 +44,7 @@ export default function ForgetPassForm() {
           </h1>
 
           <p className="mt-3 text-sm font-medium leading-6 text-slate-500">
-            Enter your registered email address and we'll send you a link to
+            Enter your registered email address and we&apos;ll send you a link to
             reset your password.
           </p>
 

@@ -459,7 +459,7 @@ export default function CompanyDetailsView({ id }) {
                   </p>
 
                   <p className="mt-1 text-xs text-slate-400">
-                    This company hasn't published any jobs.
+                    This company hasn&apos;t published any jobs.
                   </p>
 
                 </div>

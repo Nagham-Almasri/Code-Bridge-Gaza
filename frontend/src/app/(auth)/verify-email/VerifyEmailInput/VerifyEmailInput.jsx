@@ -3,7 +3,7 @@
 
 import { verifyEmailFn } from "@/app/apis/verifyMail/verifyemail.action";
 import { useMutation } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { FiMail, } from "react-icons/fi";
@@ -12,7 +12,12 @@ import { resendCodeFn } from "@/app/apis/verifyMail/resendCode.action";
 export default function VerifyEmailInput() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("");
+  // The address saved at sign-up (empty while rendering on the server).
+  const email = useSyncExternalStore(
+    () => () => {},
+    () => sessionStorage.getItem("verificationEmail") || "",
+    () => ""
+  );
 
   const {
     register,
@@ -23,14 +28,6 @@ export default function VerifyEmailInput() {
       otp: "",
     },
   });
-
-  useEffect(() => {
-    const storedEmail = sessionStorage.getItem("verificationEmail");
-
-    if (storedEmail) {
-      setEmail(storedEmail);
-    }
-  }, []);
 
   // Verify Email Mutation
   const {
@@ -162,7 +159,7 @@ const {
       </form>
 
       <div className="text-center mt-6 text-sm text-slate-500">
-        Didn't receive the code?{" "}
+        Didn&apos;t receive the code?{" "}
 <div className="text-sm mt-4 text-center">
   <button
     type="button"

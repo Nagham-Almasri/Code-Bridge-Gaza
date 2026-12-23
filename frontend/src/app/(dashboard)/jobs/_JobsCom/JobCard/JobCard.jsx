@@ -1,3 +1,4 @@
+import { isPastDate } from "@/utilities/dates";
 
 import Link from "next/link";
 
@@ -61,9 +62,7 @@ export default function JobCard({ job }) {
     });
   };
 
-  const isDeadlinePassed =
-    applicationDeadline &&
-    new Date(applicationDeadline).getTime() < Date.now();
+  const isDeadlinePassed = isPastDate(applicationDeadline);
 
   return (
     <article className="group overflow-hidden rounded-[22px] border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg hover:shadow-violet-100/40 md:p-6">

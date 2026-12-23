@@ -89,7 +89,7 @@ export default function LoginForm() {
 
       {/* Sign Up */}
       <p className="mb-5 text-sm font-medium text-slate-500">
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
 
         <Link
           href="/signup/personal"

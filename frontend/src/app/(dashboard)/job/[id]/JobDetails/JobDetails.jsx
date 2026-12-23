@@ -1,5 +1,6 @@
 
 "use client";
+import { isPastDate } from "@/utilities/dates";
 
 import Link from "next/link";
 
@@ -180,14 +181,7 @@ export default function JobDetails({ id }) {
 
   const isActive = status === "active";
 
-  const deadlineTime = job.applicationDeadline
-    ? new Date(job.applicationDeadline).getTime()
-    : null;
-
-  const isDeadlinePassed =
-    deadlineTime !== null &&
-    Number.isFinite(deadlineTime) &&
-    deadlineTime < Date.now();
+  const isDeadlinePassed = isPastDate(job.applicationDeadline);
 
   const canApply = isActive && !isDeadlinePassed;
 

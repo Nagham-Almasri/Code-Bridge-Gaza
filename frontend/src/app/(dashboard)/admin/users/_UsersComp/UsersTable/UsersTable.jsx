@@ -2,7 +2,7 @@
 "use client";
 import { formatMajor } from "@/utilities/labels";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   useQuery,
   useMutation,
@@ -69,12 +69,13 @@ export default function UsersList() {
     },
   });
 
-  // Reset Page When Filters Change
- 
-
-  useEffect(() => {
-    setPage(1);
-  }, [searchTerm, statusFilter, majorFilter, sortBy]);
+  // Changing a filter goes back to the first page.
+  function changeFilter(setter) {
+    return (e) => {
+      setter(e.target.value);
+      setPage(1);
+    };
+  }
 
   // Get Users - Server Pagination
 
@@ -136,13 +137,10 @@ export default function UsersList() {
   // Handle Invalid Page
   // =========================
 
-  useEffect(() => {
-    if (!data?.pagination || isFetching) return;
-
-    if (page > totalPages) {
-      setPage(totalPages);
-    }
-  }, [data, page, totalPages, isFetching]);
+  // e.g. the last user on the last page was deleted
+  if (data?.pagination && !isFetching && page > totalPages) {
+    setPage(totalPages);
+  }
 
   // =========================
   // Reset Filters
@@ -220,7 +218,7 @@ export default function UsersList() {
             type="text"
             aria-label="Search users"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={changeFilter(setSearchTerm)}
             placeholder="Search by name, email or major..."
             className="h-[48px] w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-600 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
           />
@@ -236,7 +234,7 @@ export default function UsersList() {
             <select
               aria-label="Filter by major"
               value={majorFilter}
-              onChange={(e) => setMajorFilter(e.target.value)}
+              onChange={changeFilter(setMajorFilter)}
               disabled={majorLoading || majorError}
               className={`${selectClasses} capitalize disabled:opacity-60`}
             >
@@ -282,7 +280,7 @@ export default function UsersList() {
           <select
             aria-label="Filter by status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={changeFilter(setStatusFilter)}
             className={selectClasses}
           >
             <option value="all">All Statuses</option>
@@ -301,7 +299,7 @@ export default function UsersList() {
           <select
             aria-label="Sort users"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={changeFilter(setSortBy)}
             className={selectClasses}
           >
             <option value="newest">Newest First</option>

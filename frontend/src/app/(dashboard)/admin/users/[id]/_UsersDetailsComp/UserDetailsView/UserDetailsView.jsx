@@ -452,7 +452,7 @@ export default function UserDetailsView({ id }) {
               </div>
 
               <p className="mt-3 text-xs leading-6 text-slate-600">
-                Manage this user's account access and status
+                Manage this user&apos;s account access and status
                 using the available administrative actions.
                 Personal information cannot be edited from
                 this page.

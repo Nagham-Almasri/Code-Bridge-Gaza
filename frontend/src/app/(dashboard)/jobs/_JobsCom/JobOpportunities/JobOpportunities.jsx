@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useDeferredValue } from "react";
+import { useState, useDeferredValue } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -26,15 +26,13 @@ export default function JobOpportunities() {
 
   const deferredSearch = useDeferredValue(searchTerm);
 
-  // Reset pagination when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [
-    deferredSearch,
-    selectedType,
-    selectedLocation,
-    selectedExperience,
-  ]);
+  // Changing a filter goes back to the first page.
+  function changeFilter(setter) {
+    return (e) => {
+      setter(e.target.value);
+      setPage(1);
+    };
+  }
 
   const {
     data,
@@ -143,7 +141,7 @@ export default function JobOpportunities() {
               <input
                 type="text"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={changeFilter(setSearchTerm)}
                 placeholder="Search by job title, company, or skill..."
                 className={`${inputStyle} pl-12`}
               />
@@ -152,7 +150,7 @@ export default function JobOpportunities() {
             {/* Employment Type */}
             <select
               value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
+              onChange={changeFilter(setSelectedType)}
               className={`${inputStyle} cursor-pointer xl:col-span-2`}
             >
               <option value="">All Job Types</option>
@@ -164,7 +162,7 @@ export default function JobOpportunities() {
             {/* Location */}
             <select
               value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
+              onChange={changeFilter(setSelectedLocation)}
               className={`${inputStyle} cursor-pointer xl:col-span-2`}
             >
               <option value="">All Locations</option>
@@ -175,7 +173,7 @@ export default function JobOpportunities() {
             {/* Experience */}
             <select
               value={selectedExperience}
-              onChange={(e) => setSelectedExperience(e.target.value)}
+              onChange={changeFilter(setSelectedExperience)}
               className={`${inputStyle} cursor-pointer xl:col-span-2`}
             >
               <option value="">All Experience Levels</option>

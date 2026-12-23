@@ -47,7 +47,7 @@ export default function SignupPage() {
             <div className="relative mt-6">
 
               <h2 className="text-3xl font-extrabold text-slate-950">
-                I'm a Developer
+                I&apos;m a Developer
               </h2>
 
               <p className="mt-6 max-w-xl text-md font-medium leading-5 text-slate-500">
@@ -80,7 +80,7 @@ export default function SignupPage() {
             <div className="relative mt-6">
 
               <h2 className="text-3xl font-extrabold text-slate-950">
-                I'm a Company
+                I&apos;m a Company
               </h2>
 
               <p className="mt-6 max-w-xl text-md font-medium leading-5 text-slate-500">

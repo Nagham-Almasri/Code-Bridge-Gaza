@@ -111,17 +111,15 @@ export default function CompaniesList() {
       : companies.length === limit;
 
   // Return to previous page if last item is deleted
-  useEffect(() => {
-    if (
-      !isFetching &&
-      !isError &&
-      data &&
-      companies.length === 0 &&
-      page > 1
-    ) {
-      setPage((previous) => previous - 1);
-    }
-  }, [companies.length, data, isFetching, isError, page]);
+  if (
+    !isFetching &&
+    !isError &&
+    data &&
+    companies.length === 0 &&
+    page > 1
+  ) {
+    setPage(page - 1);
+  }
 
   // Reset Filters
   function resetFilters() {

@@ -203,8 +203,9 @@ function handleAddSkill() {
            image={profileData?.results?.profileImage}
             alt={`${profileData?.results?.fullName} avatar`}
            className="size-[68px] rounded-2xl object-cover shadow-lg shadow-violet-100"
-           children="Change Photo"
-/>
+>
+             Change Photo
+           </ProfilePhotoCom>
 
               <div>
                 <h2 className="text-lg font-bold text-slate-900">

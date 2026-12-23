@@ -67,7 +67,7 @@ export default function WelcomeScreen({
           </p>
 
           <h2 className="mt-3 bg-gradient-to-r from-[#254495] to-[#753FE0] bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-4xl">
-            Let's build your future.
+            Let&apos;s build your future.
           </h2>
 
           <p className="mx-auto mt-4 max-w-[480px] text-xs leading-6 text-slate-500 sm:text-sm">
