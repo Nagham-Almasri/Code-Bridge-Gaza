@@ -2,16 +2,9 @@
 
 export async function handleSignup(formData) {
   try {
-    const baseUrl = process.env.API?.replace(/\/+$/, "");
 
-    if (!baseUrl) {
-      return {
-        success: false,
-        message: "API configuration is missing",
-      };
-    }
 
-    const response = await fetch(`${baseUrl}/auth/register`, {
+    const response = await fetch(`${process.env.API}auth/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

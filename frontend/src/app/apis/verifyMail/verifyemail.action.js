@@ -12,7 +12,7 @@ export async function verifyEmailFn(formData) {
       body: JSON.stringify(formData),
     });
 
-    const payload = await response.json();
+const payload = await response.json();
 
     if (!response.ok) {
       const message = Array.isArray(payload?.message)

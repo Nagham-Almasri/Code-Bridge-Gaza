@@ -159,16 +159,26 @@ async function handleSkillsData(data) {
       className="mt-0.5 h-5 w-5 rounded border-slate-300 accent-violet-600"
     />
 
-    <span>
-      I agree to the{" "}
-      <a href="/terms" target="_blank" className="font-bold text-violet-600">
-        Terms & Conditions
-      </a>
-      {" "}and{" "}
-      <a href="/privacy-policy" target="_blank" className="font-bold text-violet-600">
-        Privacy Policy
-      </a>.
-    </span>
+<span>
+  I agree to the{" "}
+  <a
+    href="/terms"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="font-bold text-violet-600"
+  >
+    Terms & Conditions
+  </a>
+  {" "}and{" "}
+  <a
+    href="/privacy-policy"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="font-bold text-violet-600"
+  >
+    Privacy Policy
+  </a>.
+</span>
 
   </label>
 

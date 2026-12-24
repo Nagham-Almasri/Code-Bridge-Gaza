@@ -18,6 +18,8 @@ export async function resendCodeFn(email) {
     );
 
     const payload = await response.json();
+    console.log(payload,'resend payload');
+    
 
 
     if (!response.ok || payload?.success === false) {

@@ -52,24 +52,13 @@ const {
   handleSubmit,
   reset,
   formState: { errors },
-} = useForm({
-  defaultValues: {
-    title: "",
-    category: "",
-    level: "beginner",
-    technology: "",
-    courseLinks: [{ url: "" }],
-    description: "",
-    durationHours: "",
-    provider: "",
-  },
-});
+} = useForm();
 useEffect(() => {
   if (course) {
     reset({
       title: course.title || "",
       category: course.category || "",
-      level: course.level || "beginner",
+      level: course.level || "",
       technology: course.technology || "",
       courseLinks: course.courseLinks?.length
         ? course.courseLinks
