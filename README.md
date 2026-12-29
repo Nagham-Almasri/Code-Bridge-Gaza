@@ -106,4 +106,6 @@ All routes, account types and the `Authorization: <ROLE> <token>` header are doc
 | Aya Khader | [@Aya-Khader1](https://github.com/Aya-Khader1) |
 | Raghad Alakhras | raghad-alakhras |
 | Shahed Alaa | Shahed-Alaa |
-<!-- TODO: add the fifth team member and the project supervisor -->
+| Nagham Al-Thalathini | |
+
+**Supervisor:** Dr. Abdelbaset Almasri
