@@ -14,7 +14,7 @@ export const personalSchema = zod.object({
         .nonempty('This field is required')
         .regex(
             /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/,
-            'Password must be at least 8 characters'
+            'At least 8 characters, with an uppercase letter, a lowercase letter and a number'
         ),
 
     confirmPassword: zod.string()
