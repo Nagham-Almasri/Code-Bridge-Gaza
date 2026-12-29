@@ -1,6 +1,6 @@
 
 "use client";
-import { formatMajor } from "@/utilities/labels";
+import { formatExperience, formatMajor } from "@/utilities/labels";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useRef, useState } from "react";
@@ -215,7 +215,7 @@ function handleAddSkill() {
                   {formatMajor(profileData?.results?.major)}
                 </p>
                 <span className="mt-2 inline-flex rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-600">
-                   {profileData?.results?.experienceLevel}
+                   {formatExperience(profileData?.results?.experienceLevel)}
                 </span>
               </div>
             </div>

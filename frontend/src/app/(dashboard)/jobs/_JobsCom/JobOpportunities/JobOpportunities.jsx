@@ -215,7 +215,7 @@ export default function JobOpportunities() {
 
           {!isLoading && !isError && (
             <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
-              {totalJobs} Jobs Available
+              {totalJobs} {totalJobs === 1 ? "Job" : "Jobs"} Available
             </span>
           )}
         </div>

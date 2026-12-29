@@ -56,7 +56,7 @@ export default function UserCourses() {
 
         {!isPending && !isError && (
           <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
-            {userData?.pagination?.total ?? enrollments.length} Courses
+            {(userData?.pagination?.total ?? enrollments.length) === 1 ? "1 Course" : `${userData?.pagination?.total ?? enrollments.length} Courses`}
           </span>
         )}
 

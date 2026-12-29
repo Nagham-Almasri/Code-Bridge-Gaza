@@ -117,6 +117,12 @@ const completedLessons = Math.round(
   (progress / 100) * lessons.length
 );
 const progressPercentage = Math.min(100, Math.max(0, progress));
+const isFinished = progressPercentage >= 100;
+const motivation = isFinished
+  ? { title: "Course completed!", text: "You finished all the lessons. Well done!" }
+  : progressPercentage === 0
+    ? { title: "Ready to start?", text: "Finish the first lesson to start tracking your progress." }
+    : { title: "Keep going!", text: `You're ${progressPercentage}% through this course. Great progress!` };
 const lessonUrl = (lesson) =>
   typeof lesson === "string" ? lesson : lesson?.url;
 // The first lesson not done yet (or the last one when the course is finished).
@@ -249,7 +255,11 @@ if (!data) {
             </div>
 
             <p className="mt-3 text-xs font-semibold text-violet-600">
-              Keep learning. You&apos;re making progress!
+              {isFinished
+                ? "All lessons completed."
+                : progressPercentage === 0
+                  ? "Mark each lesson as completed when you finish it."
+                  : "Keep learning. You're making progress!"}
             </p>
 
           </div>
@@ -388,11 +398,11 @@ if (!data) {
 
         <div>
           <h3 className="font-extrabold text-slate-950">
-            Keep going!
+            {motivation.title}
           </h3>
 
           <p className="mt-1 text-sm text-slate-600">
-            You&apos;re {progress}% through this course. Great progress!
+            {motivation.text}
           </p>
         </div>
 

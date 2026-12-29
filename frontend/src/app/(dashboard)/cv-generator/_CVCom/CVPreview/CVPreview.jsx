@@ -13,6 +13,7 @@ import { pdf } from "@react-pdf/renderer";
 import CVDocument from "../CVDocument/CVDocument";
 import { uploadCV } from "@/app/apis/cv/uploadcv.action";
 import { unwrapAction } from "@/utilities/actionResult";
+import { formatMajor } from "@/utilities/labels";
 import { toast } from "react-toastify";
 import CVPreviewSkeleton from "../CVPreviewSkeleton/CVPreviewSkeleton";
 import StatesHandler from "@/app/_Components/StatesHandler/StatesHandler";
@@ -170,7 +171,7 @@ const handleDownload = async () => {
 
 const cvData = {
   fullName: cv.personalInfo?.fullName || "",
-  title: cv.personalInfo?.major || "",
+  title: formatMajor(cv.personalInfo?.major),
   email: cv.personalInfo?.email || "",
 
   summary: cv.professionalSummary || "",

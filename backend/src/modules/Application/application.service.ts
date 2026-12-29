@@ -65,7 +65,9 @@ export class ApplicationService {
     });
 
     if (!cv?.pdfUrl) {
-      throw new BadRequestException('Generate your CV first');
+      throw new BadRequestException(
+        'Save your CV, then press Download PDF on the CV preview page before applying',
+      );
     }
 
     try {

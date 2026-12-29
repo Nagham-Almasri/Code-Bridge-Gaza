@@ -434,7 +434,7 @@ export default function MainPage() {
 
           {!isLoading && !isError && (
             <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
-              {courses.length} Courses shown
+              {courses.length} {courses.length === 1 ? "Course" : "Courses"} shown
             </span>
           )}
 
