@@ -168,7 +168,11 @@ export default function CompanyActions({
   function handleDelete() {
     if (isPending) return;
 
-    removeCompany(id);
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${company.companyName || "this company"}"? Its jobs and their applications will be deleted too.`
+    );
+
+    if (confirmed) removeCompany(id);
   }
 
   const buttonClasses = `
