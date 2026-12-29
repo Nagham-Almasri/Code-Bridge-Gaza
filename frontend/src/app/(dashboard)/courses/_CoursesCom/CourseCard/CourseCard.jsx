@@ -67,7 +67,7 @@ export default function CourseCard({ course, href, enrolled = false }) {
           </h3>
 
           <span
-            className={`shrink-0 rounded-full border px-3 py-1 text-[10px] font-semibold ${
+            className={`shrink-0 rounded-full border px-3 py-1 text-[10px] font-semibold capitalize ${
               levelStyles[courseData.level] || ""
             }`}
           >
@@ -76,7 +76,7 @@ export default function CourseCard({ course, href, enrolled = false }) {
         </div>
 
         {/* Category */}
-        <p className="mt-3 text-[14px] font-medium text-slate-500">
+        <p className="mt-3 text-[14px] font-medium capitalize text-slate-500">
           {courseData.category}
         </p>
 

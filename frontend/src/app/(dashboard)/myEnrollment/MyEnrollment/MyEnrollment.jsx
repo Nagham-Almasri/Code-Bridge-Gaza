@@ -197,7 +197,7 @@ if (!data) {
       </p>
 
       <div className="mt-7 flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/80 px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm">
+        <div className="flex items-center gap-2 rounded-xl border border-white bg-white/80 px-4 py-3 text-sm font-semibold capitalize text-slate-700 shadow-sm">
           <FiBarChart2 className="text-lg text-violet-600" />
           {data?.course?.level}
         </div>

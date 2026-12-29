@@ -113,6 +113,7 @@ if (isError || !job) {
  const jobStatus = job.status?.toLowerCase();
 
 const jobStatusStyles = {
+  active: "bg-emerald-50 text-emerald-700",
   open: "bg-emerald-50 text-emerald-700",
   closed: "bg-slate-100 text-slate-600",
 };
@@ -147,8 +148,8 @@ const jobStatusStyles = {
     {approvalStatus}
   </span>
 
-  {/* Job Status */}
-  {jobStatus && (
+  {/* Job Status: only meaningful once the admin approved the job */}
+  {jobStatus && approvalStatus === "approved" && (
     <span
       className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
         jobStatusStyles[jobStatus] ||

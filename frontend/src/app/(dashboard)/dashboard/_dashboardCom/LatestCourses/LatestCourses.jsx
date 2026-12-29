@@ -81,7 +81,7 @@ export default function LatestCourses() {
                   {enrollment?.course?.title}
                 </h3>
 
-                <p className="mt-1 truncate text-xs font-medium text-slate-500">
+                <p className="mt-1 truncate text-xs font-medium capitalize text-slate-500">
                   {enrollment?.course?.category}
                 </p>
               </div>
