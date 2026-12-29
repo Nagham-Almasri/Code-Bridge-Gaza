@@ -18,9 +18,9 @@ import HomeNavbar from "./_Components/Navbar/HomeNavbar";
 import Footer from "./_Components/Footer/Footer";
 
 const companyFeatures = [
-  "Submit job requests without creating an account",
-  "Provide complete job information including title, requirements, salary, and contact details",
-  "Every request is reviewed by the Administrator before publication",
+  "Create a free company account and post your jobs",
+  "Provide complete job information including title, requirements, salary, and deadline",
+  "Every job is reviewed by the Administrator before publication",
 ];
 
 const mainServices = [
@@ -297,10 +297,10 @@ export default function Home() {
             </h2>
 
             <p className="mt-6 text-sm font-medium leading-7 text-slate-500 sm:text-base sm:leading-8">
-              CodeBridge Gaza allows companies and job providers to
-              submit job requests through the platform without creating
-              an account. Every submitted request is reviewed by the
-              Administrator before being published, ensuring that
+              CodeBridge Gaza lets companies and job providers create a
+              free account, post their jobs and review the applicants.
+              Every job is reviewed by the Administrator before being
+              published, ensuring that
               developers can access relevant, high-quality career
               opportunities.
             </p>
