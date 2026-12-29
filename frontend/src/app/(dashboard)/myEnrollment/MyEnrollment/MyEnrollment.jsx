@@ -367,6 +367,11 @@ if (!data) {
                   : "border-slate-300 text-transparent hover:border-violet-500"
               } disabled:cursor-not-allowed`}
               title={isCompleted ? "Completed" : "Mark as completed"}
+              aria-label={
+                isCompleted
+                  ? `Lesson ${index + 1} completed`
+                  : `Mark lesson ${index + 1} as completed`
+              }
             >
               <FiCheck className="text-lg" />
             </button>
@@ -376,6 +381,7 @@ if (!data) {
               href={lessonUrl(lesson)}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`Open lesson ${index + 1}`}
               className="flex h-9 items-center gap-2 rounded-xl bg-violet-50 px-3 text-xs font-bold text-violet-600 transition hover:bg-violet-100"
             >
               <FiPlay />
